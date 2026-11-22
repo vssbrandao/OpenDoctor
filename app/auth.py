@@ -179,7 +179,7 @@ def is_admin(user):
 LOGIN_SCOPE = "openid email profile"
 
 
-HOME = "/opendoctor-agenda.html"
+HOME = "/opendoctor-agenda.html#chat"   # depois do login, o chat (pedido do usuário, 20/11)
 
 
 def safe_next(nxt) -> str:

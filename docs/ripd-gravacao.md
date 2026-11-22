@@ -159,10 +159,13 @@ regras do prontuário (correções por adendo).
 
 Decisão do usuário: na tela "Nova consulta" o médico grava **antes** de escolher o paciente. A gravação (texto e áudio)
 fica no servidor sem paciente (`recordings.patient_id` nulo, `sem_paciente`), só do médico (filtro por `user_id`, só ids
-na URL), até ele ligar um paciente dele, durante ou depois de gravar (só de nenhum paciente para um, nunca de um para
-outro). Sem o nome não há como mascarar o texto, então essa gravação **nunca** vai ao rotulador de quem fala, nem depois
+na URL), até ele ligar um paciente dele, durante ou depois de gravar. Desde 20/11/2026 (pedido do usuário) o médico pode
+trocar o paciente até assinar a consulta: a evolução e a receita em rascunho escritas para o anterior são apagadas (o
+SOAP é gerado de novo com o novo paciente) e a troca fica no registro de acessos dos dois; assinada, não troca mais.
+Se o SOAP já tinha sido gerado com o paciente errado, o texto foi ao modelo mascarado pelo nome do paciente errado
+(o nome falado do certo pode ter ido sem máscara): a troca não desfaz isso. Sem o nome não há como mascarar o texto, então essa gravação **nunca** vai ao rotulador de quem fala, nem depois
 de ligar; a evolução (SOAP) só é gerada depois de ligar, com o texto mascarado pelo nome como sempre. O áudio vai à
 transcrição como nas outras gravações e fica 1 ano. A gravação que nunca for ligada fica sem paciente: o texto, como
 prontuário, não entra na limpeza; o áudio sai em 1 ano. **[pendente]** revisão deste RIPD (fluxo, finalidade, risco de
-ligar ao paciente errado e de gravações que nunca são ligadas) e da Política de Privacidade antes de publicar. A
+ligar ao paciente errado e a troca até assinar e de gravações que nunca são ligadas) e da Política de Privacidade antes de publicar. A
 migração 0024 foi aplicada só no banco de testes.

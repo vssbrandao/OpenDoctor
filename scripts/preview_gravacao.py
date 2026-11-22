@@ -147,6 +147,9 @@ async def _save(request: Request):
     pid, ev, nid = b.get("patient_id"), b.get("event_id") or None, b.get("note_id")
     if ev and db.event_note_other_patient(UID, ev, pid, None):      # como o db.upsert_note: NoteOtherPatient
         return server._outro_paciente()
+    sd = ((b.get("data") or {}).get("scribe") or {}).get("rec_ids") or []
+    if db.rec_de_outro(UID, pid, list(server._rec_ids({"rec_ids": b.get("rec_ids")})) + [str(x) for x in sd]):   # como o servidor
+        return JSONResponse({"error": "o paciente desta consulta foi trocado", "trocado": True}, status_code=409)
     n = next((x for x in NOTES.values() if x["pid"] == pid and ((ev and x["event_id"] == ev) or (nid and x["id"] == nid))), None)
     if n and n["signed_at"]:
         return JSONResponse({"error": "evolução finalizada: use um adendo"}, status_code=409)
@@ -284,8 +287,41 @@ def _ctl_js():
 
 # ----- banco em memória para a gravação: o mesmo dos testes das rotas (tests/fake_gravacao.py) -----
 _LAST = {}                                  # amostras e volume do último trecho transcrito (o teste confere que nada se perde)
+def _troca_alvos(de, recs, nids, xids):
+    """Como db.rec_set_patient: a evolução das gravações (note_id ou data.scribe.rec_ids) e a da tela, e as receitas
+    delas (da evolução, da tela ou a lembrada em scribe.receita_id), no paciente anterior."""
+    rids = {rid for rid, _ in recs}
+    nks = [k for k, n in NOTES.items() if n["pid"] == de and (k in nids or any(k == r.get("note_id") for _, r in recs) or
+           rids & set(((n.get("data") or {}).get("scribe") or {}).get("rec_ids") or []))]
+    lembr = {str((r.get("scribe") or {}).get("receita_id")): (r.get("scribe") or {}).get("receita_meds") or []
+             for _, r in recs if (r.get("scribe") or {}).get("receita_id")}
+    xks = [k for k, x in RX.rx.items() if x["patient_id"] == de and (x.get("note_id") in nks or str(k) in lembr or
+           (str(k) in xids and not x.get("event_id")))]
+    return nks, xks, lembr
+
+
+def _troca_ok(uid, de, recs, nids, xids):
+    nks, xks, _ = _troca_alvos(de, recs, nids, xids)
+    return not any(NOTES[k]["signed_at"] for k in nks) and all(RX.rx[k]["status"] == "rascunho" for k in xks)
+
+
+def _troca_limpa(uid, de, recs, nids, xids):
+    nks, xks, lembr = _troca_alvos(de, recs, nids, xids)
+    for k in xks:                                  # como o db: a desta consulta sai; a lembrada perde só o que a gravação levou
+        x = RX.rx[k]
+        inteira = x.get("note_id") in nks or str(k) in xids or str(k) not in lembr
+        fica = [] if inteira else [i for i in x["itens"] if not db._item_da_gravacao(i, lembr[str(k)])]
+        if fica:
+            x["itens"] = fica
+        else:
+            RX.rx.pop(k, None)
+    for k in nks:
+        NOTES.pop(k, None)
+
+
 GRAV = FakeGravacao(nota_ok=lambda uid, pid, nid: nid in NOTES and NOTES[nid]["pid"] == pid,
-                    extra_trecho=lambda: _LAST.pop("x", {}), paciente_ok=lambda uid, pid: uid == UID and pid in PATS)
+                    extra_trecho=lambda: _LAST.pop("x", {}), paciente_ok=lambda uid, pid: uid == UID and pid in PATS,
+                    troca_ok=_troca_ok, troca_limpa=_troca_limpa)
 GRAV.install(setattr)
 db.get_patient = lambda uid, pid: dict(PATS[pid]) if pid in PATS else None
 db.recent_notes = lambda uid, limit=30: [{"content": n["content"], "data": n["data"]} for n in NOTES.values()][:limit]

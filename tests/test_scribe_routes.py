@@ -668,8 +668,8 @@ def test_sem_paciente_nao_leva_consulta_nem_evolucao_nem_entra_em_outra(fake):
 
 
 def test_ligar_o_paciente(fake):
-    """Só um paciente do médico; só de nenhum para este (refazer vale); de outro paciente ou de outro médico → 409 e nada
-    muda; tudo ou nada."""
+    """Só um paciente do médico; de nenhum para este (refazer vale) ou, antes de assinar, de outro paciente para este;
+    assinada ou de outro médico → 409 e nada muda; tudo ou nada."""
     c = TestClient(server.app)
     c.post("/prontuario/transcribe", content=wav(20), headers=hs(1))
     assert c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 8}).status_code == 400          # paciente de outro médico
@@ -686,9 +686,20 @@ def test_ligar_o_paciente(fake):
     assert c.post(LIGAR, json={"rec_ids": [REC], "patient_id": 7}).status_code == 409           # não começou sem paciente
     assert c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7}).json() == {"ok": True, "n": 1}
     assert c.post(LIGAR, json={"rec_id": SEM, "patient_id": 7}).json() == {"ok": True, "n": 1}   # refazer com o mesmo vale
-    fake.recs[SEM]["pid"] = 99                                                  # já ligada a outro paciente do médico
-    assert c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7}).status_code == 409 and fake.recs[SEM]["pid"] == 99
-    assert [a for a, *_ in fake.log].count("recording_patient") == 2
+    assert [a for a, *_ in fake.log].count("recording_patient") == 2 and "recording_patient_change" not in [a for a, *_ in fake.log]
+    # antes de assinar, troca (20/11): de 99 para 7, a geração do anterior sai; o anterior fica no histórico de acessos
+    fake.recs[SEM].update(pid=99, status="gerada", scribe={"saida": {}}, note_id=5)
+    r = c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7})                 # sem "de": aba antiga, nunca desfaz
+    assert r.status_code == 409 and fake.recs[SEM]["pid"] == 99
+    assert c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7, "de": 98}).status_code == 409   # não é o da tela
+    assert c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7, "de": 99}).json() == {"ok": True, "n": 1, "trocou": True}
+    assert fake.recs[SEM]["pid"] == 7 and fake.recs[SEM]["status"] == "gravando" and fake.recs[SEM]["scribe"] is None
+    assert fake.recs[SEM]["note_id"] is None and ("recording_patient_change", 99, None) in fake.log
+    # assinada: não troca mais
+    fake.recs[SEM]["pid"] = 99
+    fake.troca_ok = lambda uid, de, recs, nids, xids: False
+    r = c.post(LIGAR, json={"rec_ids": [SEM], "patient_id": 7, "de": 99})
+    assert r.status_code == 409 and r.json().get("assinada") is True and fake.recs[SEM]["pid"] == 99
 
 
 def test_ligar_tem_teto_por_conta_e_porteiro(fake, monkeypatch):

@@ -194,7 +194,8 @@ nunca vai.
   `X-Note-Id` precisam vir vazios (senão 400) e a gravação nasce com `patient_id` nulo e `sem_paciente = true`.
   Gravação que já existe só recebe trecho sem o paciente se for deste médico e tiver começado sem paciente (ainda sem
   ou já ligada: o trecho cortado antes de ligar chega sem o cabeçalho). Com `X-Patient-Id`, só depois de ligado e só o
-  mesmo paciente; a gravação de um paciente nunca recebe trecho de outro. Palavras-chave do transcritor:
+  paciente ligado naquele momento; a gravação de um paciente nunca recebe trecho de outro (a página manda os trechos
+  dessas gravações sempre sem o cabeçalho, então uma troca de paciente não deixa trecho para trás). Palavras-chave do transcritor:
   `scribe.keywords(None)`; contexto: `scribe.mask_docs`, como sempre.
 - **Gravação que começou sem paciente nunca tem rótulo de quem fala**, nem depois de ligar: sem o nome o texto não pode
   ser mascarado antes do rotulador (CLAUDE.md, regra 3). `falas` fica `[]`. O registro de acesso leva o paciente ligado
@@ -207,9 +208,21 @@ nunca vai.
 - `POST /prontuario/recordings/pendentes` `{}`: `{recordings: [{rec_id, created_at, updated_at, seconds}]}`, as deste
   médico com `patient_id` nulo, da mais nova para a mais antiga, até 100. Sem texto e sem nome.
 - `POST /prontuario/recordings/patient` `{rec_ids, patient_id}`: liga um paciente do médico (400 "paciente obrigatório"
-  se não é dele) às gravações que começaram sem paciente (`db.rec_set_patient`, uma transação). Só de nenhum paciente
-  para este; refazer com o mesmo vale. Gravação de outro médico, inexistente, feita com paciente ou já de outro
-  paciente → 409 e nada muda. Devolve `{ok, n}`; registra `recording_patient`; teto próprio por conta.
+  se não é dele) às gravações que começaram sem paciente (`db.rec_set_patient`, uma transação), ou **troca** o paciente delas
+  enquanto a consulta não foi assinada (20/11/2026). Refazer com o mesmo vale. Gravação de outro médico, inexistente ou
+  feita com paciente → 409 e nada muda; evolução da consulta assinada ou receita dela emitida/cancelada → 409
+  `{assinada: true}` e nada muda. Na troca, no mesmo passo: saem a evolução da consulta (a ligada pela gravação:
+  `note_id` ou `data.scribe.rec_ids`) e a receita em rascunho dela, escritas para o paciente anterior; do rascunho que
+  ele já tinha e que a gravação alimentou (`scribe.receita_id`) saem só os remédios "Da gravação"; a gravação volta a
+  `gravando`, sem `scribe` nem `note_id` (o SOAP é gerado de novo com o paciente novo). Trechos e áudio não levam
+  paciente e seguem a gravação. A troca segura a vez da receita do paciente anterior (`_rx_lock`/`_trava_rx`): uma
+  geração dele que termina no meio ou guarda antes (e a troca apaga) ou não guarda nada (o `/prontuario/scribe` vê a
+  gravação já sem ele e responde `{error, trocado: true}`). Salvar a evolução com uma gravação que já é de outro
+  paciente (`db.rec_de_outro`) dá 409 `{trocado: true}`: um envio atrasado não recria a evolução no anterior. Devolve
+  `{ok, n}` (com `trocou: true` na troca); registra `recording_patient` no novo e `recording_patient_change` no
+  anterior; teto próprio por conta. Na tela: o botão Paciente abre a lista com o atual marcado (✓); escolher outro pede
+  confirmação se já há texto ou SOAP, espera o salvar em andamento e não deixa nada salvar no anterior durante a troca;
+  não troca enquanto a evolução é gerada nem enquanto assina; assinada, o botão trava.
 - `DELETE /prontuario/recordings/{id}` apaga também a gravação ainda sem paciente (`db.rec_delete` devolve
   `{patient_id}` ou None).
 - `/prontuario/scribe` e `/prontuario/recordings/fala` continuam exigindo o paciente: a evolução só é gerada depois de
@@ -302,7 +315,8 @@ python -m app.scribe_eval --comparar
 | 22/10/2026 | Gravação sem fala: aviso próprio e "Gravar de novo", em vez do erro genérico que dizia "a transcrição está guardada" | o usuário testou com o microfone sem som e recebeu o erro genérico |
 | 20/10/2026 | O botão que assina a evolução passa de "Finalizar" para "Assinar" (também a confirmação e os avisos) | pedido do usuário: "Finalizar" fica só o da gravação, que encerra e gera; assinar sozinho ao finalizar trancaria o texto da IA antes da revisão |
 | 13/11/2026 | O áudio original de cada consulta fica guardado por 1 ano (`recording_audio`), e o player toca o som real; consultas sem áudio são lidas pela voz do computador | decisão do usuário. A leitura pela voz da OpenAI, testada no mesmo dia, foi descartada. O RIPD e a Política foram revistos; o prazo fica pendente de revisão jurídica |
-| 19/11/2026 | Tela "Nova consulta": grava antes de escolher o paciente; a gravação fica no servidor sem paciente (`patient_id` nulo, `sem_paciente`) até o médico ligar um, durante ou depois de gravar; lista das gravações ainda sem paciente por data e hora; nenhum rótulo Médico/Paciente nessas gravações, nem depois de ligar; o SOAP (`/prontuario/scribe`) continua exigindo o paciente; migração 0024 aplicada só no banco de testes | decisões do usuário. Sem o nome o texto não pode ser mascarado antes do rotulador (regra 3); ligar é só de nenhum paciente para um, nunca de um para outro. RIPD e Política pendentes antes de publicar |
+| 19/11/2026 | Tela "Nova consulta": grava antes de escolher o paciente; a gravação fica no servidor sem paciente (`patient_id` nulo, `sem_paciente`) até o médico ligar um, durante ou depois de gravar; lista das gravações ainda sem paciente por data e hora; nenhum rótulo Médico/Paciente nessas gravações, nem depois de ligar; o SOAP (`/prontuario/scribe`) continua exigindo o paciente; migração 0024 aplicada só no banco de testes | decisões do usuário. Sem o nome o texto não pode ser mascarado antes do rotulador (regra 3); ligar era só de nenhum paciente para um (a troca veio em 20/11). RIPD e Política pendentes antes de publicar |
+| 20/11/2026 | Nova consulta: o paciente troca até assinar; a evolução e a receita em rascunho escritas para o anterior saem e o SOAP é gerado de novo com o novo; assinada (ou com a receita emitida), não troca mais; o botão mostra só o primeiro nome | pedido do usuário. O que foi gerado com o cadastro e a última evolução de um paciente não pode ficar no prontuário do outro |
 | 13/11/2026 | Desenho do áudio: uma parte por sessão do microfone, pedaços de 5 s (`part`, `n`, `at_s`, `upto_s`); tipo fixado pelos bytes do 1º pedaço (webm, ogg, mp4); a rota do áudio nunca cria a gravação (409 até ela existir); sai com "Apagar transcrição" (cascata), com a exclusão da conta e pela limpeza de 1 ano; o player busca a parte por `fetch` e toca por `blob:` (`media-src 'self' blob:`) | pedaços pequenos tocam sozinhos e sem buracos (os silêncios também têm som); um áudio atrasado não recria a gravação apagada; o tipo do navegador não decide o que o servidor devolve |
 
 ## Pendências

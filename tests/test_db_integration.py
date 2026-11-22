@@ -1273,7 +1273,7 @@ def test_sem_a_migracao_0023_falas_ficam_de_fora(novo_usuario, monkeypatch):
 # ----- gravação sem paciente (migração 0024, tela Nova consulta; docs/gravacao.md) -----
 def test_gravacao_sem_paciente_liga_o_paciente_uma_vez_e_nao_mistura(novo_usuario):
     """rec_open sem paciente cria patient_id nulo + sem_paciente; só o dono vê, ouve e liga; ligar só a um paciente dele,
-    de nulo para um paciente (refazer com o mesmo vale), tudo ou nada; nunca de um paciente para outro."""
+    de nulo para um paciente (refazer com o mesmo vale), tudo ou nada (a troca antes de assinar: o teste seguinte)."""
     ana, beto = novo_usuario("Ana")["id"], novo_usuario("Beto")["id"]
     p, outro = db.create_patient(ana, "Paciente da Ana"), db.create_patient(ana, "Outro da Ana")
     pb = db.create_patient(beto, "Paciente do Beto")
@@ -1309,15 +1309,14 @@ def test_gravacao_sem_paciente_liga_o_paciente_uma_vez_e_nao_mistura(novo_usuari
     assert set(db.rec_pendentes(ana)[0]) == {"rec_id", "created_at", "updated_at", "seconds"}
     assert [x["rec_id"] for x in db.rec_pendentes(beto)] == [rid2]
     # ligar: paciente de outro médico, gravação de outro médico, gravação feita com paciente → nada muda
-    assert db.rec_set_patient(ana, [rid], pb["id"]) == ("paciente", 0)
-    assert db.rec_set_patient(ana, [rid, rid2], p["id"]) == ("conflito", 0)
-    assert db.rec_set_patient(ana, [rid, rcom], outro["id"]) == ("conflito", 0)
-    assert db.rec_set_patient(beto, [rid], pb["id"]) == ("conflito", 0)
-    assert db.rec_set_patient(ana, [str(uuid.uuid4())], p["id"]) == ("conflito", 0)
+    assert db.rec_set_patient(ana, [rid], pb["id"]) == ("paciente", 0, [])
+    assert db.rec_set_patient(ana, [rid, rid2], p["id"]) == ("conflito", 0, [])
+    assert db.rec_set_patient(ana, [rid, rcom], outro["id"]) == ("conflito", 0, [])
+    assert db.rec_set_patient(beto, [rid], pb["id"]) == ("conflito", 0, [])
+    assert db.rec_set_patient(ana, [str(uuid.uuid4())], p["id"]) == ("conflito", 0, [])
     assert db.rec_info(ana, rid)["patient_id"] is None
-    assert db.rec_set_patient(ana, [rid], p["id"]) == ("ok", 1)
-    assert db.rec_set_patient(ana, [rid], p["id"]) == ("ok", 1)              # refazer com o mesmo vale
-    assert db.rec_set_patient(ana, [rid], outro["id"]) == ("conflito", 0)    # nunca de um para outro
+    assert db.rec_set_patient(ana, [rid], p["id"]) == ("ok", 1, [])
+    assert db.rec_set_patient(ana, [rid], p["id"]) == ("ok", 1, [])              # refazer com o mesmo vale
     assert db.rec_info(ana, rid) == {"patient_id": p["id"], "sem_paciente": True}
     assert db.rec_pendentes(ana) == [] and [x["rec_id"] for x in db.rec_pendentes(beto)] == [rid2]
     # depois de ligar: trecho e áudio cortados antes chegam sem o paciente, os novos com ele
@@ -1329,6 +1328,69 @@ def test_gravacao_sem_paciente_liga_o_paciente_uma_vez_e_nao_mistura(novo_usuari
     assert [x["rec_id"] for x in db.rec_list(ana, p["id"], rec_ids=[rid])] == [rid]
     assert db.rec_list(ana, outro["id"], rec_ids=[rid]) == []
     assert db.delete_patient(ana, p["id"]) == "has_notes"                    # ligada, é prontuário do paciente
+
+
+def test_gravacao_sem_paciente_troca_o_paciente_ate_assinar(novo_usuario):
+    """Antes de assinar, a gravação da Nova consulta troca de paciente (20/11): o que foi escrito para o anterior sai (a
+    evolução desta consulta e a receita em rascunho dela; do rascunho que ele já tinha saem só os remédios da gravação),
+    a geração volta a ser feita, os trechos e o áudio seguem; o anterior não vê mais nada e volta a poder ser apagado.
+    Assinada (ou com a receita emitida), não troca mais; tudo ou nada."""
+    ana, beto = novo_usuario("Ana")["id"], novo_usuario("Beto")["id"]
+    a, b, c = (db.create_patient(ana, n) for n in ("Primeiro da Ana", "Segundo da Ana", "Terceiro da Ana"))
+    pb = db.create_patient(beto, "Paciente do Beto")
+    rid = str(uuid.uuid4())
+    assert db.rec_open(ana, None, rid, None, None, "2026-11-20T10:00:00Z")
+    db.rec_add_segment(ana, rid, 1, 0.0, 20.0, "Pressão 128 por 82.", [])
+    assert _add(ana, None, rid, 0, 0, 0.0, 5.0, "audio/webm", WEBM, 10 ** 9) == "ok"
+    assert db.rec_set_patient(ana, [rid], a["id"]) == ("ok", 1, [])
+    # a consulta escrita para A: a evolução (com a gravação), a receita dela e o rascunho que A já tinha, alimentado
+    nid = db.upsert_note(ana, a["id"], a["key"], a["name"], None, None, None, "S: pressão",
+                         data={"mode": "soap", "scribe": {"rec_ids": [rid]}})
+    db.rec_link_note(ana, a["id"], [rid], nid)
+    rx_nota = db.create_receita(ana, a["id"], [{"nome": "Losartana", "origem": "gravacao"}], note_id=nid)
+    rx_velha = db.create_receita(ana, a["id"], [{"nome": "Dipirona"}, {"nome": "Enalapril", "origem": "gravacao"},
+                                                {"nome": "Losartana", "origem": "gravacao"}])
+    db.rec_generated(ana, a["id"], [rid], {"rec_ids": [rid], "saida": {"result": {}}, "receita_id": rx_velha["id"],
+                                           "receita_meds": ["Enalapril"]})
+    assert db.rec_de_outro(ana, b["id"], [rid]) and not db.rec_de_outro(ana, a["id"], [rid])
+    assert db.rec_set_patient(ana, [rid], pb["id"], de=a["id"]) == ("paciente", 0, [])     # paciente de outro médico
+    assert db.rec_set_patient(beto, [rid], pb["id"], de=a["id"]) == ("conflito", 0, [])    # gravação de outro médico
+    assert db.rec_set_patient(ana, [rid], b["id"]) == ("conflito", 0, [])      # sem "de" (aba antiga): nunca desfaz
+    assert db.rec_set_patient(ana, [rid], b["id"], de=c["id"]) == ("conflito", 0, [])   # não é o paciente da tela
+    # troca A → B (a lembrada perde só o Enalapril, que esta gravação levou; o Losartana de outra consulta de A fica)
+    assert db.rec_set_patient(ana, [rid], b["id"], de=a["id"]) == ("ok", 1, [(rid, a["id"])])
+    assert db.rec_info(ana, rid) == {"patient_id": b["id"], "sem_paciente": True}
+    (r,) = db.rec_list(ana, b["id"], rec_ids=[rid])
+    assert r["status"] == "gravando" and r["scribe"] is None and r["note_id"] is None
+    assert [s["seq"] for s in r["segments"]] == [1] and r["audio"] == [{"part": 0, "at": 0.0, "upto": 5.0}]
+    assert db.rec_list(ana, a["id"], rec_ids=[rid]) == [] and db.rec_audio(ana, rid, 0)["patient_id"] == b["id"]
+    assert db.get_note(ana, nid) is None and db.get_receita(ana, rx_nota["id"]) is None
+    assert [i["nome"] for i in db.get_receita(ana, rx_velha["id"])["itens"]] == ["Dipirona", "Losartana"]   # o que A já tinha fica
+    assert db.rec_de_outro(ana, a["id"], [rid]) and not db.rec_de_outro(ana, b["id"], [rid])
+    assert db.delete_patient(ana, a["id"]) == "ok"                           # nada da consulta ficou em A
+    # B assina: não troca mais
+    n2 = db.upsert_note(ana, b["id"], b["key"], b["name"], None, None, None, "S: pressão", data={"mode": "soap", "scribe": {"rec_ids": [rid]}})
+    db.rec_link_note(ana, b["id"], [rid], n2)
+    assert db.finalize_note(ana, n2)
+    assert db.rec_set_patient(ana, [rid], c["id"], de=b["id"]) == ("assinada", 0, [])
+    assert db.rec_info(ana, rid)["patient_id"] == b["id"] and db.get_note(ana, n2)["signed_at"]
+    # receita emitida também trava (sem a evolução assinada)
+    rid2 = str(uuid.uuid4())
+    assert db.rec_open(ana, None, rid2) and db.rec_set_patient(ana, [rid2], c["id"]) == ("ok", 1, [])
+    rx = db.create_receita(ana, c["id"], [{"nome": "Losartana", "dose": "50 mg"}])
+    db.rec_generated(ana, c["id"], [rid2], {"rec_ids": [rid2], "receita_id": rx["id"]})
+    assert db.emit_receita(ana, rx["id"], [("simples", rx["itens"])])
+    assert db.rec_set_patient(ana, [rid2], b["id"], de=c["id"]) == ("assinada", 0, [])
+    assert db.rec_info(ana, rid2)["patient_id"] == c["id"]
+    # sem gravação no servidor: a evolução e a receita da tela (antes de ligar) saem; a receita emitida trava
+    nt = db.upsert_note(ana, c["id"], c["key"], c["name"], None, None, None, "S: digitado antes de gravar")
+    rxt = db.create_receita(ana, c["id"], [{"nome": "Amoxicilina"}])
+    assert db.rec_set_patient(ana, [], b["id"], de=c["id"], note_ids=[nt], rx_ids=[rxt["id"]]) == ("ok", 0, [])
+    assert db.get_note(ana, nt) is None and db.get_receita(ana, rxt["id"]) is None
+    rxe = db.create_receita(ana, c["id"], [{"nome": "Amoxicilina", "dose": "500 mg"}])
+    assert db.emit_receita(ana, rxe["id"], [("simples", rxe["itens"])])
+    assert db.rec_set_patient(ana, [], b["id"], de=c["id"], rx_ids=[rxe["id"]]) == ("assinada", 0, [])
+    assert db.rec_set_patient(ana, [], b["id"]) == ("conflito", 0, [])         # sem gravação e sem "de": nada
 
 
 def test_apagar_gravacao_sem_paciente_e_limpeza_nunca_tira_a_transcricao(novo_usuario):

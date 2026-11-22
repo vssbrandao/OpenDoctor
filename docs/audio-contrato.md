@@ -32,7 +32,9 @@ alter table recording_audio enable row level security;
 - Apagar a gravação (`rec_delete`, "Apagar transcrição") leva o áudio pela cascata.
 - Excluir a conta apaga `recording_audio` do médico (o texto fica pelo prazo legal, como hoje).
 - Excluir paciente: gravação com áudio conta como prontuário (bloqueia como `recording_segments`). A gravação ainda sem
-  paciente (Nova consulta) não conta para nenhum paciente até ser ligada; o áudio dela sai igual em 1 ano.
+  paciente (Nova consulta) não conta para nenhum paciente até ser ligada; o áudio dela sai igual em 1 ano. Trocado o
+  paciente antes de assinar (20/11/2026), o áudio segue a gravação e passa a contar para o novo (o anterior deixa de
+  ficar preso por ela).
 
 ## `POST /prontuario/recordings/audio` — um pedaço
 

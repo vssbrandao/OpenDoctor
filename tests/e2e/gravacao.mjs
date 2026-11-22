@@ -16,7 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROF}`, '--window-size=1440,900',
-  '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+  // --disable-audio-output: o áudio do teste sai num dispositivo falso; sem ele o relógio do áudio depende da saída de som
+  // da máquina (presa, ele quase não anda e nenhum trecho é gravado — 21/11/2026)
+  '--autoplay-policy=no-user-gesture-required', '--disable-audio-output', '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
 const fim = () => { try { chrome.kill(); } catch (_) {} try { rmSync(PROF, { recursive: true, force: true }); } catch (_) {} };
 process.on('exit', fim);
 
@@ -788,6 +790,35 @@ const cenarios = [
     const t2 = await ev(`({ st: ${UI}.st, falas: document.querySelectorAll('#rcTx .rc-u').length })`);
     if (t2.st !== 'iniciar' || t2.falas) throw new Error('a tela nova recebeu a gravação anterior depois da internet: ' + JSON.stringify(t2));
     return `${guardados} trechos da anterior subiram para ela; a tela nova ficou vazia`;
+  }],
+  // trocar o paciente antes de assinar (20/11): a evolução gerada para o primeiro sai (do prontuário dele também), a geração é
+  // feita de novo para o segundo, a gravação inteira fica dele; assinada, o botão Paciente trava
+  ['Nova consulta: troca o paciente depois de gerar; a evolução do primeiro sai, gera de novo; assinada, não troca mais', async () => {
+    await novaConsulta();
+    await clica('#prRec .cs-ini');
+    await ate(est('gravando'), 10000, 'começar a gravar');
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
+    await escolhePaciente('Ana Clara', 'Ana Clara Ribeiro');
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).every((g) => g.pid === 9003))`, 20000, 'a gravação ficar da Ana');
+    await sleep(6000);
+    await encerra();
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9003 && n.content.trim()))`, 15000, 'a evolução da Ana salva');
+    if ((await ev(`document.getElementById('pnBtnT').textContent`)) !== 'Ana') throw new Error('o botão não mostra só o primeiro nome');
+    const dlg = dialogos;
+    await escolhePaciente('Carlos', 'Carlos Eduardo Nunes');      // troca: pede confirmação (a evolução escrita sai)
+    if (dialogos !== dlg + 1) throw new Error('a troca não pediu confirmação');
+    await ate(`document.getElementById('prName').textContent.includes('Carlos Eduardo Nunes')`, 15000, 'o prontuário do Carlos');
+    await ate(est('pronta'), 60000, 'a evolução gerada de novo');
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9004 && n.content.trim()))`, 15000, 'a evolução do Carlos salva');
+    const e = await estado(), g = Object.values(e.gravacoes);
+    if (g.length !== 1 || g[0].pid !== 9004 || g[0].status !== 'gerada') throw new Error('a gravação não ficou do Carlos, gerada: ' + JSON.stringify(g));
+    if (Object.values(e.evolucoes).some((n) => n.pid === 9003)) throw new Error('a evolução da Ana ficou no prontuário dela: ' + JSON.stringify(e.evolucoes));
+    if ((await ev(`document.getElementById('pnBtnT').textContent`)) !== 'Carlos') throw new Error('o botão não mostra o Carlos');
+    if (await ev(`/Ana|Carlos/.test(location.href)`)) throw new Error('nome do paciente no endereço');
+    await finalizaEvo();
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9004 && n.timing))`, 15000, 'assinar');
+    await ate(`document.getElementById('pnBtn').disabled`, 5000, 'o botão Paciente travar depois de assinar');
+    return `Ana → Carlos depois de gerar: nada ficou na Ana, gerada de novo para o Carlos; assinada, o Paciente travou`;
   }],
   ['Nova consulta: cadastrar o paciente pelo campo (depois de gravar) liga a gravação ao paciente novo', async () => {
     await novaConsulta();

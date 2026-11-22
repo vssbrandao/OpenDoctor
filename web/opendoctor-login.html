@@ -348,7 +348,7 @@
       // codeMode: 'signup' (confirmar cadastro) | 'reset' (redefinir/criar senha); firstPw: conta Google criando a 1ª senha
       // google: Registro profissional de quem voltou do Google com um e-mail sem conta (o perfil fica num cookie do servidor)
       var st = { email: '', ticket: '', resetTicket: '', codeMode: '', firstPw: false, emailOk: true, google: false, wait: '' }, timer = null;
-      var HOME = '/opendoctor-agenda.html';
+      var HOME = '/opendoctor-agenda.html#chat';   // depois do login, o chat (20/11)
       var TITLES = { email: 'Bem-vindo à OpenDoctor', password: 'Digite sua senha', signup: 'Crie sua conta',
                      registro: 'Registro profissional', code: 'Confirme seu e-mail', reset: 'Crie uma nova senha',
                      google: 'Entre com o Google', erro: 'Erro de conexão', aguardando: 'Estamos conferindo seu CRM',

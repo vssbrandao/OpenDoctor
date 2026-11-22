@@ -18,7 +18,10 @@ Gravação sem paciente (migração 0024, tela Nova consulta): pid None + sem_pa
 pid None NUNCA casa numa consulta por paciente (patient_id = NULL é falso), só nos caminhos sem paciente (rec_open com
 None, rec_add_audio com None, rec_list(sem_paciente=True), rec_pendentes, rec_set_patient). sem_0024=True faz de conta
 que a 0024 não foi aplicada (como db.tem_sem_paciente falso: MigracaoPendente). paciente_ok(uid, pid): o paciente é
-deste médico? (o db confere na tabela patients, na mesma transação do rec_set_patient).
+deste médico? (o db confere na tabela patients, na mesma transação do rec_set_patient). Troca de paciente antes de
+assinar (20/11): troca_ok(uid, de, recs, note_ids, rx_ids) diz se nada da consulta foi assinado (o db olha a evolução e a receita: as
+das gravações trocadas `recs` = [(rid, r)] e as da tela) e troca_limpa(uid, de, recs, note_ids, rx_ids) apaga a
+evolução e a receita escritas para o paciente anterior.
 """
 import contextvars
 import datetime as dt
@@ -27,13 +30,16 @@ import time
 EPOCA = contextvars.ContextVar("epoca_gravacao", default=None)
 NOMES = ("rec_open", "rec_segment", "rec_prev_text", "rec_add_segment", "rec_seconds_today", "rec_list", "rec_generated",
          "rec_link_note", "rec_link_orphans", "rec_delete", "rec_add_audio", "rec_audio", "rec_prev_segment", "rec_set_fala",
-         "rec_info", "sem_paciente_pronto", "rec_pendentes", "rec_set_patient")
+         "rec_info", "sem_paciente_pronto", "rec_pendentes", "rec_set_patient", "rec_de_outro")
 
 
 class FakeGravacao:
-    def __init__(self, nota_ok=lambda uid, pid, nid: True, extra_trecho=dict, paciente_ok=lambda uid, pid: True):
+    def __init__(self, nota_ok=lambda uid, pid, nid: True, extra_trecho=dict, paciente_ok=lambda uid, pid: True,
+                 troca_ok=lambda uid, de, recs, nids, xids: True, troca_limpa=lambda uid, de, recs, nids, xids: None):
         self.nota_ok = nota_ok                # a evolução é deste médico e paciente?
         self.paciente_ok = paciente_ok        # o paciente é deste médico?
+        self.troca_ok = troca_ok              # nada da consulta assinado (pode trocar o paciente)?
+        self.troca_limpa = troca_limpa        # na troca: a evolução e a receita em rascunho do paciente anterior saem
         self.extra_trecho = extra_trecho      # campos a mais no trecho guardado (o preview guarda amostras e volume)
         self.recs, self.segs, self.audio, self.epoca = {}, {}, {}, 0
         self.sem_migracao = False             # como db.tem_audio falso: a 0022 ainda não foi aplicada
@@ -106,19 +112,37 @@ class FakeGravacao:
         return [{"rec_id": rid, "created_at": r.get("created_at") or self._agora(), "updated_at": r.get("updated_at") or self._agora(),
                  "seconds": r["seconds"]} for rid, r in rs]
 
-    def rec_set_patient(self, uid, rids, pid):
-        """Como db.rec_set_patient: tudo ou nada; só de nenhum paciente para este (refazer com o mesmo vale)."""
+    def rec_set_patient(self, uid, rids, pid, de=None, note_ids=(), rx_ids=(), da_gravacao=None):
+        """Como db.rec_set_patient: tudo ou nada; ligar (de None) só de nenhum paciente para este (refazer vale); trocar
+        (de = o da tela) só de nenhum ou de `de`, antes de assinar (a geração e o que foi escrito para `de` saem).
+        Devolve (status, n, trocas)."""
         self._sem_0024()
         ids = sorted({str(x) for x in rids or ()})[:20]
+        troca = de is not None and de != pid
         if not self.paciente_ok(uid, pid):
-            return "paciente", 0
+            return "paciente", 0, []
         rs = [self.recs.get(rid) for rid in ids]
-        if not self._vale() or not ids or not all(r and r["uid"] == uid and r.get("sem_paciente") and r["pid"] in (None, pid) for r in rs):
-            return "conflito", 0
+        if not self._vale() or (not ids and not troca) or not all(r and r["uid"] == uid and r.get("sem_paciente") for r in rs):
+            return "conflito", 0, []
+        outros = [(rid, r) for rid, r in zip(ids, rs) if r["pid"] is not None and r["pid"] != pid]
+        if outros and (not troca or any(r["pid"] != de for _, r in outros)):
+            return "conflito", 0, []
+        nids, xids = (list(note_ids or ()), list(rx_ids or ())) if troca else ([], [])
+        if troca and not self.troca_ok(uid, de, outros, nids, xids):
+            return "assinada", 0, []
+        if troca:
+            self.troca_limpa(uid, de, outros, nids, xids)
+        for rid, r in outros:
+            r.update(pid=pid, note_id=None, status="gravando", scribe=None, updated_at=self._agora())
         for r in rs:
             if r["pid"] is None:
                 r.update(pid=pid, updated_at=self._agora())
-        return "ok", len(ids)
+        return "ok", len(ids), [(rid, de) for rid, _ in outros]
+
+    def rec_de_outro(self, uid, pid, rids):
+        """Como db.rec_de_outro: alguma gravação sem paciente de início já é de outro paciente?"""
+        return any((r := self.recs.get(str(x))) and r["uid"] == uid and r.get("sem_paciente") and r["pid"] is not None
+                   and r["pid"] != pid for x in rids or ())
 
     def rec_segment(self, uid, rid, seq):
         s, r = self.segs.get((rid, seq)), self.recs.get(rid)

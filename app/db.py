@@ -1997,31 +1997,113 @@ def rec_pendentes(user_id, limit=100):
     return [{"rec_id": r[0], "created_at": r[1].isoformat(), "updated_at": r[2].isoformat(), "seconds": r[3]} for r in rows]
 
 
-def rec_set_patient(user_id, rec_ids, patient_id):
-    """Liga o paciente às gravações que começaram sem ele (Nova consulta). Em UMA transação: o paciente precisa ser deste
-    médico; cada gravação precisa ser deste médico, ter começado sem paciente e estar sem paciente ou já com ESTE (refazer
-    vale). Qualquer uma de outro médico, inexistente ou com outro paciente: nada muda. Só de nulo para um paciente,
-    nunca de um para outro. Devolve ("ok", n), ("paciente", 0) ou ("conflito", 0). Sem a 0024: MigracaoPendente."""
+def _item_da_gravacao(item, meds):
+    """O remédio do rascunho veio DESTA gravação? Origem "gravacao" e o nome entre os que ela levou à receita."""
+    nome = str((item or {}).get("nome") or "").strip().lower() if isinstance(item, dict) else ""
+    return bool(nome) and item.get("origem") == "gravacao" and nome in {str(m).strip().lower() for m in meds or ()}
+
+
+def rec_set_patient(user_id, rec_ids, patient_id, de=None, note_ids=(), rx_ids=(), da_gravacao=_item_da_gravacao):
+    """Liga o paciente às gravações que começaram sem ele (Nova consulta) ou TROCA o paciente delas antes de assinar
+    (pedido do usuário, 20/11). Em UMA transação: o paciente precisa ser deste médico; cada gravação precisa ser deste
+    médico e ter começado sem paciente.
+    Ligar (de None): só de nenhum paciente para este (refazer com o mesmo vale); já de outro → conflito. Uma aba antiga
+    ou um pedido atrasado nunca desfaz uma troca.
+    Trocar (de = o paciente que a tela mostra): a gravação precisa estar sem paciente ou com `de`; e nada da consulta
+    pode estar assinado — a evolução dela (recordings.note_id, data.scribe.rec_ids ou note_ids, a da tela) sem signed_at
+    e a receita dela (da evolução, rx_ids — a feita na tela antes de a evolução existir — ou a lembrada em
+    scribe.receita_id) só em rascunho; senão "assinada". Na troca o que foi escrito para `de` sai: a evolução e a
+    receita desta consulta (geradas com o cadastro e a última evolução dele: não podem ir para o outro); do rascunho que
+    ele já tinha e que a gravação alimentou saem só os remédios que ESTA gravação levou (da_gravacao); a gravação volta a
+    "gravando", sem a geração. Os trechos e o áudio não levam paciente: seguem a gravação. Sem gravação (rec_ids
+    vazio, só com `de`): só a limpeza da evolução e da receita da tela.
+    Devolve ("ok", n, trocas) — trocas = [(rec_id, paciente anterior)] —, ("paciente", 0, []), ("conflito", 0, []) ou
+    ("assinada", 0, []). Sem a 0024: MigracaoPendente."""
+    from psycopg.types.json import Jsonb
     ids = sorted({str(x) for x in rec_ids or ()})[:20]
+    troca = de is not None and de != patient_id
     with connection() as conn:
         if not tem_sem_paciente(conn):
             raise MigracaoPendente(_MIG_SEM_PAC)
         if not conn.execute("select 1 from patients where id = %s and user_id = %s for share",
                             (patient_id, user_id)).fetchone():
             conn.rollback()
-            return "paciente", 0
-        rows = conn.execute("""select id::text, user_id::text, patient_id, sem_paciente from recordings
-                               where id::text = any(%s::text[]) order by id for update""", (ids,)).fetchall()
-        ok = bool(ids) and len(rows) == len(ids) and all(
-            r[1] == str(user_id) and r[3] and (r[2] is None or r[2] == patient_id) for r in rows)
-        if not ok:
+            return "paciente", 0, []
+        rows = conn.execute("""select id::text, user_id::text, patient_id, sem_paciente, note_id, scribe->>'receita_id',
+                               scribe->'receita_meds' from recordings where id::text = any(%s::text[]) order by id for update""",
+                            (ids,)).fetchall()
+        if (not ids and not troca) or len(rows) != len(ids) or not all(r[1] == str(user_id) and r[3] for r in rows):
             conn.rollback()
-            return "conflito", 0
-        conn.execute("""update recordings set patient_id = %s, updated_at = now()
-                        where user_id = %s and id::text = any(%s::text[]) and sem_paciente and patient_id is null""",
-                     (patient_id, user_id, ids))
+            return "conflito", 0, []
+        trocas, notas, lembradas = [], set(), {}
+        for rid, _, antes, _, nid, rx, meds in rows:
+            if antes is None or antes == patient_id:
+                continue
+            if not troca or antes != de:                   # ligada a outro (aba antiga, pedido atrasado): não mexe
+                conn.rollback()
+                return "conflito", 0, []
+            trocas.append((rid, antes))
+            notas |= {n[0] for n in conn.execute(
+                """select id from clinical_notes where user_id = %s and patient_id = %s
+                   and (id = %s or coalesce(data->'scribe'->'rec_ids', '[]'::jsonb) ? %s)""", (user_id, antes, nid, rid))}
+            if rx:
+                lembradas[rx] = list(meds) if isinstance(meds, list) else []
+        if troca:
+            ns = [int(x) for x in note_ids or () if str(x).isdigit()][:5]
+            notas |= {n[0] for n in conn.execute(
+                """select id from clinical_notes where user_id = %s and patient_id = %s and event_id is null and id = any(%s::bigint[])""",
+                (user_id, de, ns))}
+        notas = sorted(notas)
+        ns = conn.execute("select id, signed_at from clinical_notes where user_id = %s and id = any(%s::bigint[]) for update",
+                          (user_id, notas)).fetchall()
+        if any(n[1] is not None for n in ns):
+            conn.rollback()
+            return "assinada", 0, []
+        tela = [str(x) for x in rx_ids or ()][:20] if troca else []
+        rr = conn.execute("""select id::text, status, note_id, itens from receitas where user_id = %s and patient_id = %s
+                             and (note_id = any(%s::bigint[]) or id::text = any(%s::text[])
+                                  or (event_id is null and id::text = any(%s::text[]))) for update""",
+                          (user_id, de if troca else None, notas, list(lembradas), tela)).fetchall() if troca else []
+        if any(x[1] != "rascunho" for x in rr):
+            conn.rollback()
+            return "assinada", 0, []
+        for xid, _, xn, itens in rr:
+            # a receita desta consulta (da evolução que sai ou a da tela) sai inteira; o rascunho que ele já tinha e que a
+            # gravação alimentou perde só o que ela levou (sem nenhum remédio, sai)
+            inteira = xn in notas or xid in tela or xid not in lembradas
+            fica = [] if inteira else [i for i in (itens or []) if not da_gravacao(i, lembradas[xid])]
+            if fica:
+                conn.execute("update receitas set itens = %s, updated_at = now() where user_id = %s and id::text = %s and status = 'rascunho'",
+                             (Jsonb(fica), user_id, xid))
+            else:
+                conn.execute("delete from receitas where user_id = %s and status = 'rascunho' and id::text = %s", (user_id, xid))
+        if notas:
+            conn.execute("delete from clinical_notes where user_id = %s and signed_at is null and id = any(%s::bigint[])",
+                         (user_id, notas))
+        if trocas:
+            conn.execute("""update recordings set patient_id = %s, note_id = null, status = 'gravando', scribe = null,
+                            updated_at = now() where user_id = %s and sem_paciente and id::text = any(%s::text[])""",
+                         (patient_id, user_id, [t[0] for t in trocas]))
+        if ids:
+            conn.execute("""update recordings set patient_id = %s, updated_at = now()
+                            where user_id = %s and id::text = any(%s::text[]) and sem_paciente and patient_id is null""",
+                         (patient_id, user_id, ids))
         conn.commit()
-    return "ok", len(ids)
+    return "ok", len(ids), trocas
+
+
+def rec_de_outro(user_id, patient_id, rec_ids):
+    """Alguma destas gravações (Nova consulta) já é de outro paciente? Um salvamento atrasado da evolução, feito antes da
+    troca do paciente, não pode criar a evolução da consulta no prontuário do paciente anterior. Sem a 0024: False."""
+    ids = [str(x) for x in rec_ids or ()][:40]
+    if not ids:
+        return False
+    with connection() as conn:
+        if not tem_sem_paciente(conn):
+            return False
+        return bool(conn.execute("""select 1 from recordings where user_id = %s and id::text = any(%s::text[]) and sem_paciente
+                                    and patient_id is not null and patient_id <> %s limit 1""",
+                                 (user_id, ids, patient_id)).fetchone())
 
 
 def last_note_content(user_id, patient_id, exclude_note_id=None, exclude_event_id=None):

@@ -2377,6 +2377,20 @@ def _prontuario_save(u, payload):
     if payload.get("data") is not None and data is None:
         return JSONResponse({"error": "evolução estruturada grande demais"}, status_code=413)
     note_id = payload.get("note_id")
+    rids = _rec_ids({"rec_ids": payload.get("rec_ids")})
+    da_gravacao = list(rids) + [str(x) for x in ((data or {}).get("scribe") or {}).get("rec_ids") or []]
+    with contextlib.ExitStack() as vez:
+        if da_gravacao:                  # a vez da troca (_rec_troca): conferir e gravar sem a troca passar no meio
+            lk = _rx_lock(u["id"], p["id"])
+            if lk.acquire(timeout=30):
+                vez.callback(lk.release)
+            if db.rec_de_outro(u["id"], p["id"], da_gravacao):
+                # o paciente da Nova consulta foi trocado (outra aba ou um envio atrasado): nada desta consulta fica neste
+                return JSONResponse({"error": "o paciente desta consulta foi trocado", "trocado": True}, status_code=409)
+        return _prontuario_grava(u, p, payload, content, data, note_id, rids)
+
+
+def _prontuario_grava(u, p, payload, content, data, note_id, rids):
     try:
         nid = db.upsert_note(u["id"], p["id"], p["key"], p["name"],
                              (payload.get("event_id") or None), (payload.get("event_title") or "")[:300] or None,
@@ -2389,7 +2403,6 @@ def _prontuario_save(u, payload):
     db.touch_patient(u["id"], p["id"])
     if data and data.get("scribe") and data["scribe"]["rec_ids"]:
         db.rec_link_note(u["id"], p["id"], data["scribe"]["rec_ids"], nid)
-    rids = _rec_ids({"rec_ids": payload.get("rec_ids")})
     if rids:              # gravação desta consulta que ainda não tinha evolução (avulsa): fica ligada a ela desde já
         db.rec_link_orphans(u["id"], p["id"], rids, nid)
     out = {"ok": True, "id": nid}
@@ -3468,11 +3481,34 @@ async def prontuario_recordings_pendentes(request: Request):
     return {"recordings": [{k: r[k] for k in ("rec_id", "created_at", "updated_at", "seconds")} for r in recs]}
 
 
+def _rec_troca(u, rids, pid, de=None, note_ids=(), rx_ids=()):
+    """db.rec_set_patient com a vez da receita do paciente anterior (_rx_lock e _trava_rx, como a geração e o salvar da
+    evolução): uma geração de A que termina durante a troca ou guarda antes (e a troca apaga o rascunho dela) ou acha a
+    gravação já sem A e não guarda nada (o save do /prontuario/scribe); um salvar de A espera e vê a gravação já de B."""
+    antes = sorted({i["patient_id"] for i in (db.rec_info(u["id"], r) for r in rids)
+                    if i and i["patient_id"] is not None and i["patient_id"] != pid} | ({de} if de not in (None, pid) else set()))
+    da_grav = lambda it, meds: (isinstance(it, dict) and it.get("origem") == "gravacao" and bool(it.get("nome"))  # noqa: E731
+                                and any(_mesmo(it["nome"], m) for m in meds or ()))
+    with contextlib.ExitStack() as st:
+        tem = set()
+        for a in antes:
+            lk = _rx_lock(u["id"], a)
+            if id(lk) not in tem and lk.acquire(timeout=30):   # dois pacientes na mesma trava: uma vez só
+                tem.add(id(lk)); st.callback(lk.release)
+            st.enter_context(_trava_rx(u["id"], a))
+        return db.rec_set_patient(u["id"], rids, pid, de=de, note_ids=note_ids, rx_ids=rx_ids, da_gravacao=da_grav)
+
+
 @app.post("/prontuario/recordings/patient")
 async def prontuario_recordings_patient(request: Request):
-    """Liga um paciente do médico às gravações que começaram sem paciente: {rec_ids, patient_id}. Só de nenhum paciente
-    para este (refazer com o mesmo vale); gravação de outro médico ou já com outro paciente → 409 e nada muda. O paciente
-    vai só por id; fica no histórico de acessos."""
+    """Liga um paciente do médico às gravações que começaram sem paciente: {rec_ids, patient_id} — só de nenhum paciente
+    para este (refazer vale); já de outro → 409 (uma aba antiga nunca desfaz uma troca). Ou TROCA o paciente antes de
+    assinar (20/11): {rec_ids, patient_id, de, note_id, receita_ids} — de: o paciente que a tela mostra; note_id e
+    receita_ids: a evolução e as receitas da tela (feitas antes de a gravação ser ligada); sem gravação no servidor,
+    rec_ids vazio. Gravação de outro médico, que não começou sem paciente ou com outro paciente que não `de` → 409;
+    evolução assinada ou receita emitida → 409 {assinada: true}; nada muda. Na troca o que foi escrito para `de` sai e a
+    geração volta a ser feita (db.rec_set_patient). Só ids; a ligação e a troca ficam no histórico de acessos (a troca
+    também no paciente anterior)."""
     u, err = _auth_or_401(request)
     if err:
         return err
@@ -3481,23 +3517,31 @@ async def prontuario_recordings_patient(request: Request):
         return gate
     b = await _json(request)
     rids = _rec_ids(b)
-    if not rids:
+    de = b.get("de") if isinstance(b.get("de"), int) and not isinstance(b.get("de"), bool) else None
+    if not rids and de is None:
         return JSONResponse({"error": "gravação sem identificação"}, status_code=400)
     if _rate_limited(request, "rec_patient", key=u["id"]):
         return JSONResponse({"error": "muitos pedidos em pouco tempo"}, status_code=429)
     p = await run_in_threadpool(_rec_patient, u, b)
     if not p:
         return JSONResponse({"error": "paciente obrigatório"}, status_code=400)
+    nids = [b["note_id"]] if isinstance(b.get("note_id"), int) and not isinstance(b.get("note_id"), bool) else []
+    xids = _rec_ids({"rec_ids": b.get("receita_ids")})
     try:
-        st, n = await run_in_threadpool(db.rec_set_patient, u["id"], rids, p["id"])
+        st, n, trocas = await run_in_threadpool(_rec_troca, u, rids, p["id"], de, nids, xids)
     except db.MigracaoPendente:
         return JSONResponse({"error": "gravação sem paciente indisponível no momento"}, status_code=503)
     if st == "paciente":
         return JSONResponse({"error": "paciente obrigatório"}, status_code=400)
+    if st == "assinada":
+        return JSONResponse({"error": "a consulta já foi assinada: o paciente não muda mais", "assinada": True}, status_code=409)
     if st != "ok":
         return JSONResponse({"error": "gravação de outro paciente ou não encontrada"}, status_code=409)
+    trocou = de is not None and de != p["id"]
+    for antes in sorted({a for _, a in trocas} | ({de} if trocou else set())):
+        await run_in_threadpool(db.log_access, u["id"], "recording_patient_change", antes)
     await run_in_threadpool(db.log_access, u["id"], "recording_patient", p["id"])
-    return {"ok": True, "n": n}
+    return dict({"ok": True, "n": n}, **({"trocou": True} if trocou else {}))
 
 
 @app.post("/prontuario/recordings/fala")
@@ -3705,6 +3749,8 @@ async def prontuario_scribe(request: Request):
             try:
                 with _trava_rx(u["id"], p["id"]):
                     agora = db.rec_list(u["id"], p["id"], eid, nid, rids)   # relida: outra geração pode ter terminado enquanto o modelo escrevia
+                    if not agora:                # o paciente da gravação foi trocado enquanto o modelo escrevia: nada fica neste
+                        return None
                     foram, rx0 = _lembrados(_meds_gerados(agora)), next(iter(_receitas_ligadas(agora)), None)
                     guarda(foram, rx0)
                     db.log_access(u["id"], "scribe", p["id"], nid)
@@ -3719,6 +3765,9 @@ async def prontuario_scribe(request: Request):
                     lk.release()
             return n
         n_rx = await run_in_threadpool(save)
+        if n_rx is None:                         # trocado o paciente no meio: a evolução de um não vai para o outro
+            yield _line({"error": "o paciente desta consulta foi trocado: gere a evolução de novo", "trocado": True})
+            return
         yield _line({"ok": True, "result": result, "flags": flags, "segs": table, "meta": meta, "receita": n_rx})
     return StreamingResponse(run(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 

@@ -2429,7 +2429,8 @@
     .pn-dd:has(#pnMic){display:none}                            /* o microfone fica na barra */
     /* Paciente e Presencial (20/11): no canto de cima à esquerda, a 32 da borda, na linha do Transcrição | SOAP; como a aba
        escolhida dele (branco, borda rgba(0,0,0,.08), 36 de altura, canto 24, 14 Medium preto); as listas abrem para baixo */
-    .stage.nova-cs .pn-top{position:absolute;top:8px;left:24px;right:24px;z-index:20;justify-content:space-between;gap:8px;pointer-events:none}
+    .stage.nova-cs .pn-top{position:absolute;top:8px;left:8px;right:8px;   /* 8 das bordas, como o + e a lupa da tela Pacientes (20/11) */
+      z-index:20;justify-content:space-between;gap:8px;pointer-events:none}
     .stage.nova-cs .pn-top > *{pointer-events:auto}                  /* Paciente à esquerda, Presencial à direita (20/11) */
     .stage.nova-cs .pn-top .pn-ob{height:36px;padding:0 32px;gap:6px;border:1px solid rgba(0,0,0,.08);border-radius:24px;background:#fff;
       font-weight:500;font-size:14px;line-height:19.6px;color:#000}
@@ -6228,6 +6229,8 @@
             } else { try { localStorage.removeItem(dkey(c)); } catch (_) {} }
           } else if (res.status === 409 && res.j && res.j.other_patient) {   // o paciente da consulta foi trocado: não recarrega
             if (c === ctx) { ready = false; setEditable(false); setStatus('Esta consulta já tem evolução de outro paciente: confira o paciente na agenda.', true); }
+          } else if (res.status === 409 && res.j && res.j.trocado) {   // o paciente da Nova consulta foi trocado (outra aba)
+            if (c === ctx) { ready = false; setEditable(false); setStatus('O paciente desta consulta foi trocado em outra aba: recarregue a página.', true); }
           } else if (res.status === 409) {
             if (c === ctx) { apos409 = true; setStatus('Esta evolução já foi finalizada (talvez em outra aba). Recarregando…', true); load(); }
           } else if (res.status === 413) {
@@ -6327,6 +6330,7 @@
             try { localStorage.removeItem(dkey()); if (ctx._tk) sessionStorage.removeItem('od_tm_' + ctx._tk); } catch (_) {}
             var eraConsulta = $('prMain').classList.contains('consulta');
             renderEvo(); renderHist(); renderKpis(); loadVisits(my); csTab('soap');   // a assinada aparece na aba SOAP
+            pnTopSync();                                   // assinada: o paciente da Nova consulta não muda mais
             // assinou a consulta iniciada pelo botão de baixo: volta ao Prontuário, na aba Consultas, com ela aberta (17/11)
             if (eraConsulta) { abreAssinada = Date.now(); setTab('geral'); ovcSet('cs'); renderCons(); }
             setStatus('');
@@ -10889,13 +10893,16 @@
         if (!r || !r.cx.semPac || !r.pid || !r.recId) return Promise.resolve(!!(r && r.ligadoSrv));
         if (r.ligadoSrv) return Promise.resolve(true);
         if (r.travada) return Promise.resolve(false);
+        if (PN.trocando) return Promise.resolve(false);    // a troca do paciente em andamento: ela liga (20/11)
         // a gravação só existe no servidor depois do primeiro trecho transcrito: antes, não há o que ligar (o qKick liga
         // quando ele subir; sem nenhuma fala, a geração diz que não há fala)
         if (!r.segs.some(function (x) { return x.st === 'ok'; })) return Promise.resolve(true);
         if (r.ligando) return r.ligando;
         clearTimeout(r.ligaTimer);
+        var pid0 = r.pid;
         r.ligando = api('POST', '/prontuario/recordings/patient', { rec_ids: [r.recId], patient_id: r.pid }).then(function (res) {
           r.ligando = null;
+          if (r.pid !== pid0) return false;                // o paciente foi trocado enquanto ligava: vale a troca
           if (res.ok && res.j && res.j.ok) { r.ligadoSrv = true; return true; }
           if (res.status === 409) {                        // ligada a outro paciente (outra aba): nada mais entra nela por esta tela
             r.travada = true; if (r.st === 'live') rrPause(r); r.warn = 'travada'; rrRender(r);
@@ -10914,6 +10921,7 @@
       });
       // o paciente escolhido (ou cadastrado agora): a mesma consulta passa a ser dele, sem pausar a gravação
       function pnEscolhe(p) {
+        if (p && ctx && ctx.semPac && ctx.patient_id) { if (p.id === ctx.patient_id) pnFecha(); else pnTroca(p); return; }   // já tem: troca (20/11)
         if (!p || p.example || !ctx || !ctx.semPac || ctx.patient_id) return;
         var r = rrCur();                                   // a chave (ctx._rk) não muda: é a mesma gravação
         pnFecha();
@@ -10921,6 +10929,73 @@
         if (r) { r.pid = p.id; if (r.warn === 'semPac') r.warn = ''; rrLiga(r); qKick(); aKick(); }
         stage.classList.remove('nova'); main.classList.remove('sem-pac'); $('prNova').hidden = true; pnTopSync();
         load();                                            // o prontuário do paciente, com esta consulta (a avulsa) aberta
+      }
+      // trocar o paciente antes de assinar (pedido do usuário, 20/11). Assinada, não muda mais. O que foi escrito para o
+      // anterior sai: o servidor apaga a evolução e a receita em rascunho desta consulta e a geração (feitas com o cadastro
+      // e a última evolução dele); aqui saem o rascunho do navegador e o SOAP da tela, e a evolução é gerada de novo com o
+      // novo paciente se já tinha sido. Nada salva no anterior durante a troca (o salvar espera, a fila e as novas
+      // tentativas saem); o ctx só muda depois do ok do servidor (recarregar no meio fica com o anterior, como o servidor).
+      function pnTrocaBarra() {                          // por que não dá para trocar agora ('' = dá)
+        var r = rrCur();
+        if (!ctx || !ctx.semPac || !ctx.patient_id) return 'sem';
+        if (locked()) return 'A consulta já foi assinada: o paciente não muda mais.';
+        if ($('prFinalize').disabled) return 'Assinando…';
+        if (PN.trocando) return 'Trocando o paciente…';
+        if (!ready) return 'Carregando…';
+        if (r && r.st === 'gen') return 'Espere a evolução terminar de ser gerada para trocar o paciente.';
+        if (r && r.travada) return 'Esta gravação foi ligada a outro paciente em outra aba.';
+        return '';
+      }
+      function pnTroca(p) {
+        var nao = p && !p.example ? pnTrocaBarra() : 'sem';
+        if (nao) { if (nao !== 'sem') toast(nao); return; }   // na Nova consulta a linha de status não aparece: o aviso flutua
+        var r = rrCur(), my = ctx, tem = !!(compose().content || '').trim() || !!(r && r.gerou);
+        if (tem && !confirm('Trocar o paciente desta consulta?\n\nA evolução escrita até aqui sai e o SOAP é gerado de novo para o novo paciente.')) return;
+        pnFecha(); PN.trocando = true;                   // a gravação continua: os trechos sobem sem o paciente
+        clearTimeout(timer); clearTimeout(retryTimer); retry = 0;
+        queued = queued.filter(function (q) { return q.c !== my; });
+        clearTimeout(rxSaveT); clearTimeout(rxDeNovoT);
+        ready = false; setEditable(false); setStatus('Trocando o paciente…');
+        if (r) { clearTimeout(r.ligaTimer); r.ligaTimer = null; }
+        var semSave = new Promise(function (ok) { (function v() { if (!saving) ok(); else setTimeout(v, 150); })(); });
+        var noSrv = false;
+        // espera o salvar, a receita e uma ligação ao anterior ainda no ar; o pedido diz de quem sai (de) e leva a evolução e
+        // as receitas da tela (feitas antes de a gravação ser ligada): o servidor apaga o que foi escrito para ele
+        semSave.then(function () { return rxFila; }).then(function () { return r && r.ligando; }).then(function () {
+          noSrv = !!(r && r.recId && (r.ligadoSrv || r.segs.some(function (x) { return x.st === 'ok'; })));
+          var nid = my.note_id || (cur && cur.id) || null, xs = (my._rx || []).slice();
+          if (!noSrv && !nid && !xs.length) return { ok: true, j: { ok: true } };   // nada no servidor ainda: só aqui
+          return api('POST', '/prontuario/recordings/patient', { rec_ids: noSrv ? [r.recId] : [], patient_id: p.id,
+            de: my.patient_id, note_id: typeof nid === 'number' ? nid : null, receita_ids: xs });
+        }).then(function (res) {
+          PN.trocando = false;
+          if (ctx !== my) return;
+          if (!(res.ok && res.j && res.j.ok)) {
+            ready = true; setEditable(true);
+            toast(res.status === 409 && res.j && res.j.assinada ? 'A consulta já foi assinada: o paciente não muda mais.' :
+              res.status === 409 ? 'Esta gravação já é de outro paciente (talvez em outra aba).' : 'Não foi possível trocar o paciente. Tente de novo.'); setStatus('');
+            pnTopSync(); return;
+          }
+          try { localStorage.removeItem(dkey()); } catch (_) {}
+          delete my.note_id; delete my._rx;
+          var regera = false;
+          if (r) {
+            regera = !!r.gerou || r.st === 'done' || (r.st === 'fail' && r.err !== 'ligar');
+            r.pid = p.id; r.ligadoSrv = !!noSrv; r.ligando = null; r.travada = false; r.warn = '';
+            r.result = null; r.flags = []; r.segTable = []; r.meta = null; r.checked = {}; r.applied = false; r.ins = null; r.undo = null;
+            r.appliedSnap = null; r.genWords = null; r.pending = false; r.gerou = false; r.err = '';
+            if (regera) r.st = 'ending';
+          }
+          my.patient_id = p.id; my.patient = p.name; persistCtx();
+          rxZera(); cur = null; notes = []; saved = ''; fillEditor(null);
+          pnTopSync(); load();
+          if (r && regera) rrGenerate(r);                  // a evolução de novo, agora com este paciente
+          else if (r) rrRender(r);
+        }, function () {
+          PN.trocando = false;
+          if (ctx !== my) return;
+          ready = true; setEditable(true); setStatus(''); toast('Sem conexão: o paciente não foi trocado.'); pnTopSync();
+        });
       }
       // o campo Paciente: busca entre os pacientes do médico (GET /patients) e, digitado um nome, "Cadastrar paciente"
       var PN = { pats: null, at: 0, more: false, op: [], i: -1, tok: 0 };
@@ -10947,7 +11022,9 @@
         $('pnPop').hidden = true; $('pnBtn').setAttribute('aria-expanded', 'false');   // a janelinha do Selecionar paciente
       }
       function pnAbre() {                                  // "Selecionar paciente": a busca abre embaixo do botão
-        if (!ctx || !ctx.semPac || ctx.patient_id) return;
+        if (!ctx || !ctx.semPac) return;
+        var nao = ctx.patient_id ? pnTrocaBarra() : '';    // já tem paciente: abre para trocar, até assinar (20/11)
+        if (nao) { toast(nao); return; }
         pnModoFecha();
         $('pnPop').hidden = false; $('pnBtn').setAttribute('aria-expanded', 'true');
         $('pnIn').focus(); pnMostra();
@@ -11009,12 +11086,12 @@
         pede.then(listDevices).then(function () { if (!document.querySelector('.rc-devmenu')) pickDevice($('pnMic')); pnMicPoe(); });
       });
       document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rc-devmenu')) setTimeout(pnMicPoe, 0); }, true);
-      // os botões só na Nova consulta; escolhido o paciente, o primeiro mostra o nome (não troca mais)
+      // os botões só na Nova consulta; escolhido o paciente, o primeiro mostra o primeiro nome (troca até assinar)
       function pnTabsCabe() {                              // o Transcrição | SOAP no meio, sem encostar nos botões do canto
         var t = $('prTabs'), b = $('pnTop'), c = document.querySelector('.center');
         if (!t || !b || !c || b.hidden) { if (t) t.style.maxWidth = ''; return; }
         var lado = Math.max($('pnBtn').offsetWidth, $('pnModo').offsetWidth);   // Paciente à esquerda, Presencial à direita
-        var livre = c.clientWidth - 2 * (24 + lado + 24);   // 24 da borda e 24 de folga
+        var livre = c.clientWidth - 2 * (8 + lado + 24);    // 8 da borda e 24 de folga
         t.style.maxWidth = Math.max(200, Math.min(800, livre)) + 'px';
       }
       window.addEventListener('resize', pnTabsCabe);
@@ -11033,8 +11110,8 @@
           PN.acesos = null;
         }
         $('pnTop').hidden = !on; if (!on) { pnFecha(); pnModoFecha(); pnTabsCabe(); return; }
-        $('pnBtnT').textContent = ctx.patient_id && ctx.patient ? ctx.patient : 'Paciente';
-        $('pnBtn').disabled = !!ctx.patient_id; pnModoPoe(); pnMicPoe(); listDevices();   // o nome do microfone, se já há permissão
+        $('pnBtnT').textContent = ctx.patient_id && ctx.patient ? String(ctx.patient).trim().split(/\s+/)[0] : 'Paciente';   // só o primeiro nome (20/11)
+        $('pnBtn').disabled = !!ctx.patient_id && locked(); pnModoPoe(); pnMicPoe(); listDevices();   // troca até assinar (20/11);   // o nome do microfone, se já há permissão
         pnTabsCabe();
       }
       function pnMarca(i) {
@@ -11064,6 +11141,9 @@
         };
         hits.forEach(function (p) {
           add(p.name, null, function () { pnEscolhe(p); });
+          if (ctx && ctx.patient_id === p.id) {             // o paciente atual, com o ✓ (como o seletor do chat)
+            var o = PN.op[PN.op.length - 1].b; o.querySelector('.nc-ok').innerHTML = CSI_OK; o.setAttribute('aria-selected', 'true');
+          }
         });
         if (q) add('Cadastrar "' + raw + '"', null, function () { pnCadastra(raw); }, true);
         if (!PN.op.length) l.appendChild(el('div', 'nc-vazio', 'Nenhum paciente cadastrado'));
@@ -12499,14 +12579,14 @@
         });
       };
       document.getElementById('odSessionGo').addEventListener('click', function () {
-        location.href = '/opendoctor-login.html?erro=sessao&next=' + encodeURIComponent(location.pathname + location.hash);
+        location.href = '/opendoctor-login.html?erro=sessao&next=' + encodeURIComponent(location.pathname + '#chat');   // o login volta ao chat (20/11)
       });
       document.getElementById('odSessionLater').addEventListener('click', function () { modal.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
-      // links "Entre na sua conta" levam a tela atual para voltar a ela depois do login
+      // links "Entre na sua conta": depois do login, o chat (20/11)
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href="/opendoctor-login.html"]');
-        if (a) a.href = '/opendoctor-login.html?next=' + encodeURIComponent(location.pathname + location.hash);
+        if (a) a.href = '/opendoctor-login.html?next=' + encodeURIComponent(location.pathname + '#chat');
       }, true);
 
       // boas-vindas: a sessão da conta que acabou de nascer traz a marca, e o /me diz (uma vez: ao mostrar, a marca sai da
