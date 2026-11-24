@@ -2559,6 +2559,10 @@
     .nav-seg .seg-pill.sem-anim{transition:none}
     @media (prefers-reduced-motion:reduce){.nav-seg .seg-pill,.nav-seg button{transition:none}}
     .nav-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
+    /* teste (24/11): sem a sidebar; o Chat | Consulta no meio da página, no topo; na Consulta sem Paciente, Presencial e Transcrição | SOAP */
+    .stage > .nav{display:none}
+    .nav-seg.solto{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:248px;margin:0;z-index:60}
+    .stage.nova-cs .pn-top,.stage.nova-cs #prTabs{display:none!important}
     .nav.collapsed .nav-seg{display:none}                 /* menu recolhido: só os ícones */
     .nav:not(.seg-chat) #navNovo{display:none}            /* o Novo chat só na aba Chat (pedido do usuário, 18/11) */
     .nav:not(.seg-pac) #navNovoPac{display:none}          /* o Nova consulta só na aba Consulta */
@@ -6738,9 +6742,7 @@
           bar.classList.add('com-x');
         }
         if (o.ini) {                                       // antes de gravar, como gravando (20/11): o X (ainda sem o que cancelar) e o microfone
-          var x0 = el('button', 'cs-x'); x0.type = 'button'; x0.innerHTML = CSI.x; x0.disabled = true;
-          x0.setAttribute('aria-label', 'Cancelar a transcrição'); bar.appendChild(x0); bar.classList.add('com-x');
-          micBtn();
+          micBtn();                                        // teste (24/11): antes de começar, sem o X
         }
         // cancelar (17/11): o botão redondo branco com o X, à esquerda; apaga a gravação e a transcrição e volta ao prontuário
         if (o.cancel) {
@@ -6754,8 +6756,6 @@
         else bar.appendChild(el('canvas', 'cs-cv'));
         var t = el('span', 'cs-tm', o.t || ''); t.id = 'rcTime'; bar.appendChild(t);
         if (o.ini) {                                       // a pílula azul (a onda) inicia; o play fica desabilitado até começar, como o X (20/11)
-          var pl = el('button', 'cs-stop'); pl.type = 'button'; pl.innerHTML = CSI.play; pl.disabled = true;
-          pl.setAttribute('aria-label', 'Pausar ou continuar (depois de começar)'); bar.appendChild(pl);
           var ib = el('button', 'cs-stop cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI; ib._ctx = ctx; ib.disabled = !!o.off;
           ib.setAttribute('aria-label', 'Iniciar consulta'); ib.setAttribute('data-tip', 'Iniciar consulta');
           ib.addEventListener('click', function () { o.ini(ib); }); bar.appendChild(ib); if (window.__navTip) window.__navTip(ib);
@@ -11920,6 +11920,7 @@
       // Chat | Consulta: cada lado aperta o item do menu (Novo chat / Nova consulta); Chat aceso no chat, Consulta no resto (19/11)
       (function () {
         var seg = $('navSeg'); if (!seg) return;
+        seg.classList.add('solto'); document.body.appendChild(seg);   // teste (24/11): fora da sidebar, no meio da página
         var bs = [].slice.call(seg.querySelectorAll('button'));
         // a aba escolhida fica (20/11): Pacientes, Consultas e Prescrições não trocam; o chat acende Chat e a Nova consulta, Consulta
         var aba = emChat() ? 'chat' : 'consulta', abaAntes = aba;
