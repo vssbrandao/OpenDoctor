@@ -2559,9 +2559,8 @@
     .nav-seg .seg-pill.sem-anim{transition:none}
     @media (prefers-reduced-motion:reduce){.nav-seg .seg-pill,.nav-seg button{transition:none}}
     .nav-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
-    /* teste (24/11): sem a sidebar; o Chat | Consulta no meio da página, no topo; na Consulta sem Paciente, Presencial e Transcrição | SOAP */
-    .stage > .nav{display:none}
-    .nav-seg.solto{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:248px;margin:0;z-index:60}
+    /* teste (24/11): o Chat | Consulta sai da sidebar e vai para o meio da página, no topo; na Consulta sem Paciente, Presencial e Transcrição | SOAP */
+    .nav-seg.solto{position:fixed;top:8px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:248px;margin:0;z-index:60}
     .stage.nova-cs .pn-top,.stage.nova-cs #prTabs{display:none!important}
     .nav.collapsed .nav-seg{display:none}                 /* menu recolhido: só os ícones */
     .nav:not(.seg-chat) #navNovo{display:none}            /* o Novo chat só na aba Chat (pedido do usuário, 18/11) */
@@ -11921,6 +11920,11 @@
       (function () {
         var seg = $('navSeg'); if (!seg) return;
         seg.classList.add('solto'); document.body.appendChild(seg);   // teste (24/11): fora da sidebar, no meio da página
+        (function () {                                     // no meio da área ao lado da sidebar (aberta ou recolhida)
+          var nv = document.querySelector('.stage > .nav'); if (!nv) return;
+          var poe = function () { document.documentElement.style.setProperty('--navw', nv.getBoundingClientRect().width + 'px'); };
+          poe(); if (window.ResizeObserver) new ResizeObserver(poe).observe(nv); window.addEventListener('resize', poe);
+        })();
         var bs = [].slice.call(seg.querySelectorAll('button'));
         // a aba escolhida fica (20/11): Pacientes, Consultas e Prescrições não trocam; o chat acende Chat e a Nova consulta, Consulta
         var aba = emChat() ? 'chat' : 'consulta', abaAntes = aba;
