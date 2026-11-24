@@ -15,6 +15,7 @@ os.environ["OPENAI_API_KEY"] = ""
 os.environ["RESEND_API_KEY"] = ""
 os.environ["CFM_CHAVE"] = ""          # nem o web service do CFM: os testes usam respostas prontas
 os.environ["ADMIN_EMAILS"] = ""
+os.environ["SCRIBE_ALL"] = "0"         # os testes partem da lista de e-mails (cada um liga o que precisa)
 
 import pytest  # noqa: E402
 
