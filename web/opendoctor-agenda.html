@@ -2470,6 +2470,9 @@
     .stage.nova-cs .pn-box:has(.cs-bar){position:absolute;left:50%;bottom:0;width:800px;max-width:calc(100vw - 48px);box-sizing:border-box;
       padding:0;transform:translateX(-50%);margin:0;z-index:2}   /* antes de gravar e gravando: do tamanho da barra do chat (800 × 64, no mesmo eixo), a 24 do pé */
     .stage.nova-cs .pn-box .cs-bar{height:64px}
+    /* teste (24/11): antes de gravar, na altura e na largura do campo do chat vazio (50% da tela - 92, 800 ou a área - 48) */
+    .stage.nova-cs .pn-box:has(.cs-ini){position:fixed;top:calc(50vh - 92px);bottom:auto;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
+      width:min(800px, calc(100vw - var(--navw, 0px) - 48px));max-width:none}
     .stage.nova-cs #prMain .cs-pane{padding-bottom:88px}          /* o fim da transcrição não fica atrás da barra */
     /* o texto (transcrição e SOAP) no eixo da barra e do controle de cima (800), a 24 da borda deles, como os pontos da barra */
     .stage.nova-cs #prMain .cs-pane{box-sizing:border-box;width:800px;max-width:calc(100vw - 48px);margin-left:calc((100% - min(800px, 100vw - 48px)) / 2);
