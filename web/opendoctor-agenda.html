@@ -2610,10 +2610,13 @@
     .cs-bar.meet .cs-x:hover{background:#3C3E40}
     .cs-bar.meet .cs-env{width:72px;height:48px;margin-left:auto;border-radius:24px;background:#DB372D;color:#fff}
     .cs-bar.meet .cs-env:hover{background:#C5312A}
+    .cs-bar.meet .cs-env.cs-ini{background:#D3E3FD;color:#0842A0}
+    .cs-bar.meet .cs-env.cs-ini:not(:disabled):hover{background:#C2D8FB}
+    .cs-bar.meet .cs-mbtn.parado{cursor:default;pointer-events:none}
     .cs-bar.meet .cs-msg{color:#E3E3E3;font-size:14px;line-height:48px;white-space:nowrap}
     /* o painel do tamanho do conteúdo, como o Meet (as pílulas de cima esticam até a largura dele) */
-    .stage.nova-cs .pn-box:has(.cs-bar.meet){width:max-content;max-width:calc(100vw - var(--navw, 0px) - 48px)}
-    .stage.nova-cs .pn-box .pn-top .pn-dd{flex:1 1 auto}
+    .stage.nova-cs .pn-box:has(.cs-bar.meet){width:616px;max-width:calc(100vw - var(--navw, 0px) - 48px)}   /* 616 × 120, o tamanho do painel do Meet */
+    .stage.nova-cs .pn-box .pn-top .pn-dd{flex:0 1 268px;min-width:0}   /* as pílulas de 268 do Meet */
     .stage.nova-cs .pn-box:has(.cs-bar.meet) > .cs-foot{display:flex;flex-direction:column;align-items:stretch;width:100%}
     .stage.nova-cs #prMain .pn-box .cs-bar.meet{width:100%;justify-content:flex-start;box-sizing:border-box}   /* da esquerda; o vermelho no fim */
     .stage.nova-cs .pn-box .pn-top #pnBtn{padding:0 12px}                 /* o ícone e o nome no meio da pílula, como no Meet */
@@ -6855,10 +6858,8 @@
             sp.appendChild(dv); if (window.__navTip) window.__navTip(dv);
           } else sp.classList.add('so');
           var mb = el('button', 'cs-mbtn'); mb.type = 'button';
-          if (o.ini) {
-            mb.innerHTML = MEI.micx; mb._ctx = ctx; mb.disabled = !!o.off; mb.classList.add('cs-ini');
-            mb.setAttribute('aria-label', 'Iniciar consulta'); mb.setAttribute('data-tip', 'Iniciar consulta');
-            mb.addEventListener('click', function () { o.ini(mb); });
+          if (o.ini) {                                     // antes de começar: o microfone só mostra que não está gravando
+            mb.innerHTML = MEI.micx; mb.tabIndex = -1; mb.classList.add('parado'); mb.setAttribute('aria-hidden', 'true');
           } else if (o.btn) {
             var lab = o.live ? 'Pausar a gravação' : 'Continuar gravando';
             mb.innerHTML = o.live ? MEI.mic : MEI.micx; mb.classList.add('cs-stop');
@@ -6871,6 +6872,11 @@
           var cx = el('button', 'cs-x'); cx.type = 'button'; cx.innerHTML = MEI.x;
           cx.setAttribute('aria-label', 'Cancelar a transcrição'); cx.setAttribute('data-tip', 'Cancelar a transcrição');
           cx.addEventListener('click', o.cancel); bar.appendChild(cx); if (window.__navTip) window.__navTip(cx);
+        }
+        if (o.ini && o.msg == null) {                      // o iniciar: no lugar do vermelho (72 × 48), azul, com a onda
+          var ib = el('button', 'cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI; ib._ctx = ctx; ib.disabled = !!o.off;
+          ib.setAttribute('aria-label', 'Iniciar consulta'); ib.setAttribute('data-tip', 'Iniciar consulta');
+          ib.addEventListener('click', function () { o.ini(ib); }); bar.appendChild(ib); if (window.__navTip) window.__navTip(ib);
         }
         if (o.fim) {
           var f = el('button', 'cs-env'); f.type = 'button'; f.innerHTML = MEI.fone;
