@@ -2610,7 +2610,7 @@
     .cs-bar.meet .cs-x:hover{background:#3C3E40}
     .cs-bar.meet .cs-env{width:72px;height:48px;margin-left:auto;border-radius:24px;background:#DB372D;color:#fff}
     .cs-bar.meet .cs-env:hover{background:#C5312A}
-    .cs-bar.meet .cs-env.cs-ini{background:#D3E3FD;color:#0842A0}
+    .cs-bar.meet .cs-env.cs-ini{width:auto;gap:8px;padding:0 24px;background:#D3E3FD;color:#0842A0;font-family:var(--disp);font-weight:500;font-size:14px;line-height:20px}
     .cs-bar.meet .cs-env.cs-ini:not(:disabled):hover{background:#C2D8FB}
     .cs-bar.meet .cs-mbtn.parado{cursor:default;pointer-events:none}
     /* Presencial | Telemedicina como o [^ | câmera] do Meet (29/11): 88 × 48, #282A2C, a seta à esquerda e o círculo de 48 com o ícone */
@@ -6896,8 +6896,8 @@
           bar.appendChild(el('span', 'cs-slot cs-slot-mic'));   // a engrenagem (escolher o microfone), ao lado dele (29/11)
         }
         if (o.ini && o.msg == null) {                      // o iniciar: no lugar do vermelho (72 × 48), azul, com a onda
-          var ib = el('button', 'cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI; ib._ctx = ctx; ib.disabled = !!o.off;
-          ib.setAttribute('aria-label', 'Iniciar consulta'); ib.setAttribute('data-tip', 'Iniciar consulta');
+          var ib = el('button', 'cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI + '<span>Iniciar</span>'; ib._ctx = ctx; ib.disabled = !!o.off;
+          ib.setAttribute('aria-label', 'Iniciar consulta');   // a palavra Iniciar depois da onda (29/11)
           ib.addEventListener('click', function () { o.ini(ib); }); bar.appendChild(ib); if (window.__navTip) window.__navTip(ib);
         }
         if (o.fim) {
