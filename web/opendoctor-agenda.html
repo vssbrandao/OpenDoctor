@@ -2616,7 +2616,7 @@
     /* Presencial | Telemedicina como o [^ | câmera] do Meet (29/11): 88 × 48, #282A2C, a seta à esquerda e o círculo de 48 com o ícone */
     .cs-bar.meet .cs-slot{flex:none;width:88px;height:48px}
     .stage.nova-cs .pn-box:not(.com-modo) .pn-top .pn-dd:has(#pnModo){display:none}
-    .stage.nova-cs .pn-box.com-modo .pn-top .pn-dd:has(#pnModo){position:absolute;width:88px;height:48px;flex:none;margin:0;z-index:3}
+    .stage.nova-cs .pn-box.com-modo .pn-top .pn-dd:has(#pnModo){position:absolute!important;width:88px;height:48px;flex:none;margin:0;z-index:3}
     .stage.nova-cs .pn-box.com-modo .pn-top #pnModo{width:88px;height:48px;padding:0;gap:0;justify-content:flex-end;position:relative;
       border-radius:24px;background:#282A2C;color:#E3E3E3}
     .stage.nova-cs .pn-box.com-modo .pn-top #pnModo:not(:disabled):hover{background:#2F3133}
@@ -2626,6 +2626,13 @@
     .stage.nova-cs .pn-box.com-modo .pn-top #pnModo:not(:disabled):hover #pnModoI{background:#3C3E40}
     .stage.nova-cs .pn-box.com-modo .pn-top .pn-dd:has(#pnModo) #pnModoM{left:0;right:auto}   /* a lista abre acima dele, alinhada à esquerda */
     .stage.nova-cs .pn-box .pn-top .pn-dd:has(#pnBtn){flex:1 1 auto}       /* sem o Presencial em cima, o Paciente ocupa a linha */
+    /* a engrenagem desce (29/11): um botão de 56 × 48 como os do Meet, à direita do Presencial; a linha de cima fica só com o Paciente */
+    .cs-bar.meet .cs-slot-mic{width:56px}
+    .stage.nova-cs .pn-box:not(.com-modo) .pn-top .pn-dd:has(#pnMic){display:none}
+    .stage.nova-cs .pn-box.com-modo .pn-top .pn-dd:has(#pnMic){position:absolute!important;width:56px;height:48px;margin:0;z-index:3}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnMic{width:56px;height:48px;border-radius:24px;background:#333537;color:#E3E3E3}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnMic:hover{background:#3C3E40}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnMic .pn-gear{width:22px;height:22px}
     .cs-bar.meet .cs-msg{color:#E3E3E3;font-size:14px;line-height:48px;white-space:nowrap}
     /* o painel do tamanho do conteúdo, como o Meet (as pílulas de cima esticam até a largura dele) */
     .stage.nova-cs .pn-box:has(.cs-bar.meet){width:616px;max-width:calc(100vw - var(--navw, 0px) - 48px)}   /* 616 × 120, o tamanho do painel do Meet */
@@ -6886,6 +6893,7 @@
           } else mb.disabled = true;
           sp.appendChild(mb); bar.appendChild(sp); if (window.__navTip) window.__navTip(mb);
           bar.appendChild(el('span', 'cs-slot'));          // [^ | Presencial] no formato do [… | microfone] (29/11)
+          bar.appendChild(el('span', 'cs-slot cs-slot-mic'));   // a engrenagem (escolher o microfone), ao lado dele (29/11)
         }
         if (o.ini && o.msg == null) {                      // o iniciar: no lugar do vermelho (72 × 48), azul, com a onda
           var ib = el('button', 'cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI; ib._ctx = ctx; ib.disabled = !!o.off;
@@ -6904,12 +6912,15 @@
       // o botão Presencial | Telemedicina (com a lista dele) continua na linha de cima do HTML; na barra do Meet ele vai
       // por cima do lugar reservado na linha de baixo (a barra é redesenhada a cada mudança e apagaria a lista)
       function csModoLugar() {
-        var bx = $('pnBox'), dd = $('pnModo') && $('pnModo').parentNode, sl = bx && bx.querySelector('.cs-bar.meet .cs-slot');
-        if (!bx || !dd) return;
+        var bx = $('pnBox'); if (!bx) return;
+        var sl = bx.querySelector('.cs-bar.meet .cs-slot:not(.cs-slot-mic)'), sm = bx.querySelector('.cs-bar.meet .cs-slot-mic');
         bx.classList.toggle('com-modo', !!sl);
-        if (!sl) return;
-        var b = bx.getBoundingClientRect(), r = sl.getBoundingClientRect();
-        dd.style.left = Math.round(r.left - b.left) + 'px'; dd.style.top = Math.round(r.top - b.top) + 'px';
+        var b = bx.getBoundingClientRect();
+        [[$('pnModo'), sl], [$('pnMic'), sm]].forEach(function (x) {   // cada botão por cima do lugar dele na linha de baixo
+          if (!x[0] || !x[1]) return;
+          var dd = x[0].parentNode, r = x[1].getBoundingClientRect();
+          dd.style.left = Math.round(r.left - b.left) + 'px'; dd.style.top = Math.round(r.top - b.top) + 'px';
+        });
       }
       window.addEventListener('resize', function () { if (stage.classList.contains('nova-cs')) csModoLugar(); });
       // o pé antes de gravar (19/11, pedido do usuário): a barra preta da gravação parada em 00:00, com o microfone no lugar
