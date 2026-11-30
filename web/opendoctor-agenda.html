@@ -2676,7 +2676,7 @@
     .cs-bar.meet .cs-vn{width:100%;height:60px;padding:12px 16px;border-radius:22px;background:#0D0D0D;color:#fff;
       font-family:var(--disp);font-weight:500;font-size:15px;line-height:20px;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
     .cs-bar.meet .cs-vn:not(:disabled):hover{background:rgba(13,13,13,.85)}
-    .cs-bar.meet .cs-vn-dot{width:16px;height:16px;box-sizing:border-box;margin-right:10px;border:5px solid #FF4538;border-radius:50%;flex:none}
+    .cs-bar.meet .cs-vn{gap:10px}                         /* a onda no lugar do círculo (30/11), 10 até o texto como ele */
     /* o Paciente desce (29/11): um botão de 48 como os de baixo (#333537, canto 24), ícone e o primeiro nome; sem a linha de cima,
        o painel fica só com a linha de baixo (12 + 48 + 12) */
     .cs-bar.meet .cs-slot-pac{width:auto}
@@ -6932,7 +6932,7 @@
         if (o.ini && o.msg == null) {                      // teste (30/11): antes de começar, só o botão Gravar como o Record do Voicenotes
           bar.classList.add('vn');
           var vb = el('button', 'cs-vn'); vb.type = 'button'; vb._ctx = ctx; vb.disabled = !!o.off;
-          vb.innerHTML = '<span class="cs-vn-dot" aria-hidden="true"></span><span>Gravar</span>';
+          vb.innerHTML = CSI_ONDA_INI + '<span>Gravar</span>';   // a onda no lugar do círculo vermelho (30/11)
           vb.setAttribute('aria-label', 'Iniciar consulta');
           vb.addEventListener('click', function () { o.ini(vb); }); bar.appendChild(vb);
           var cv0 = el('canvas', 'cs-cv'); cv0.hidden = true; bar.appendChild(cv0);
