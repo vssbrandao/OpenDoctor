@@ -2663,7 +2663,8 @@
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn{width:100%;height:56px;padding:12px 16px;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;
       font-size:15px;line-height:20px}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn:not(:disabled):hover{background:rgba(13,13,13,.08)}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg{display:none}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg:not(.chev){display:block;flex:none}   /* o ícone de paciente antes do nome (30/11) */
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg path{color:#0D0D0D}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtnT{max-width:none}
     /* teste (30/11): o botão Record do Voicenotes (CSS lido no Chrome): moldura branca 365 × 80, canto 32, 10 de respiro e a
        sombra; dentro o botão preto #0D0D0D de 345 × 60, canto 22, texto 15 branco; o círculo vermelho de 16 (borda de 5,
