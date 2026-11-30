@@ -2634,6 +2634,15 @@
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic:hover{background:#3C3E40}
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic .pn-gear{width:22px;height:22px}
     .cs-bar.meet .cs-msg{color:#E3E3E3;font-size:14px;line-height:48px;white-space:nowrap}
+    /* o Paciente desce (29/11): um botão de 48 como os de baixo (#333537, canto 24), ícone e o primeiro nome; sem a linha de cima,
+       o painel fica só com a linha de baixo (12 + 48 + 12) */
+    .cs-bar.meet .cs-slot-pac{width:auto}
+    .stage.nova-cs .pn-box.com-modo{gap:0;top:calc(50vh - 44px)}   /* os botões no mesmo lugar de antes */
+    .stage.nova-cs .pn-box.com-modo .pn-top:not([hidden]){height:0}
+    .stage.nova-cs .pn-box.com-modo .pn-top .pn-dd:has(#pnBtn){position:absolute!important;flex:none;width:auto;height:48px;margin:0;z-index:3}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnBtn{width:auto;height:48px;padding:0 20px;gap:8px;border-radius:24px;background:#333537;color:#E3E3E3}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnBtn:not(:disabled):hover{background:#3C3E40}
+    .stage.nova-cs .pn-box.com-modo .pn-top #pnBtnT{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     /* o painel do tamanho do conteúdo, como o Meet (as pílulas de cima esticam até a largura dele) */
     .stage.nova-cs .pn-box:has(.cs-bar.meet){width:616px;max-width:calc(100vw - var(--navw, 0px) - 48px)}   /* 616 × 120, o tamanho do painel do Meet */
     .stage.nova-cs .pn-box .pn-top .pn-dd{flex:0 1 268px;min-width:0}   /* as pílulas de 268 do Meet */
@@ -6894,6 +6903,7 @@
           sp.appendChild(mb); bar.appendChild(sp); if (window.__navTip) window.__navTip(mb);
           bar.appendChild(el('span', 'cs-slot'));          // [^ | Presencial] no formato do [… | microfone] (29/11)
           bar.appendChild(el('span', 'cs-slot cs-slot-mic'));   // a engrenagem (escolher o microfone), ao lado dele (29/11)
+          bar.appendChild(el('span', 'cs-slot cs-slot-pac'));   // o Paciente também desce (29/11): ícone e o primeiro nome
         }
         if (o.ini && o.msg == null) {                      // o iniciar: no lugar do vermelho (72 × 48), azul, com a onda
           var ib = el('button', 'cs-env cs-ini'); ib.type = 'button'; ib.innerHTML = CSI_ONDA_INI + '<span>Iniciar</span>'; ib._ctx = ctx; ib.disabled = !!o.off;
@@ -6913,16 +6923,19 @@
       // por cima do lugar reservado na linha de baixo (a barra é redesenhada a cada mudança e apagaria a lista)
       function csModoLugar() {
         var bx = $('pnBox'); if (!bx) return;
-        var sl = bx.querySelector('.cs-bar.meet .cs-slot:not(.cs-slot-mic)'), sm = bx.querySelector('.cs-bar.meet .cs-slot-mic');
+        var sl = bx.querySelector('.cs-bar.meet .cs-slot:not(.cs-slot-mic):not(.cs-slot-pac)'), sm = bx.querySelector('.cs-bar.meet .cs-slot-mic'),
+          sp = bx.querySelector('.cs-bar.meet .cs-slot-pac');
         bx.classList.toggle('com-modo', !!sl);
+        if (sp && $('pnBtn')) sp.style.width = $('pnBtn').offsetWidth + 'px';   // o lugar do tamanho do nome
         var b = bx.getBoundingClientRect();
-        [[$('pnModo'), sl], [$('pnMic'), sm]].forEach(function (x) {   // cada botão por cima do lugar dele na linha de baixo
+        [[$('pnModo'), sl], [$('pnMic'), sm], [$('pnBtn'), sp]].forEach(function (x) {   // cada botão por cima do lugar dele na linha de baixo
           if (!x[0] || !x[1]) return;
           var dd = x[0].parentNode, r = x[1].getBoundingClientRect();
           dd.style.left = Math.round(r.left - b.left) + 'px'; dd.style.top = Math.round(r.top - b.top) + 'px';
         });
       }
       window.addEventListener('resize', function () { if (stage.classList.contains('nova-cs')) csModoLugar(); });
+      window.__csModoLugar = csModoLugar;               // o nome do paciente muda a largura do botão (pnTopSync)
       // o pé antes de gravar (19/11, pedido do usuário): a barra preta da gravação parada em 00:00, com o microfone no lugar
       // do X. o.off: a gravação não está liberada (o play fica desligado e a nota explica)
       function csIniciar(f, o) {
@@ -11261,7 +11274,7 @@
         }
         $('pnTop').hidden = !on; if (!on) { pnFecha(); pnModoFecha(); pnTabsCabe(); return; }
         $('pnBtnT').textContent = ctx.patient_id && ctx.patient ? String(ctx.patient).trim().split(/\s+/)[0] : 'Paciente';   // só o primeiro nome (20/11)
-        $('pnBtn').disabled = !!ctx.patient_id && locked(); pnModoPoe(); pnMicPoe(); listDevices();   // troca até assinar (20/11);   // o nome do microfone, se já há permissão
+        $('pnBtn').disabled = !!ctx.patient_id && locked(); if (window.__csModoLugar) window.__csModoLugar(); pnModoPoe(); pnMicPoe(); listDevices();   // troca até assinar (20/11);   // o nome do microfone, se já há permissão
         pnTabsCabe();
       }
       function pnMarca(i) {
