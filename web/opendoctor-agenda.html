@@ -2634,6 +2634,37 @@
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic:hover{background:#3C3E40}
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic .pn-gear{width:22px;height:22px}
     .cs-bar.meet .cs-msg{color:#E3E3E3;font-size:14px;line-height:48px;white-space:nowrap}
+    /* teste (30/11): gravando, o painel do Voicenotes (CSS lido no Chrome): branco 360 de largura, canto 40, 16 de respiro e a
+       sombra; botões de 330 × 56, canto 22, 12 entre eles, texto 15; Cancelar vermelho #FF4538 em 5%, Paciente e pausar
+       #0D0D0D em 5%, Concluir verde #58A942 em 10%; a seta num círculo branco de 36, metade para fora em cima. A 24 do fim, como o resto (o Voicenotes usa 20) */
+    .stage.nova-cs .pn-box.vn-rec:not(.com-modo) .pn-top{display:none!important}   /* enviando e gerando: só a mensagem */
+    .stage.nova-cs .pn-box.vn-rec{width:360px!important;max-width:calc(100vw - 32px)!important;top:auto;bottom:24px;gap:0;padding:16px;border-radius:40px;background:#fff;
+      box-shadow:0 0 2px rgba(0,0,0,.15),0 8px 40px rgba(0,0,0,.04),0 2px 5px rgba(0,0,0,.05)}
+    .stage.nova-cs #prMain .pn-box .cs-bar.meet.vnr{height:auto;flex-direction:column;align-items:stretch;gap:12px;color:#0D0D0D}
+    .cs-bar.meet.vnr .cs-vr{width:100%;height:56px;padding:12px 16px;gap:8px;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;
+      font-family:var(--disp);font-weight:500;font-size:15px;line-height:20px;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+    .cs-bar.meet.vnr .cs-vr:not(:disabled):hover{background:rgba(13,13,13,.08)}
+    .cs-bar.meet.vnr .cs-vr-x{background:rgba(255,69,56,.05);color:#FF4538}
+    .cs-bar.meet.vnr .cs-vr-x:hover{background:rgba(255,69,56,.1)}
+    .cs-bar.meet.vnr .cs-vr-ok{background:rgba(88,169,66,.1);color:#58A942}
+    .cs-bar.meet.vnr .cs-vr-ok:hover{background:rgba(88,169,66,.16)}
+    .cs-bar.meet.vnr .cs-vr-ok svg{margin-top:2px}
+    .cs-bar.meet.vnr .cs-vr-msg{display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap}
+    .cs-bar.meet.vnr .cs-vr-p svg{width:18px;flex:none}
+    #prMain .cs-bar.meet.vnr .cs-vr-p .cs-tm{display:block;min-width:0;margin:0;font-size:15px;font-weight:500;line-height:20px}
+    .cs-bar.meet.vnr .cs-slot-pac{width:100%;height:56px;flex:none}
+    .cs-bar.meet.vnr .cs-vr-chev{position:absolute;top:-24px;left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#fff;color:#717171;
+      box-shadow:0 2px 5px rgba(0,0,0,.05),0 8px 40px rgba(0,0,0,.04),0 0 2px rgba(0,0,0,.15)}
+    .cs-bar.meet.vnr .cs-vr-chev:hover{color:#0D0D0D}
+    .cs-bar.meet.vnr.mini .cs-vr-x,.cs-bar.meet.vnr.mini .cs-slot-pac{display:none}
+    .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnBtn){display:none!important}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic){display:none!important}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnBtn){width:calc(100% - 32px);height:56px}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn{width:100%;height:56px;padding:12px 16px;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;
+      font-size:15px;line-height:20px}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn:not(:disabled):hover{background:rgba(13,13,13,.08)}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg{display:none}
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtnT{max-width:none}
     /* teste (30/11): o botão Record do Voicenotes (CSS lido no Chrome): moldura branca 365 × 80, canto 32, 10 de respiro e a
        sombra; dentro o botão preto #0D0D0D de 345 × 60, canto 22, texto 15 branco; o círculo vermelho de 16 (borda de 5,
        #FF4538) e 10 até o texto; no hover o preto a 85%. A 24 do fim da tela */
@@ -6785,6 +6816,15 @@
         fone: '<svg aria-hidden="true" width="22.00" height="7.97" viewBox="0 0 27.7 10.03" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.840 0.000C9.281 0.000 4.090 0.820 1.559 3.434C0.586 4.418 0.000 5.648 0.000 7.207C0.000 8.273 0.340 9.855 1.582 9.973C1.922 10.066 2.250 10.031 2.672 9.961L6.129 9.387C7.324 9.188 7.887 8.742 8.203 7.594L8.777 5.531C8.895 5.109 9.012 4.969 9.516 4.781C10.453 4.441 12.000 4.254 13.840 4.254C15.691 4.254 17.238 4.441 18.176 4.781C18.680 4.969 18.797 5.109 18.902 5.531L19.488 7.594C19.805 8.742 20.367 9.188 21.562 9.387L25.020 9.961C25.430 10.031 25.758 10.066 26.098 9.973C27.352 9.855 27.691 8.273 27.691 7.207C27.691 5.648 27.105 4.418 26.133 3.434C23.602 0.820 18.410 0.000 13.840 0.000Z" fill="currentColor"/></svg>',
         x: '<svg aria-hidden="true" width="14.00" height="14.00" viewBox="0 0 15.6 15.6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.792 15.292L15.280 1.792C15.690 1.393 15.702 0.702 15.280 0.303C14.881 -0.107 14.202 -0.095 13.803 0.303L0.303 13.803C-0.095 14.202 -0.107 14.881 0.303 15.292C0.702 15.702 1.393 15.690 1.792 15.292ZM0.303 1.792L13.803 15.292C14.202 15.690 14.881 15.702 15.280 15.292C15.702 14.881 15.690 14.202 15.280 13.803L1.792 0.303C1.393 -0.095 0.702 -0.107 0.303 0.303C-0.107 0.702 -0.095 1.393 0.303 1.792Z" fill="currentColor"/></svg>'
       };
+      // teste (30/11): os ícones do painel de gravação como o do Voicenotes (SF Symbols, scripts/sf_symbols.swift)
+      var VNI = {
+        x: '<svg aria-hidden="true" width="12.00" height="12.00" viewBox="0 0 15.6 15.6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.792 15.292L15.280 1.792C15.690 1.393 15.702 0.702 15.280 0.303C14.881 -0.107 14.202 -0.095 13.803 0.303L0.303 13.803C-0.095 14.202 -0.107 14.881 0.303 15.292C0.702 15.702 1.393 15.690 1.792 15.292ZM0.303 1.792L13.803 15.292C14.202 15.690 14.881 15.702 15.280 15.292C15.702 14.881 15.690 14.202 15.280 13.803L1.792 0.303C1.393 -0.095 0.702 -0.107 0.303 0.303C-0.107 0.702 -0.095 1.393 0.303 1.792Z" fill="currentColor"/></svg>',
+        pause: '<svg aria-hidden="true" width="10.32" height="14.00" viewBox="0 0 14.3 19.39" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.559 19.383L4.230 19.383C5.250 19.383 5.789 18.844 5.789 17.812L5.789 1.559C5.789 0.480 5.250 0.000 4.230 0.000L1.559 0.000C0.539 0.000 0.000 0.527 0.000 1.559L0.000 17.812C0.000 18.844 0.539 19.383 1.559 19.383ZM10.078 19.383L12.738 19.383C13.770 19.383 14.297 18.844 14.297 17.812L14.297 1.559C14.297 0.480 13.770 0.000 12.738 0.000L10.078 0.000C9.047 0.000 8.508 0.527 8.508 1.559L8.508 17.812C8.508 18.844 9.047 19.383 10.078 19.383Z" fill="currentColor"/></svg>',
+        play: '<svg aria-hidden="true" width="12.44" height="14.00" viewBox="0 0 17.5 19.69" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.000 17.977C0.000 19.137 0.668 19.688 1.465 19.688C1.816 19.688 2.180 19.570 2.543 19.383L16.195 11.402C17.168 10.840 17.496 10.453 17.496 9.844C17.496 9.223 17.168 8.848 16.195 8.285L2.543 0.305C2.180 0.105 1.816 0.000 1.465 0.000C0.668 0.000 0.000 0.551 0.000 1.711Z" fill="currentColor"/></svg>',
+        check: '<svg aria-hidden="true" width="15.00" height="14.87" viewBox="0 0 20.2 20.03" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.641 20.027C8.145 20.027 8.543 19.805 8.824 19.371L19.898 1.934C20.109 1.594 20.191 1.336 20.191 1.066C20.191 0.422 19.770 0.000 19.125 0.000C18.656 0.000 18.398 0.152 18.117 0.598L7.594 17.367L2.133 10.219C1.840 9.809 1.547 9.645 1.125 9.645C0.457 9.645 0.000 10.102 0.000 10.746C0.000 11.016 0.117 11.320 0.340 11.602L6.422 19.348C6.773 19.805 7.137 20.027 7.641 20.027Z" fill="currentColor"/></svg>',
+        chev: '<svg aria-hidden="true" width="12.00" height="6.76" viewBox="0 0 20.36 11.47" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.184 11.461C10.477 11.461 10.770 11.344 10.969 11.121L20.039 1.828C20.238 1.629 20.355 1.371 20.355 1.078C20.355 0.469 19.898 0.000 19.289 0.000C18.996 0.000 18.727 0.117 18.527 0.305L9.551 9.480L10.805 9.480L1.828 0.305C1.641 0.117 1.371 0.000 1.066 0.000C0.457 0.000 0.000 0.469 0.000 1.078C0.000 1.371 0.117 1.629 0.316 1.840L9.387 11.121C9.609 11.344 9.879 11.461 10.184 11.461Z" fill="currentColor"/></svg>',
+        chevup: '<svg aria-hidden="true" width="12.00" height="6.76" viewBox="0 0 20.36 11.47" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.316 9.633C0.117 9.820 0.000 10.090 0.000 10.395C0.000 11.004 0.457 11.461 1.066 11.461C1.371 11.461 1.652 11.355 1.828 11.156L10.805 1.992L9.551 1.992L18.527 11.156C18.715 11.355 18.996 11.461 19.289 11.461C19.898 11.461 20.355 11.004 20.355 10.395C20.355 10.090 20.238 9.820 20.039 9.633L10.969 0.352C10.770 0.129 10.477 0.000 10.184 0.000C9.879 0.000 9.598 0.129 9.387 0.352Z" fill="currentColor"/></svg>'
+      };
       var CSI_MICDEV = '<svg aria-hidden="true" width="13.36" height="19.27" viewBox="0 0 13.36 19.27" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.671 12.472C8.455 12.472 9.756 11.145 9.756 9.193L9.756 3.278C9.756 1.336 8.455 0.000 6.671 0.000C4.887 0.000 3.586 1.336 3.586 3.278L3.586 9.193C3.586 11.145 4.887 12.472 6.671 12.472ZM2.637 19.266L10.705 19.266C11.162 19.266 11.540 18.896 11.540 18.448C11.540 17.991 11.162 17.622 10.705 17.622L7.479 17.622L7.479 15.812C10.960 15.486 13.351 12.999 13.351 9.396L13.351 7.655C13.351 7.198 12.981 6.838 12.524 6.838C12.067 6.838 11.689 7.198 11.689 7.655L11.689 9.334C11.689 12.322 9.668 14.300 6.671 14.300C3.674 14.300 1.652 12.322 1.652 9.334L1.652 7.655C1.652 7.198 1.283 6.838 0.826 6.838C0.369 6.838 0.000 7.198 0.000 7.655L0.000 9.396C0.000 12.999 2.391 15.486 5.871 15.812L5.871 17.622L2.637 17.622C2.188 17.622 1.811 17.991 1.811 18.448C1.811 18.896 2.188 19.266 2.637 19.266Z" fill="currentColor"/></svg>';
       function csGo(label, f, o) {
         o = o || {};
@@ -6898,6 +6938,7 @@
           var t0 = el('span', 'cs-tm', o.t || ''); t0.id = 'rcTime'; t0.hidden = true; bar.appendChild(t0);
           csModoLugar(); return;
         }
+        csBarVn(o, bar); return;                           // teste (30/11): gravando, o painel do Voicenotes
         var grava = !!(o.btn && o.live), sp = el('div', 'cs-split' + (!grava ? ' mudo' : ''));
         if (o.cancel) {                                  // o X fica à esquerda (29/11)
           var cx = el('button', 'cs-x'); cx.type = 'button'; cx.innerHTML = MEI.x;
@@ -6940,14 +6981,54 @@
         var t = el('span', 'cs-tm', o.t || ''); t.id = 'rcTime'; t.hidden = true; bar.appendChild(t);
         csModoLugar(); requestAnimationFrame(csModoLugar);   // de novo quando a caixa já tem o lugar dela
       }
+      // teste (30/11, pedido do usuário): gravando, o painel do Voicenotes (CSS lido no Chrome): Cancelar, Paciente (no lugar do
+      // "Add a note"), pausar com o tempo e Concluir, um embaixo do outro; a seta de cima recolhe (fica só pausar e Concluir)
+      function csBarVn(o, bar) {
+        bar.classList.add('vnr'); if (VNI.mini) bar.classList.add('mini');
+        var ch = el('button', 'cs-vr-chev'); ch.type = 'button'; ch.innerHTML = VNI.mini ? VNI.chevup : VNI.chev;
+        ch.setAttribute('aria-label', VNI.mini ? 'Mostrar tudo' : 'Recolher'); ch.setAttribute('aria-expanded', VNI.mini ? 'false' : 'true');
+        ch.addEventListener('click', function () {
+          VNI.mini = !VNI.mini; bar.classList.toggle('mini', VNI.mini);
+          ch.innerHTML = VNI.mini ? VNI.chevup : VNI.chev; ch.setAttribute('aria-label', VNI.mini ? 'Mostrar tudo' : 'Recolher');
+          ch.setAttribute('aria-expanded', VNI.mini ? 'false' : 'true'); csModoLugar();
+        });
+        if (o.msg == null) bar.appendChild(ch);           // enviando e gerando: sem a seta
+        if (o.cancel) {
+          var cx = el('button', 'cs-vr cs-vr-x'); cx.type = 'button'; cx.innerHTML = VNI.x + '<span>Cancelar</span>';
+          cx.addEventListener('click', o.cancel); bar.appendChild(cx);
+        }
+        if (o.msg == null) bar.appendChild(el('span', 'cs-slot cs-slot-pac'));   // o botão Paciente vai por cima (csModoLugar)
+        var t = el('span', 'cs-tm', o.t || ''); t.id = 'rcTime';
+        if (o.msg != null) {
+          var m = el('div', 'cs-vr cs-vr-msg'); var ms = el('span', '', o.msg); ms.id = 'rcStep'; m.appendChild(ms); bar.appendChild(m);
+          t.hidden = true; bar.appendChild(t);
+        } else {
+          var pb = el('button', 'cs-vr cs-vr-p'); pb.type = 'button';
+          if (o.btn) {
+            var lab = o.live ? 'Pausar a gravação' : 'Continuar gravando';
+            pb.innerHTML = o.live ? VNI.pause : VNI.play; pb.classList.add('cs-stop');
+            pb.setAttribute('aria-label', lab); pb.setAttribute('data-tip', lab); if (rrActive()) pb.setAttribute('data-kbd', 'Espaço');
+            pb.addEventListener('click', o.btn); if (window.__navTip) window.__navTip(pb);
+          } else pb.disabled = true;
+          pb.appendChild(t); bar.appendChild(pb);
+        }
+        if (o.fim) {
+          var f = el('button', 'cs-vr cs-vr-ok'); f.type = 'button'; f.innerHTML = VNI.check + '<span>Concluir</span>';
+          f.setAttribute('aria-label', 'Concluir e gerar a evolução');
+          f.addEventListener('click', o.fim); bar.appendChild(f);
+        }
+        var cv = el('canvas', 'cs-cv'); cv.hidden = true; bar.appendChild(cv);
+        csModoLugar(); requestAnimationFrame(csModoLugar);
+      }
       // o botão Presencial | Telemedicina (com a lista dele) continua na linha de cima do HTML; na barra do Meet ele vai
       // por cima do lugar reservado na linha de baixo (a barra é redesenhada a cada mudança e apagaria a lista)
       function csModoLugar() {
         var bx = $('pnBox'); if (!bx) return;
         var sl = bx.querySelector('.cs-bar.meet .cs-slot:not(.cs-slot-mic):not(.cs-slot-pac)'), sm = bx.querySelector('.cs-bar.meet .cs-slot-mic'),
           sp = bx.querySelector('.cs-bar.meet .cs-slot-pac');
-        bx.classList.toggle('com-modo', !!sl);
-        if (sp && $('pnBtn')) sp.style.width = $('pnBtn').offsetWidth + 'px';   // o lugar do tamanho do nome
+        bx.classList.toggle('com-modo', !!(sl || sp));
+        bx.classList.toggle('vn-rec', !!bx.querySelector('.cs-bar.vnr'));   // teste (30/11): o painel do Voicenotes
+        if (sp && $('pnBtn') && !bx.classList.contains('vn-rec')) sp.style.width = $('pnBtn').offsetWidth + 'px';   // o lugar do tamanho do nome
         var b = bx.getBoundingClientRect();
         [[$('pnModo'), sl], [$('pnMic'), sm], [$('pnBtn'), sp]].forEach(function (x) {   // cada botão por cima do lugar dele na linha de baixo
           if (!x[0] || !x[1]) return;
