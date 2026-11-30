@@ -2634,6 +2634,17 @@
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic:hover{background:#3C3E40}
     .stage.nova-cs .pn-box.com-modo .pn-top #pnMic .pn-gear{width:22px;height:22px}
     .cs-bar.meet .cs-msg{color:#E3E3E3;font-size:14px;line-height:48px;white-space:nowrap}
+    /* teste (30/11): o botão Record do Voicenotes (CSS lido no Chrome): moldura branca 365 × 80, canto 32, 10 de respiro e a
+       sombra; dentro o botão preto #0D0D0D de 345 × 60, canto 22, texto 15 branco; o círculo vermelho de 16 (borda de 5,
+       #FF4538) e 10 até o texto; no hover o preto a 85%. A 24 do fim da tela */
+    .stage.nova-cs .pn-box:has(.cs-bar.meet.vn){width:365px;top:auto;bottom:24px;padding:10px;gap:0;border-radius:32px;background:#fff;
+      box-shadow:0 2px 5px rgba(0,0,0,.05),0 8px 40px rgba(0,0,0,.04),0 0 2px rgba(0,0,0,.15)}
+    .stage.nova-cs .pn-box:has(.cs-bar.vn) .pn-top{display:none!important}
+    .stage.nova-cs #prMain .pn-box .cs-bar.meet.vn{height:60px;gap:0}
+    .cs-bar.meet .cs-vn{width:100%;height:60px;padding:12px 16px;border-radius:22px;background:#0D0D0D;color:#fff;
+      font-family:var(--disp);font-weight:500;font-size:15px;line-height:20px;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+    .cs-bar.meet .cs-vn:not(:disabled):hover{background:rgba(13,13,13,.85)}
+    .cs-bar.meet .cs-vn-dot{width:16px;height:16px;box-sizing:border-box;margin-right:10px;border:5px solid #FF4538;border-radius:50%;flex:none}
     /* o Paciente desce (29/11): um botão de 48 como os de baixo (#333537, canto 24), ícone e o primeiro nome; sem a linha de cima,
        o painel fica só com a linha de baixo (12 + 48 + 12) */
     .cs-bar.meet .cs-slot-pac{width:auto}
@@ -6877,6 +6888,16 @@
       // o código ainda os atualiza)
       function csBarMeet(o, bar) {
         bar.classList.add('meet');
+        if (o.ini && o.msg == null) {                      // teste (30/11): antes de começar, só o botão Gravar como o Record do Voicenotes
+          bar.classList.add('vn');
+          var vb = el('button', 'cs-vn'); vb.type = 'button'; vb._ctx = ctx; vb.disabled = !!o.off;
+          vb.innerHTML = '<span class="cs-vn-dot" aria-hidden="true"></span><span>Gravar</span>';
+          vb.setAttribute('aria-label', 'Iniciar consulta');
+          vb.addEventListener('click', function () { o.ini(vb); }); bar.appendChild(vb);
+          var cv0 = el('canvas', 'cs-cv'); cv0.hidden = true; bar.appendChild(cv0);
+          var t0 = el('span', 'cs-tm', o.t || ''); t0.id = 'rcTime'; t0.hidden = true; bar.appendChild(t0);
+          csModoLugar(); return;
+        }
         var grava = !!(o.btn && o.live), sp = el('div', 'cs-split' + (!grava ? ' mudo' : ''));
         if (o.cancel) {                                  // o X fica à esquerda (29/11)
           var cx = el('button', 'cs-x'); cx.type = 'button'; cx.innerHTML = MEI.x;
