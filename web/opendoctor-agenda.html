@@ -2659,27 +2659,7 @@
     .cs-bar.meet.vnr .cs-vr-chev:hover{color:#0D0D0D}
     .cs-bar.meet.vnr.mini .cs-vr-x,.cs-bar.meet.vnr.mini .cs-slot-pac{display:none}
     .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnBtn){display:none!important}
-    /* Presencial | Telemedicina e o microfone (02/12, pedido do usuário): um embaixo do outro, no formato dos outros botões */
-    .cs-bar.meet.vnr .cs-vr-row{display:flex;flex-direction:column;gap:12px;flex:none}
-    .cs-bar.meet.vnr .cs-vr-row .cs-slot{flex:none;width:100%;height:56px}
-    .cs-bar.meet.vnr.mini .cs-vr-row{display:none}
-    .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnMic){display:none!important}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic){
-      display:block;position:absolute!important;width:calc(100% - 32px);height:56px;margin:0;z-index:3}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic{width:100%;height:56px;padding:12px 16px;gap:8px;
-      justify-content:center;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;font-family:var(--disp);font-weight:500;font-size:15px;line-height:20px}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo:not(:disabled):hover,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic:hover{background:rgba(13,13,13,.08)}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo .chev{display:none}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModoI{width:auto;height:auto;border-radius:0;background:none;color:#0D0D0D;flex:none}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo:not(:disabled):hover #pnModoI{background:none}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModoT,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMicT{display:block;min-width:0;overflow:hidden;
-      text-overflow:ellipsis;white-space:nowrap}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic > svg:not(.pn-gear){display:block;flex:none}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic .pn-gear{display:none}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo svg path,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic svg path,
-      .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-modo-i{color:#0D0D0D}
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic) .rc-devmenu{left:auto;right:0}   /* a lista do microfone alinhada pela direita */
-    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(.rc-devmenu, .pn-pop:not([hidden])){z-index:6!important}   /* a lista aberta por cima dos outros botões */
+    .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic){display:none!important}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnBtn){width:calc(100% - 32px);height:56px}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn{width:100%;height:56px;padding:12px 16px;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;
       font-size:15px;line-height:20px}
@@ -7020,9 +7000,6 @@
           cx.addEventListener('click', o.cancel); bar.appendChild(cx);
         }
         if (o.msg == null) bar.appendChild(el('span', 'cs-slot cs-slot-pac'));   // o botão Paciente vai por cima (csModoLugar)
-        if (o.msg == null) {                               // Presencial | Telemedicina e o microfone, lado a lado (02/12)
-          var lin = el('div', 'cs-vr-row'); lin.appendChild(el('span', 'cs-slot')); lin.appendChild(el('span', 'cs-slot cs-slot-mic')); bar.appendChild(lin);
-        }
         var t = el('span', 'cs-tm', o.t || ''); t.id = 'rcTime';
         if (o.msg != null) {
           var m = el('div', 'cs-vr cs-vr-msg'); var ms = el('span', '', o.msg); ms.id = 'rcStep'; m.appendChild(ms); bar.appendChild(m);
