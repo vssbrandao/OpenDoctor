@@ -2667,6 +2667,12 @@
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg:not(.chev){display:block;flex:none}   /* o ícone de paciente antes do nome (30/11) */
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtn > svg path{color:#0D0D0D}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnBtnT{max-width:none}
+    /* teste (02/12): o texto central da Consulta antes de gravar, como o do ChatGPT (CSS lido no Chrome: 24 / 28,8, peso normal),
+       no meio da área ao lado do menu */
+    .cs-ola{display:none}
+    body:has(.stage.nova-cs #prRec .cs-bar.vn) .cs-ola{display:block;position:fixed;top:50%;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
+      transform:translate(-50%,-50%);margin:0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:28.8px;color:#0D0D0D;
+      text-align:center;white-space:nowrap;pointer-events:none;user-select:none;z-index:50}
     /* teste (30/11): o botão Record do Voicenotes (CSS lido no Chrome): moldura branca 365 × 80, canto 32, 10 de respiro e a
        sombra; dentro o botão preto #0D0D0D de 345 × 60, canto 22, texto 15 branco; o círculo vermelho de 16 (borda de 5,
        #FF4538) e 10 até o texto; no hover o preto a 85%. A 24 do fim da tela */
@@ -6932,6 +6938,7 @@
         bar.classList.add('meet');
         if (o.ini && o.msg == null) {                      // teste (30/11): antes de começar, só o botão Gravar como o Record do Voicenotes
           bar.classList.add('vn');
+          if (!$('csOla')) { var ola = el('div', 'cs-ola', 'Pronto para a consulta?'); ola.id = 'csOla'; ola.setAttribute('aria-hidden', 'true'); document.body.appendChild(ola); }   // o texto central (02/12)
           var vb = el('button', 'cs-vn'); vb.type = 'button'; vb._ctx = ctx; vb.disabled = !!o.off;
           vb.innerHTML = CSI_ONDA_INI + '<span>Gravar</span>';   // a onda no lugar do círculo vermelho (30/11)
           vb.setAttribute('aria-label', 'Iniciar consulta');
