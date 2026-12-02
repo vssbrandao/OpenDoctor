@@ -6938,7 +6938,7 @@
         bar.classList.add('meet');
         if (o.ini && o.msg == null) {                      // teste (30/11): antes de começar, só o botão Gravar como o Record do Voicenotes
           bar.classList.add('vn');
-          if (!$('csOla')) { var ola = el('div', 'cs-ola', 'Comece a gravar e foque no paciente'); ola.id = 'csOla'; ola.setAttribute('aria-hidden', 'true'); document.body.appendChild(ola); }   // o texto central (02/12)
+          if (!$('csOla')) { var ola = el('div', 'cs-ola', 'Pode começar, eu anoto enquanto você atende'); ola.id = 'csOla'; ola.setAttribute('aria-hidden', 'true'); document.body.appendChild(ola); }   // o texto central (02/12)
           var vb = el('button', 'cs-vn'); vb.type = 'button'; vb._ctx = ctx; vb.disabled = !!o.off;
           vb.innerHTML = CSI_ONDA_INI + '<span>Gravar</span>';   // a onda no lugar do círculo vermelho (30/11)
           vb.setAttribute('aria-label', 'Iniciar consulta');
