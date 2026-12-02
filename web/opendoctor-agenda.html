@@ -2659,13 +2659,13 @@
     .cs-bar.meet.vnr .cs-vr-chev:hover{color:#0D0D0D}
     .cs-bar.meet.vnr.mini .cs-vr-x,.cs-bar.meet.vnr.mini .cs-slot-pac{display:none}
     .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnBtn){display:none!important}
-    /* Presencial | Telemedicina e o microfone (02/12, pedido do usuário): uma linha com os dois, no formato dos outros botões */
-    .cs-bar.meet.vnr .cs-vr-row{display:flex;gap:12px;flex:none}
-    .cs-bar.meet.vnr .cs-vr-row .cs-slot{flex:1 1 0;width:auto;height:56px}
+    /* Presencial | Telemedicina e o microfone (02/12, pedido do usuário): um embaixo do outro, no formato dos outros botões */
+    .cs-bar.meet.vnr .cs-vr-row{display:flex;flex-direction:column;gap:12px;flex:none}
+    .cs-bar.meet.vnr .cs-vr-row .cs-slot{flex:none;width:100%;height:56px}
     .cs-bar.meet.vnr.mini .cs-vr-row{display:none}
     .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnMic){display:none!important}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic){
-      display:block;position:absolute!important;width:calc((100% - 44px) / 2);height:56px;margin:0;z-index:3}
+      display:block;position:absolute!important;width:calc(100% - 32px);height:56px;margin:0;z-index:3}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic{width:100%;height:56px;padding:12px 16px;gap:8px;
       justify-content:center;border-radius:22px;background:rgba(13,13,13,.05);color:#0D0D0D;font-family:var(--disp);font-weight:500;font-size:15px;line-height:20px}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnModo:not(:disabled):hover,.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top #pnMic:hover{background:rgba(13,13,13,.08)}
