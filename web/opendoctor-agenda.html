@@ -2710,6 +2710,11 @@
     /* Pacientes, Consultas e Prescrições nas duas abas, Chat e Consulta (pedido do usuário, 19/11) */
     .nav:not(.seg-chat) #navHist{display:none}            /* o histórico de conversas só na aba Chat */
     .nav.seg-chat .nav-hist{margin-top:24px}              /* na aba Chat sobram 2 itens: o histórico logo abaixo deles */
+    /* teste (03/12): o título "Histórico" nas medidas do "Today" do Aurelia: 34 abaixo do último item, 28 de altura com o
+       texto 13 / 18.2 no meio, 12 para dentro da borda dos itens e a lista logo embaixo (o -4 tira o vão de 4 da lista) */
+    .nav.seg-chat .nav-hist{margin-top:34px}
+    .hist-tit{flex:none;display:flex;align-items:center;height:28px;margin:0 0 -4px 12px;font-family:var(--disp);
+      font-weight:500;font-size:13px;line-height:18.2px;color:#071216}
     .nav-top + .nav-main{margin-top:0}                    /* teste (24/11): sem o Chat | Consulta na sidebar, os itens logo abaixo do logo */
     .nav.collapsed .nav-top + .nav-main{margin-top:0}
     .nav .item:hover,.nav .item.active{border-radius:100px}   /* os itens do menu com as pontas 100% redondas, como o Chat | Pacientes */
@@ -5002,6 +5007,9 @@
         list.forEach(function (c) { groups[c.ts >= t0 ? 0 : c.ts >= y0 ? 1 : 2][1].push(c); });
         groups.forEach(function (g) {
           if (!g[1].length) return;
+          if (!box.firstChild) {                            // o título da lista, uma vez, antes do primeiro grupo
+            var tit = document.createElement('div'); tit.className = 'hist-tit'; tit.textContent = 'Histórico'; box.appendChild(tit);
+          }
           var grp = document.createElement('div'); grp.className = 'hist-group';
           var head = document.createElement('div'); head.className = 'hist-head'; head.textContent = g[0];
           var ul = document.createElement('div'); ul.className = 'hist-list';
