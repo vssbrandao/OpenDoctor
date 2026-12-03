@@ -2713,38 +2713,6 @@
     .nav-top + .nav-main{margin-top:0}                    /* teste (24/11): sem o Chat | Consulta na sidebar, os itens logo abaixo do logo */
     .nav.collapsed .nav-top + .nav-main{margin-top:0}
     .nav .item:hover,.nav .item.active{border-radius:100px}   /* os itens do menu com as pontas 100% redondas, como o Chat | Pacientes */
-    /* teste (03/12, pedido do usuário): a sidebar nas medidas da do Aurelia (CSS lido no Chrome): fundo #F9F9F9 sem borda; o
-       primeiro item a 60 do topo; itens de 240 × 36 (12 dos lados), 2 entre eles, 14 de respiro, ícone de 20 e 8 até o texto,
-       texto 14 / 21; o escolhido #0A1217 em fundo de 5%, os outros a 80%; o botão de esconder 36 × 36 a 12 do topo e da direita;
-       o histórico 34 abaixo, itens iguais com peso 400; o rodapé com 10 em cima e 16 nos lados e embaixo */
-    .nav{background:#F9F9F9;border-right:0}
-    .nav-top{height:60px}
-    .nav-top svg.nav-logo{margin-top:4px}
-    .nav-top svg.nav-logo path[transform]{display:none}  /* o ícone de esconder desenhado no logo sai; vale o do botão */
-    .nav:not(.collapsed) .nav-toggle svg{visibility:visible}
-    .nav-toggle{top:12px;right:12px;border-radius:18px;color:rgba(10,18,23,.6)}
-    .nav-busca{top:12px;right:52px;border-radius:18px;color:rgba(10,18,23,.6)}
-    .nav-toggle svg path,.nav-busca svg path{fill:currentColor}
-    .nav-toggle:hover,.nav-busca:hover{background:rgba(10,18,23,.05)}
-    .nav-main{padding:0 12px}
-    .nav-sec{gap:2px}
-    .nav .item{height:36px;box-sizing:border-box;padding:0 14px;gap:8px;border-radius:1000px;font-weight:500;line-height:21px;color:rgba(10,18,23,.8)}
-    .nav .item:hover,.nav .item.active{border-radius:1000px;background:rgba(10,18,23,.05)}
-    .nav .item.active{color:#0A1217}
-    .nav .item .ico svg path{fill:currentColor}
-    .nav-hist{padding:0 12px 16px;gap:2px}
-    .nav-hist,.nav.seg-chat .nav-hist{margin-top:34px}
-    .hist-list{gap:2px}
-    .hist-item{height:36px;box-sizing:border-box;padding:0 14px;border-radius:1000px;font-weight:400;line-height:36px;color:rgba(10,18,23,.8)}
-    .hist-item:hover,.hist-item.on{background:rgba(10,18,23,.05)}
-    .hist-item.on{color:#0A1217}
-    .nav:not(.collapsed) .nav-main .item,.nav:not(.collapsed) .hist-item{width:240px}
-    .nav .nav-pe{padding:10px 16px 16px}
-    .nav .nav-pe .item{color:#0A1217}
-    @media (max-height:620px){ .nav .nav-pe{background:#F9F9F9} }
-    .nav.collapsed .nav-main{padding:0 6px}               /* recolhido: os ícones como antes */
-    .nav.collapsed .item{padding:0 10px}
-    .nav.collapsed .nav-pe{padding:10px 6px 16px}
     .right.collapsed{display:none}
     /* Consultas e Pacientes sem o assistente (pedidos do usuário, 14/11): a coluna da direita só aparece com a janela de
        Nova consulta ou Novo paciente aberta; no prontuário (.pr) o assistente volta (16/11) */
