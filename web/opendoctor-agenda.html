@@ -2476,7 +2476,7 @@
     .stage.nova-cs .pn-box:has(.cs-bar){position:fixed;top:calc(50vh - 92px);bottom:auto;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
       width:min(800px, calc(100vw - var(--navw, 0px) - 48px));max-width:none}
     .stage.nova-cs #prMain .cs-pane{padding-bottom:88px}          /* o fim da transcrição não fica atrás da barra */
-    .stage.nova-cs #prMain{padding-top:42px}   /* teste (30/11): o player e o texto começam 24 abaixo do Chat | Consulta (que termina em 46) */
+    .stage.nova-cs #prMain{padding-top:52px}   /* o player e o texto começam 24 abaixo do Chat | Consulta (que termina em 56) */
     /* o texto (transcrição e SOAP) no eixo da barra e do controle de cima (800), a 24 da borda deles, como os pontos da barra */
     .stage.nova-cs #prMain .cs-pane{box-sizing:border-box;width:800px;max-width:calc(100vw - 48px);margin-left:calc((100% - min(800px, 100vw - 48px)) / 2);
       padding-left:24px;padding-right:24px}
@@ -2568,7 +2568,7 @@
     .nav-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     /* teste (24/11): o Chat | Consulta sai da sidebar e vai para o meio da página, no topo; na Consulta sem Paciente, Presencial e Transcrição | SOAP */
     .nav-seg.solto{position:fixed;top:8px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:248px;margin:0;z-index:60}
-    .nav-seg.solto,.nav-seg.solto button,.nav-seg.solto .seg-pill{height:38px}   /* teste (24/11): 38 de altura em vez de 36 */
+    .nav-seg.solto,.nav-seg.solto button,.nav-seg.solto .seg-pill{height:48px}   /* teste (03/12): 48 de altura (era 38) */
     .nav-seg.solto.fora{display:none}
     /* teste (29/11): a gravação da Nova consulta como a barra de controles do Meet (CSS lido no Chrome): painel #1E1F20 de 616,
        canto 24, 12 de respiro; em cima Paciente e Presencial (pílulas de 32, #333537, canto 16) e a engrenagem (40, o microfone);
