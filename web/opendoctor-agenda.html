@@ -2710,11 +2710,10 @@
     /* Pacientes, Consultas e Prescrições nas duas abas, Chat e Consulta (pedido do usuário, 19/11) */
     .nav:not(.seg-chat) #navHist{display:none}            /* o histórico de conversas só na aba Chat */
     .nav.seg-chat .nav-hist{margin-top:24px}              /* na aba Chat sobram 2 itens: o histórico logo abaixo deles */
-    /* teste (03/12): o título "Histórico" nas medidas do "Today" do Aurelia: 34 abaixo do último item, 28 de altura com o
-       texto 13 / 18.2 no meio, 12 para dentro da borda dos itens e a lista logo embaixo (o -4 tira o vão de 4 da lista) */
+    /* teste (03/12): o título "Histórico" com a letra do título do histórico da OpenDoctor (o de Hoje/Ontem); do Aurelia só a
+       distância do "Today": 34 abaixo do último item. Até a lista, os 8 de antes (4 de margem + o vão de 4) */
     .nav.seg-chat .nav-hist{margin-top:34px}
-    .hist-tit{flex:none;display:flex;align-items:center;height:28px;margin:0 0 -4px 12px;font-family:var(--disp);
-      font-weight:500;font-size:13px;line-height:18.2px;color:#071216}
+    .hist-tit{flex:none;margin-bottom:4px;padding:8px 16px;font-family:var(--disp);font-weight:500;font-size:14px;line-height:20px;color:#6B7173}
     .nav-top + .nav-main{margin-top:0}                    /* teste (24/11): sem o Chat | Consulta na sidebar, os itens logo abaixo do logo */
     .nav.collapsed .nav-top + .nav-main{margin-top:0}
     .nav .item:hover,.nav .item.active{border-radius:100px}   /* os itens do menu com as pontas 100% redondas, como o Chat | Pacientes */
