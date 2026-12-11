@@ -110,11 +110,9 @@
     /* Nova consulta (20/11): Transcrição | SOAP com a largura da barra de baixo (800, no mesmo eixo), as abas meio a meio */
     .stage.nova-cs .pr:has(> #prMain.consulta) #prTabs{width:800px;max-width:calc(100vw - 48px);position:relative;left:50%;transform:translateX(-50%);margin:0}
     .stage.nova-cs .pr:has(> #prMain.consulta) #prTabs button{flex:1 1 0;padding-left:0;padding-right:0}
-    /* teste (11/12): Prontuário | Prescrição igual ao Chat | Consulta da home: 42 de altura, lados de 149 e 145, a 12 do topo */
-    .pr:not(:has(> #prMain.consulta)) .pr-top{padding-top:12px}
-    .pr:not(:has(> #prMain.consulta)) #prTabs{width:294px;height:42px}
-    .pr:not(:has(> #prMain.consulta)) #prTabs button{flex:none;width:149px;height:42px}
-    .pr:not(:has(> #prMain.consulta)) #prTabs button[data-tab=prescricoes]{width:145px}
+    /* teste (11/12): Prontuário | Prescrição com a altura do Chat | Consulta da home (42); largura e lugar como antes */
+    .pr:not(:has(> #prMain.consulta)) #prTabs,
+    .pr:not(:has(> #prMain.consulta)) #prTabs button,
     .pr:not(:has(> #prMain.consulta)) #prTabs .pr-nav-pill{height:42px}
     .pr-nav button.on{color:#000}
     .pr-nav button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
