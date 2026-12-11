@@ -2693,7 +2693,7 @@
     /* teste (30/11): o botão Record do Voicenotes (CSS lido no Chrome): moldura branca 365 × 80, canto 32, 10 de respiro e a
        sombra; dentro o botão preto #0D0D0D de 345 × 60, canto 22, texto 15 branco; o círculo vermelho de 16 (borda de 5,
        #FF4538) e 10 até o texto; no hover o preto a 85%. A 24 do fim da tela */
-    .stage.nova-cs .pn-box:has(.cs-bar.meet.vn){width:365px;top:auto;bottom:24px;padding:10px;gap:0;border-radius:32px;background:#fff;
+    .stage.nova-cs .pn-box:has(.cs-bar.meet.vn){width:800px;max-width:calc(100vw - var(--navw, 0px) - 48px);top:auto;   /* teste (11/12): 800 (era 365) */bottom:24px;padding:10px;gap:0;border-radius:32px;background:#fff;
       box-shadow:0 2px 5px rgba(0,0,0,.05),0 8px 40px rgba(0,0,0,.04),0 0 2px rgba(0,0,0,.15)}
     .stage.nova-cs .pn-box:has(.cs-bar.vn) .pn-top{display:none!important}
     .stage.nova-cs #prMain .pn-box .cs-bar.meet.vn{height:60px;gap:0}
