@@ -2673,6 +2673,11 @@
       box-shadow:0 2px 5px rgba(0,0,0,.05),0 8px 40px rgba(0,0,0,.04),0 0 2px rgba(0,0,0,.15)}
     .cs-bar.meet.vnr .cs-vr-chev:hover{color:#0D0D0D}
     .cs-bar.meet.vnr.mini .cs-vr-x,.cs-bar.meet.vnr.mini .cs-slot-pac{display:none}
+    /* teste (11/12): gravando no prontuário, o painel da home: 360 de largura, 16 de respiro, cantos de 40, branco com a sombra,
+       os botões de 56 a 12 um do outro; no lugar da barra preta, a 24 do fim da tela */
+    .stage:not(.nova-cs) #prMain .cs-bar.meet.vnr{position:relative;width:360px;max-width:100%;height:auto;box-sizing:border-box;padding:16px;
+      flex-direction:column;align-items:stretch;gap:12px;border-radius:40px;background:#fff;color:#0D0D0D;
+      box-shadow:0 0 2px rgba(0,0,0,.15),0 8px 40px rgba(0,0,0,.04),0 2px 5px rgba(0,0,0,.05)}
     .stage.nova-cs .pn-box.vn-rec:has(.cs-bar.mini) .pn-dd:has(#pnBtn){display:none!important}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnModo),.stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnMic){display:none!important}
     .stage.nova-cs .pn-box.com-modo.vn-rec .pn-top .pn-dd:has(#pnBtn){width:calc(100% - 32px);height:56px}
@@ -6912,6 +6917,7 @@
         var box = $('prRec'); box.innerHTML = ''; box.hidden = false; box.className = 'cs-foot bar'; csPe();
         var bar = el('div', 'cs-bar'); box.appendChild(bar);
         if (stage.classList.contains('nova-cs')) { csBarMeet(o, bar); return; }   // teste (29/11): a barra do Meet
+        if (!o.ini) { csBarMeet(o, bar); return; }       // teste (11/12): gravando no prontuário, o painel da home (Voicenotes)
         // o microfone (escolher outro): antes de gravar no lugar do X; gravando, ao lado dele (19/11)
         function micBtn() {
           if (!rrActive()) return;                         // a demonstração (paciente de exemplo) não abre o microfone de verdade
@@ -7030,7 +7036,7 @@
           var cx = el('button', 'cs-vr cs-vr-x'); cx.type = 'button'; cx.innerHTML = VNI.x + '<span>Cancelar</span>';
           cx.addEventListener('click', o.cancel); bar.appendChild(cx);
         }
-        if (o.msg == null) bar.appendChild(el('span', 'cs-slot cs-slot-pac'));   // o botão Paciente vai por cima (csModoLugar)
+        if (o.msg == null && stage.classList.contains('nova-cs')) bar.appendChild(el('span', 'cs-slot cs-slot-pac'));   // o botão Paciente vai por cima (csModoLugar); no prontuário o paciente já está escolhido
         var t = el('span', 'cs-tm', o.t || ''); t.id = 'rcTime';
         if (o.msg != null) {
           var m = el('div', 'cs-vr cs-vr-msg'); var ms = el('span', '', o.msg); ms.id = 'rcStep'; m.appendChild(ms); bar.appendChild(m);
