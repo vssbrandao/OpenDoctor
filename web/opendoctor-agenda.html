@@ -10928,8 +10928,10 @@
         var dl = el('dl', 'rx-dados');
         function dado(k, v) { if (!v) return; dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
         dado('Paciente', p.name);
-        dado('Documento', p.cpf ? fmtCpf(String(p.cpf).replace(/\D/g, '')) : '');
-        dado('Data de nascimento', p.birth_date ? p.birth_date.slice(0, 10).split('-').reverse().join('/') + ' (' + age(p.birth_date) + ')' : '');
+        // o CPF (sem ele no cadastro, uma linha para escrever), a data de nascimento e a idade separadas (pedido do usuário, 16/12)
+        dado('CPF', p.cpf ? fmtCpf(String(p.cpf).replace(/\D/g, '')) : '______________________');
+        dado('Data de nascimento', p.birth_date ? p.birth_date.slice(0, 10).split('-').reverse().join('/') : '');
+        dado('Idade', p.birth_date ? age(p.birth_date) : '');
         var de = r.emitida_em ? new Date(r.emitida_em) : new Date();
         dado('Data de emissão', de.getDate() + ' de ' + MESES_RX[de.getMonth()] + ' de ' + de.getFullYear());
         if (r.tipo === 'especial') dado('Endereço', '________________________________________________');
@@ -10966,6 +10968,7 @@
         med.appendChild(el('b', null, m.name || ''));
         if (m.especialidade) med.appendChild(el('span', null, m.especialidade));
         if (m.crm) med.appendChild(el('span', null, 'CRM' + (m.crm_uf ? '-' + m.crm_uf : '') + ' ' + m.crm));
+        if (m.consultorio_telefone) med.appendChild(el('span', null, m.consultorio_telefone));   // o telefone junto com os dados do médico (16/12)
         if (segunda) med.appendChild(el('span', 'rx-2via', '2ª via, impressa em ' + rxDia(null)));
         pe.appendChild(med); f.appendChild(pe);
         return f;
