@@ -1845,33 +1845,43 @@
       /* a folha no modelo do usuário (16/12). A página não tem margem (sem o cabeçalho do navegador): a folha faz a margem */
       .rx-print .rx-folha{display:flex;flex-direction:column;box-sizing:border-box;min-height:296.5mm;padding:10mm 10mm 12mm;
         font-size:15px;line-height:19px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-      .rx-print .rx-pac{display:flex;flex-direction:column;min-height:39.5mm;box-sizing:border-box;border-bottom:1px solid #8E8E8E}
-      .rx-print .rx-pac b{font-weight:500}
-      .rx-print h1{display:inline;margin:0;font:inherit}
-      .rx-print .rx-via{margin-top:4mm;font-size:12px;font-weight:500}
+      .rx-print .rx-cab{padding:5mm 0 9mm;border-bottom:1px solid #E2E2E2}
+      .rx-print h1{margin:0;font-size:26px;line-height:30px;font-weight:700;letter-spacing:-.01em}
+      .rx-print .rx-via{margin-top:1mm;font-size:12px;line-height:16px;color:#555}
+      .rx-print .rx-dados{display:grid;grid-template-columns:21% 1fr;row-gap:3.5mm;margin:0;padding:14mm 0 13mm;border-bottom:1px solid #E2E2E2;font-size:12px;line-height:16px}
+      .rx-print .rx-dados dt{color:#555}
+      .rx-print .rx-dados dd{margin:0;min-width:0;font-weight:700;overflow-wrap:anywhere}
       .rx-print .rx-line{margin:0 0 16px;font-size:12px}
-      .rx-print .rx-pac + .rx-line{margin-top:5mm}
-      .rx-print ol{margin:5mm 0 0;padding:0;list-style:none;counter-reset:rx;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
-      .rx-print li{margin-bottom:5mm}
-      .rx-print li:not(.rx-uso) > b::before{counter-increment:rx;content:counter(rx) '. '}
-      .rx-print li b{font-weight:500}
-      .rx-print li.rx-uso{margin:0 0 2mm;font-size:13px;font-weight:500;text-decoration:underline}
-      .rx-print .rx-ori{margin:0 0 16px;font-size:13px;line-height:19px}
+      .rx-print ol{margin:9mm 0 0;padding:0;list-style:none;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
+      .rx-print li{display:grid;grid-template-columns:21% 1fr;margin-bottom:7mm;break-inside:avoid}
+      .rx-print li .rx-n{font-size:12px;line-height:20px;color:#555}
+      .rx-print li > div{display:flex;flex-direction:column;gap:3mm;min-width:0;font-size:12px;line-height:16px;color:#333}
+      .rx-print li b{font-size:15px;line-height:20px;font-weight:700;color:#000}
+      .rx-print li.rx-uso{display:block;margin:0 0 3mm 21%;font-size:12px;font-weight:700;text-decoration:underline}
+      .rx-print .rx-ori{margin:0 0 16px;font-size:12px;line-height:17px}
       .rx-print .rx-ori b{display:block;margin-bottom:2px;font-weight:500}
       .rx-print .rx-ori div{white-space:pre-wrap}
       .rx-print .rx-id{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 2px 0 0;font-size:11px;line-height:18px}   /* 2px: a borda direita não cai fora da área de impressão */
       .rx-print .rx-id div{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;padding:8px;border:1px solid #000}
       .rx-print .rx-pe{display:block;margin-top:auto;padding-top:16mm;break-inside:avoid}
-      .rx-print .rx-med{display:flex;flex-direction:column;min-width:0;padding-top:2.5mm;border-top:1px solid #8E8E8E;font-size:15px;line-height:19px}
-      .rx-print .rx-pe b{font-weight:500}
+      .rx-print .rx-med{display:flex;flex-direction:column;min-width:0;padding-top:3mm;border-top:1px solid #E2E2E2;font-size:12px;line-height:17px;color:#333}
+      .rx-print .rx-pe b{font-weight:700;color:#000}
       .rx-print .rx-2via{font-size:11px;color:#444}
       /* A5 (meia folha, em Configurações): o mesmo desenho, menor */
       .rx-print.a5 .rx-folha{min-height:209.5mm;padding:7mm 7mm 8mm;font-size:12px;line-height:16px}
-      .rx-print.a5 .rx-pac{min-height:27mm}
-      .rx-print.a5 ol{margin-top:4mm}
-      .rx-print.a5 li{margin-bottom:4mm}
+      .rx-print.a5 .rx-cab{padding:3mm 0 6mm}
+      .rx-print.a5 h1{font-size:20px;line-height:24px}
+      .rx-print.a5 .rx-via{font-size:10px;line-height:13px}
+      .rx-print.a5 .rx-dados{row-gap:2.5mm;padding:10mm 0 9mm;font-size:10px;line-height:13px}
+      .rx-print.a5 ol{margin-top:6mm}
+      .rx-print.a5 li{margin-bottom:5mm}
+      .rx-print.a5 li .rx-n{font-size:10px;line-height:16px}
+      .rx-print.a5 li > div{gap:2mm;font-size:10px;line-height:13px}
+      .rx-print.a5 li b{font-size:12px;line-height:16px}
+      .rx-print.a5 li.rx-uso{font-size:10px}
+      .rx-print.a5 .rx-ori{font-size:10px;line-height:14px}
       .rx-print.a5 .rx-pe{padding-top:12mm}
-      .rx-print.a5 .rx-med{font-size:11px;line-height:15px;padding-top:2mm}
+      .rx-print.a5 .rx-med{font-size:10px;line-height:14px;padding-top:2mm}
       .rx-print.a5 .rx-id{margin-top:12px;gap:10px;font-size:10px;line-height:15px}
       @page{margin:16mm}
       body{background:#fff}
@@ -10901,33 +10911,40 @@
         }).catch(function () { diz('Não foi possível emitir agora: tente de novo.'); })
           .then(function () { rx.emitindo(false); });
       }
-      // a folha de cada receita (#rxPrint, fora do app), no modelo do usuário (16/12): o logo pequeno em cima; o paciente
-      // (nome, idade e uso, o tipo e a data) entre duas linhas; os remédios; embaixo, o médico e a assinatura lado a lado
-      var MES_RX = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-      function rxDiaLongo(iso) { var d = iso ? new Date(iso) : new Date(); return pad(d.getDate()) + ' ' + MES_RX[d.getMonth()] + ' ' + d.getFullYear(); }
+      // a folha de cada receita (#rxPrint, fora do app), no modelo do usuário (16/12): o título; os dados do paciente entre
+      // duas linhas; os remédios numerados; embaixo, o médico (sem logo e sem campo de assinatura)
+      var MESES_RX = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
       function rxFolha(r, via, segunda, p) {
         var f = el('div', 'rx-folha'), m = medico || {};
-        // sem o logo (pedido do usuário, 16/12): a folha começa pelo paciente
+        // o modelo do usuário (16/12): o título; os dados do paciente em duas colunas (rótulo | valor), sem validade;
+        // cada remédio com o número na coluna dos rótulos e a forma, a posologia e a quantidade em linhas
         var grupos = {}, ordem = [];
         r.itens.forEach(function (x) { var g = x.via ? USO[x.via] : ''; if (!(g in grupos)) { grupos[g] = []; ordem.push(g); } grupos[g].push(x); });
-        var umaVia = ordem.length === 1 && ordem[0];        // uma via só: ela vai na linha do paciente, sem o título em cima dos remédios
-        var pac = el('div', 'rx-pac');
-        pac.appendChild(el('b', null, p.name));
-        // a idade e a data de nascimento; o uso (oral contínuo) saiu da linha do paciente (pedido do usuário, 16/12)
-        if (p.birth_date) pac.appendChild(el('span', null, age(p.birth_date) + ', nasc. ' + p.birth_date.slice(0, 10).split('-').reverse().join('/')));
-        var l3 = el('span'), h1 = el('h1', null, r.tipo === 'especial' ? 'Receituário de controle especial' : r.tipo === 'antimicrobiano' ? 'Receita de antimicrobiano' : 'Receituário');
-        l3.appendChild(h1); l3.appendChild(document.createTextNode(' · ' + rxDiaLongo(r.emitida_em))); pac.appendChild(l3);
-        if (via) pac.appendChild(el('div', 'rx-via', via));
-        f.appendChild(pac);
-        if (r.tipo === 'especial') f.appendChild(el('div', 'rx-line', 'Endereço do paciente: ________________________________________________'));
+        var umaVia = ordem.length === 1 && ordem[0];        // uma via só: sem o título da via em cima dos remédios
+        var cab = el('div', 'rx-cab'), h1 = el('h1', null, r.tipo === 'especial' ? 'Receituário de controle especial' : r.tipo === 'antimicrobiano' ? 'Receita de antimicrobiano' : 'Receita médica');
+        cab.appendChild(h1);
+        if (via) cab.appendChild(el('div', 'rx-via', via));
+        f.appendChild(cab);
+        var dl = el('dl', 'rx-dados');
+        function dado(k, v) { if (!v) return; dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
+        dado('Paciente', p.name);
+        dado('Documento', p.cpf ? fmtCpf(String(p.cpf).replace(/\D/g, '')) : '');
+        dado('Data de nascimento', p.birth_date ? p.birth_date.slice(0, 10).split('-').reverse().join('/') + ' (' + age(p.birth_date) + ')' : '');
+        var de = r.emitida_em ? new Date(r.emitida_em) : new Date();
+        dado('Data de emissão', de.getDate() + ' de ' + MESES_RX[de.getMonth()] + ' de ' + de.getFullYear());
+        if (r.tipo === 'especial') dado('Endereço', '________________________________________________');
+        f.appendChild(dl);
         var ol = el('ol'), n = 0;
         ordem.forEach(function (g) {
           if (g && !umaVia) ol.appendChild(el('li', 'rx-uso', g));
           grupos[g].forEach(function (x) {
-            var li = el('li'); li.value = ++n;
-            li.appendChild(el('b', null, [x.nome, x.dose].filter(Boolean).join(' ') + (x.forma ? ', ' + x.forma : '') + (x.quantidade ? ' · ' + x.quantidade : '')));
-            if (x.posologia) li.appendChild(el('div', null, x.posologia + (x.continuo && !/uso cont[ií]nuo/i.test(x.posologia) ? ' · uso contínuo' : '')));
-            ol.appendChild(li);
+            var li = el('li'), c = el('div'); li.value = ++n;
+            li.appendChild(el('span', 'rx-n', (n < 10 ? '0' : '') + n));
+            c.appendChild(el('b', null, [x.nome, x.dose].filter(Boolean).join(' ')));
+            if (x.forma) c.appendChild(el('span', null, 'Forma farmacêutica: ' + x.forma.charAt(0).toUpperCase() + x.forma.slice(1)));
+            if (x.posologia) c.appendChild(el('span', null, x.posologia + (x.continuo && !/uso cont[ií]nuo/i.test(x.posologia) ? ' · uso contínuo' : '')));
+            if (x.quantidade) c.appendChild(el('span', null, 'Quantidade: ' + x.quantidade));
+            li.appendChild(c); ol.appendChild(li);
           });
         });
         f.appendChild(ol);
