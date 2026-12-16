@@ -10927,7 +10927,7 @@
         var grupos = {}, ordem = [];
         r.itens.forEach(function (x) { var g = x.via ? USO[x.via] : ''; if (!(g in grupos)) { grupos[g] = []; ordem.push(g); } grupos[g].push(x); });
         var umaVia = ordem.length === 1 && ordem[0];        // uma via só: sem o título da via em cima dos remédios
-        var cab = el('div', 'rx-cab'), h1 = el('h1', null, r.tipo === 'especial' ? 'Receituário de controle especial' : r.tipo === 'antimicrobiano' ? 'Receita de antimicrobiano' : 'Receita médica');
+        var cab = el('div', 'rx-cab'), h1 = el('h1', null, r.tipo === 'especial' ? 'Receituário de controle especial' : r.tipo === 'antimicrobiano' ? 'Receita de antimicrobiano' : 'Receituário médico');
         cab.appendChild(h1);
         if (via) cab.appendChild(el('div', 'rx-via', via));
         f.appendChild(cab);

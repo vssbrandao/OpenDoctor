@@ -258,7 +258,7 @@ const cenarios = [
     await medico({ crm: '123456' }); await emite();
     await ate(`window.__folhas !== null`, 8000, 'folhas');
     const f = await ev(`window.__folhas`);
-    certo(f.join('|') === 'Receita médica|Receita de antimicrobiano · 1ª via · retida na farmácia|Receita de antimicrobiano · 2ª via · paciente', 'folhas: ' + f.join('|'));
+    certo(f.join('|') === 'Receituário médico|Receita de antimicrobiano · 1ª via · retida na farmácia|Receita de antimicrobiano · 2ª via · paciente', 'folhas: ' + f.join('|'));
     const t = await ev(`document.getElementById('rxPrint').innerText`);
     certo(t.includes('Losartana potássica 50 mg') && t.includes('Forma farmacêutica: Comprimido revestido') && t.includes('Quantidade: 3 comprimidos'), 'a forma e a quantidade calculada na folha');   // uma linha para cada (16/12)
     await ate(n('#rxBody .rx-row') + ' === 0', 5000, 'rascunho vazio depois de emitir');
