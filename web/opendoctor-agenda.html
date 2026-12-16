@@ -2447,7 +2447,6 @@
     /* ===== Nova consulta (19/11): o campo Paciente em cima do cartão da gravação; sem paciente, o cabeçalho sai ===== */
     #prMain > .pr-nova[hidden]{display:none}
     #prMain > .pr-nova:not(:has(> :not([hidden]))){display:none}   /* sem aviso nem lista: não ocupa lugar (o pé fica a 24 da tela) */
-    .stage:has(#prMain.consulta) .right:not(.novo){display:none}   /* teste (16/12): a consulta no prontuário também sem o assistente */
     .stage.nova-cs .right:not(.novo){display:none}  /* sem o assistente na Nova consulta, antes e depois do paciente (19/11); o cadastro aparece ali */
     #prMain.sem-pac > .pr-head{display:none!important}
     .pr-nova{display:flex;flex-direction:column;gap:16px;margin:0}
@@ -2733,54 +2732,6 @@
     /* o Transcrever da home (16/12): enquanto ele mesmo aperta o Gravar e o navegador liga o microfone, a tela parada da
        Nova consulta (o texto do meio e o Gravar) não aparece; o painel da gravação entra direto */
     body.cs-auto .cs-ola,body.cs-auto #prRec .cs-bar.vn{visibility:hidden!important}
-    /* teste (16/12): a consulta como uma página (referência do usuário): o cabeçalho grande e as abas sublinhadas
-       Transcrição | SOAP | Anotações embaixo dele; o controle de cima do prontuário não repete as abas */
-    .pr:has(> #prMain.consulta) .pr-top{display:none}
-    /* como a referência: muito branco em volta, título em medium, texto cinza com entrelinha larga; as abas logo abaixo,
-       numa faixa com a linha em cima e o sublinhado preto embaixo da aba escolhida (o player vem depois delas) */
-    .cs-hero{padding:110px 0 0}
-    .cs-tit{margin:0;font:500 40px/1.2 var(--disp);letter-spacing:-.02em;color:#111;max-width:760px;overflow-wrap:anywhere}
-    .cs-sub{margin:40px 0 0;font:400 16px/1.9 var(--disp);color:#555}
-    .cs-res{margin:30px 0 0;font:400 16px/1.9 var(--disp);color:#555;max-width:880px}
-    #prMain .cs-seg,.cs-seg{display:flex!important;align-self:stretch;justify-content:flex-start;gap:0;max-width:none;height:88px;margin:0;
-      padding:0;border-radius:0;background:none;border-top:0}
-    .cs-seg button{flex:none;height:88px;padding:0 20px;border:0;border-bottom:2px solid transparent;border-radius:0;
-      background:none;font:400 16px/1 var(--disp);color:#6B6B6B}
-    .cs-seg button:hover{color:#111}
-    .cs-seg button.on{background:none;border-color:#111;color:#111}   /* só a cor marca a escolhida: a faixa não pula */
-    .cs-seg button.dot::after{top:35px;right:10px}
-    /* a transcrição na mesma escala do texto do cabeçalho; o fim não fica atrás do Assinar */
-    #prMain #csTx .rc-tx{gap:20px}
-    #prMain #csTx .rc-t{font-size:16px;line-height:28px;color:#555}
-    #prMain .pr-panel[data-panel=atual]{padding-bottom:120px}
-    /* a barra de cima (referência): voltar num círculo cinza, ponto, ícone preto e o nome; o Assinar é o botão preto à direita */
-    .cs-topo{display:none;box-sizing:border-box;align-items:center;gap:12px;height:72px;padding:0}
-    #prMain.consulta .cs-topo{display:flex;position:fixed;top:0;left:calc(var(--navw, 0px) + 32px);right:140px;z-index:5;background:#fff}   /* termina antes do Assinar, que fica por cima à direita */
-    body:has(#prRec .cs-bar.vn) .cs-topo{display:none!important}
-    .cs-volta{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#F4F4F4;cursor:pointer}
-    .cs-volta:hover{background:#ECECEC}
-    .cs-sep{width:4px;height:4px;border-radius:50%;background:#D9D9D9}
-    .cs-doc-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#111}
-    .cs-doc{font:500 17px/1 var(--disp);color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #prMain.consulta .cs-flut-pe:has(> .cs-fim){position:fixed;top:16px;right:32px;z-index:6}
-    #prMain.consulta .cs-flut-pe > .cs-fim{height:40px!important;min-width:0!important;width:auto!important;padding:0 16px!important;border-radius:999px!important;background:#111!important;color:#fff!important;font:500 17px/1 var(--disp)!important;box-shadow:none!important}
-    /* as abas fixas no pé, como a navegação da referência (16/12): a faixa branca de ponta a ponta com a linha em cima; as
-       abas começam na margem do texto (--csx, medida pelo script) */
-    #prMain.consulta .cs-seg{position:fixed!important;left:var(--navw, 0px);right:0;bottom:0;z-index:4;width:auto!important;
-      margin:0!important;padding-left:max(24px, calc(var(--csx, 0px) - var(--navw, 0px)))!important;background:#fff!important;border-top:1px solid #F0F0F0!important}
-    #prMain.consulta .cs-hero{padding-bottom:48px}
-    #prMain.consulta .cs-pane{padding-bottom:120px!important}   /* o fim do conteúdo não fica atrás das abas */
-    .stage:not(.nova-cs) #prMain.consulta .cs-foot{padding-bottom:104px!important}   /* o painel da gravação acima das abas fixas */
-    .stage.nova-cs:has(#prMain.consulta) .pn-box.vn-rec{bottom:112px}
-    #prView{overflow-x:clip}
-    .cs-notas{display:block;box-sizing:border-box;width:100%;min-height:320px;padding:0;border:0;outline:0;resize:none;background:none;
-      font:500 16px/1.85 var(--disp);color:#111}
-    .cs-notas::placeholder{color:#999}
-    /* a Nova consulta parada ("Pode começar…"): sem o cabeçalho e as abas, como antes */
-    body:has(#prRec .cs-bar.vn) .cs-hero,body:has(#prRec .cs-bar.vn) .cs-seg{display:none!important}
-    .stage.nova-cs #prMain .cs-hero{padding-top:110px}
-    .stage.nova-cs #prMain .cs-hero,.stage.nova-cs #prMain .cs-seg,.stage.nova-cs #prMain .cs-play{box-sizing:border-box;width:800px;max-width:calc(100vw - 48px);
-      margin-left:calc((100% - min(800px, 100vw - 48px)) / 2)}
     body:has(.stage.nova-cs #prRec .cs-bar.vn) .cs-ola{display:block;position:fixed;top:50%;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
       transform:translate(-50%,-50%);margin:0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:28.8px;color:#0D0D0D;
       text-align:center;white-space:nowrap;pointer-events:none;user-select:none;z-index:50}
@@ -3544,29 +3495,11 @@
             <section class="pr-panel" data-panel="atual">
               <div class="pr-bigcard" id="prEvoBox">
                 <div class="cs-card" id="csCard">
-                  <!-- teste (16/12): o cabeçalho da consulta, como uma página: o paciente, a data e a duração, e o resumo da queixa -->
-                  <!-- a barra de cima da referência (16/12): voltar, o ícone e o nome da consulta; o Assinar fica à direita dela -->
-                  <div class="cs-topo" id="csTopo">
-                    <button type="button" class="cs-volta" id="csVolta" aria-label="Voltar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M7.5 3.5 3 8l4.5 4.5" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                    <span class="cs-sep" aria-hidden="true"></span>
-                    <span class="cs-doc-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5.5v3M5 3v8M8 4.5v5M11 2v10" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></span>
-                    <span class="cs-doc" id="csDoc">Consulta</span>
-                  </div>
-                  <div class="cs-hero" id="csHero" hidden>
-                    <h1 class="cs-tit" id="csTit"></h1>
-                    <p class="cs-sub" id="csSub"></p>
-                    <p class="cs-res" id="csRes" hidden></p>
-                  </div>
                   <div class="cs-play" id="csPlay" hidden></div>
                   <div class="cs-main">
                     <div class="cs-seg" id="csSeg" role="tablist">
                       <button type="button" role="tab" data-cs="tx" class="on" aria-selected="true" aria-controls="csTx">Transcrição</button>
                       <button type="button" role="tab" data-cs="soap" aria-selected="false" aria-controls="csSoap">SOAP</button>
-                      <button type="button" role="tab" data-cs="notas" aria-selected="false" aria-controls="csNotas">Anotações</button>
-                    </div>
-                    <!-- Anotações (16/12): texto livre do médico, salvo com a consulta (data.notas); não entra na evolução nem vai a modelo -->
-                    <div class="cs-pane" id="csNotas" role="tabpanel" hidden>
-                      <textarea class="cs-notas" id="csNotasIn" aria-label="Anotações" placeholder="Anotações desta consulta. Ficam salvas com ela e não entram na evolução."></textarea>
                     </div>
                     <div class="cs-pane" id="csTx" role="tabpanel"><div class="rc-tx" id="rcTx"></div><div class="cs-vazio" id="csTxLk">Esta consulta não foi gravada.</div>
                       <!-- Nova consulta vazia (19/11): as gravações ainda sem paciente, no lugar da transcrição (não empurram o cartão) -->
@@ -6166,7 +6099,7 @@
                   .filter(Boolean).join('\n'); if (a) parts.push('A: ' + a);
         if (f.p.trim()) parts.push('P: ' + f.p.trim());
         return rrTag({ content: parts.join('\n\n'), data: { mode: 'soap', s: f.s, o: f.o, a: f.a, p: f.p, vitals: v,
-                 labs: old || undefined, cid: cids.slice(), notas: $('csNotasIn').value || undefined } });
+                 labs: old || undefined, cid: cids.slice() } });
       }
       function rrTag(x) {                                  // evolução gerada pela gravação: o rastreio vai junto em data.scribe
         var m = rrMeta();
@@ -6207,7 +6140,6 @@
         if (!soap && n && n.content) soapEls[0].value = n.content;
         vitEls.forEach(function (e) { e.value = soap && d.vitals ? (d.vitals[e.getAttribute('data-v')] || '') : ''; checkVital(e); });
         cids = soap && d.cid ? d.cid.slice() : []; renderCids(); updImc();
-        $('csNotasIn').value = d && typeof d.notas === 'string' ? d.notas : '';   // as Anotações (16/12)
       }
       function setMode(m, silent) {
         if (!silent && m !== mode) {
@@ -6249,8 +6181,6 @@
       }
       note.addEventListener('input', changed);
       soapEls.forEach(function (e) { e.addEventListener('input', changed); e.addEventListener('blur', save); });
-      $('csNotasIn').addEventListener('input', changed); $('csNotasIn').addEventListener('blur', save);   // as Anotações salvam com a evolução
-      soapEls[0].addEventListener('input', function () { if (!$('csHero').hidden) csHero(csRec()); });  // o resumo do cabeçalho acompanha o S
       vitEls.forEach(function (e) { e.addEventListener('input', function () { checkVital(e); updImc(); changed(); }); });
       labEls.forEach(function (e) { e.addEventListener('input', function () { checkVital(e); updTfg(); lxUpd(); }); });
       labDate.addEventListener('input', function () { updTfg(); lxUpd(); });
@@ -6862,7 +6792,7 @@
         [].forEach.call($('csSeg').children, function (b) {
           var on = b.getAttribute('data-cs') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
-        $('csTx').hidden = t !== 'tx'; $('csSoap').hidden = t !== 'soap'; $('csNotas').hidden = t !== 'notas';
+        $('csTx').hidden = t !== 'tx'; $('csSoap').hidden = t !== 'soap';
         if (t !== 'tx' && typeof csFecha === 'function') csFecha();
         if (ready) csDot(csRec());                       // antes de o prontuário carregar, nenhuma gravação é criada
       }
@@ -6870,33 +6800,7 @@
         var t = b.getAttribute('data-cs'), r = csRec(); if (t === 'soap' && r) r.soapVisto = true;     // abriu a evolução: o ponto some
         csTab(t);
       }); });
-      $('csCard').insertBefore($('csSeg'), $('csPlay'));
-      $('csVolta').addEventListener('click', function () { $('prBack').click(); });   // o voltar da barra: sai como o Agenda do prontuário   // teste (16/12): as abas logo embaixo do cabeçalho, antes do player
       function csRec() { return rrActive() ? rrCur() : recCur(); }
-      // o cabeçalho da consulta (teste, 16/12): o nome do paciente (ou "Nova consulta"), a data e a duração da gravação e,
-      // com o S do SOAP escrito, o começo dele como resumo da queixa
-      var MESES_H = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-      function csHero(r) {
-        var h = $('csHero'); if (!h) return;
-        h.hidden = !r; if (!r) return;
-        var dd = ctx && ctx.start ? new Date(ctx.start) : new Date(); if (isNaN(dd)) dd = new Date();
-        $('csDoc').textContent = 'Consulta · ' + dd.getDate() + ' ' + MESES_H[dd.getMonth()].slice(0, 3);
-        $('csTit').textContent = ctx && ctx.patient_id && ctx.patient ? String(ctx.patient).trim() : 'Nova consulta';
-        var d = ctx && ctx.start ? new Date(ctx.start) : new Date(); if (isNaN(d)) d = new Date();
-        var sub = d.getDate() + ' de ' + MESES_H[d.getMonth()] + ' de ' + d.getFullYear();
-        var gravou = r.segs ? r.samples > 0 : r.st !== 'idle';
-        if (gravou) { var m = Math.max(1, Math.round(csDur(r) / 60)); sub += ' · ' + m + (m === 1 ? ' minuto' : ' minutos') + ' de gravação'; }
-        $('csSub').textContent = sub;
-        var sEl = document.querySelector('#prSoap textarea[data-f=s]'), s = sEl ? sEl.value.trim().replace(/\s+/g, ' ') : '';
-        if (s.length > 320) { var c = s.slice(0, 320), k = Math.max(c.lastIndexOf('. '), c.lastIndexOf(' ')); s = c.slice(0, k > 200 ? k + 1 : 320).trim() + '…'; }
-        $('csRes').textContent = s; $('csRes').hidden = !s;
-        csX();
-      }
-      function csX() {                                    // a margem do texto, para as abas fixas no pé começarem nela
-        var h = $('csHero'); if (!h || h.hidden) return;
-        var x = h.getBoundingClientRect().left; if (x > 0) document.documentElement.style.setProperty('--csx', Math.round(x) + 'px');
-      }
-      window.addEventListener('resize', csX);
       function csDone(r) { return !!r && (r.st === 'done' || r.st === 'saved'); }
       function csDur(r) { return r.segs ? Math.max(1, r.samples / SR16) : recDur(r); }
       function csTimes(r) {                                // o minuto de cada fala, na ordem da transcrição na tela
@@ -6917,11 +6821,10 @@
         main.classList.toggle('consulta', on); main.classList.toggle('assinada', !!ctx && ready && locked());
         [].forEach.call($('prTabs').querySelectorAll('button[data-tab]'), function (b) {
           var t = b.getAttribute('data-tab'), cs = t === 'tx' || t === 'soap';
-          b.hidden = cs || on;                           // teste (16/12): Transcrição | SOAP | Anotações ficam embaixo do cabeçalho
+          b.hidden = cs !== on;
           if (on && cs) { var sel = t === csAba; b.classList.toggle('on', sel); b.setAttribute('aria-selected', sel ? 'true' : 'false'); }
         });
         $('prTabs').querySelector('[data-tab=soap]').classList.toggle('dot', $('csSeg').children[1].classList.contains('dot'));
-        csHero(on ? r : null);
         if (on) main.setAttribute('data-tab', 'atual');
         else if (main.getAttribute('data-tab') === 'atual') main.setAttribute('data-tab', 'geral');
         navPill();
