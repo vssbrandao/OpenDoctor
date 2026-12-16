@@ -1843,52 +1843,53 @@
       .rx-folha{break-after:page;page-break-after:always}
       .rx-folha:last-child{break-after:auto;page-break-after:auto}
       /* a folha no modelo do usuário (16/12). A página não tem margem (sem o cabeçalho do navegador): a folha faz a margem */
-      .rx-print .rx-folha{display:flex;flex-direction:column;box-sizing:border-box;min-height:296.5mm;padding:10mm 10mm 12mm;
-        font-size:15px;line-height:19px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-      /* tipografia (16/12): todo o texto no corpo do nome do remédio (16px; 14,5px no A5), pedido do usuário; a hierarquia
-         vem do peso e da cor; dentro de um bloco o espaço é curto, entre blocos é de 10 mm */
-      .rx-print .rx-cab{padding:2mm 0 8mm;border-bottom:1px solid #CFCFCF}
+      .rx-print .rx-folha{display:flex;flex-direction:column;box-sizing:border-box;min-height:296.5mm;padding:16mm 14mm 14mm;
+        font-size:16px;line-height:22px;font-weight:500;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+      /* tipografia e espaços (16/12): todo o texto no corpo do nome do remédio (16px; 14,5px no A5), em medium (500), e o
+         destaque em negrito (700) e preto; o resto em #444. Margens de 14 mm dos lados; entre as partes da folha, 8 mm;
+         entre um remédio e outro, 12 mm; dentro de um bloco, 1 a 2 mm */
+      .rx-print .rx-cab{padding:0 0 8mm;border-bottom:1px solid #CFCFCF}
       .rx-print h1{margin:0;font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.015em}
-      .rx-print .rx-via{margin-top:1.5mm;font-size:13px;line-height:17px;color:#000}
-      .rx-print .rx-dados{display:grid;grid-template-columns:30% 1fr;align-items:baseline;row-gap:2.5mm;margin:0;padding:10mm 0;border-bottom:1px solid #CFCFCF;font-size:16px;line-height:22px}
+      .rx-print .rx-via{margin-top:2mm;font-size:14px;line-height:20px;color:#000}
+      .rx-print .rx-dados{display:grid;grid-template-columns:28% 1fr;align-items:baseline;row-gap:2mm;margin:0;padding:8mm 0;border-bottom:1px solid #CFCFCF}
       .rx-print .rx-dados dt{color:#444}
       .rx-print .rx-dados dd{margin:0;min-width:0;font-weight:700;overflow-wrap:anywhere}
-      .rx-print .rx-line{margin:0 0 6mm 30%;font-size:16px;line-height:22px;color:#444}
-      .rx-print ol{margin:10mm 0 0;padding:0;list-style:none;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
-      .rx-print li{display:grid;grid-template-columns:30% 1fr;align-items:baseline;margin-bottom:14mm;break-inside:avoid}
-      .rx-print li .rx-n{font-size:16px;color:#555;font-variant-numeric:tabular-nums}
-      .rx-print li > div{display:flex;flex-direction:column;gap:1mm;min-width:0;font-size:16px;line-height:22px;color:#444}
-      .rx-print li b{margin-bottom:1mm;font-size:16px;line-height:22px;font-weight:700;color:#000}
-      .rx-print li .rx-pos{color:#444}   /* a posologia na cor da forma farmacêutica (pedido do usuário, 16/12) */
-      .rx-print li.rx-uso{display:block;margin:0 0 4mm 30%;font-size:16px;font-weight:700;color:#000;text-decoration:underline}
-      .rx-print .rx-ori{display:grid;grid-template-columns:30% 1fr;align-items:baseline;margin:0 0 6mm;font-size:16px;line-height:22px}
-      .rx-print .rx-ori b{font-weight:400;color:#444}
+      .rx-print .rx-line{margin:0 0 6mm 28%;color:#444}
+      .rx-print ol{margin:8mm 0 0;padding:0;list-style:none;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
+      .rx-print li{display:grid;grid-template-columns:28% 1fr;align-items:baseline;margin-bottom:12mm;break-inside:avoid}
+      .rx-print li .rx-n{color:#444;font-variant-numeric:tabular-nums}
+      .rx-print li > div{display:flex;flex-direction:column;gap:1mm;min-width:0;color:#444}
+      .rx-print li b{margin-bottom:1mm;font-weight:700;color:#000}
+      .rx-print li.rx-uso{display:block;margin:0 0 4mm 28%;font-weight:700;color:#000;text-decoration:underline}
+      .rx-print .rx-ori{display:grid;grid-template-columns:28% 1fr;align-items:baseline;margin:0 0 8mm}
+      .rx-print .rx-ori b{font-weight:500;color:#444}
       .rx-print .rx-ori div{white-space:pre-wrap}
-      .rx-print .rx-id{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:0 2px 0 0;font-size:12px;line-height:18px}   /* 2px: a borda direita não cai fora da área de impressão */
-      .rx-print .rx-id div{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;gap:2.5mm;padding:3mm;border:1px solid #BDBDBD;color:#333}
+      .rx-print .rx-id{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:0 2px 0 0;font-size:13px;line-height:18px}   /* 2px: a borda direita não cai fora da área de impressão */
+      .rx-print .rx-id div{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;gap:2.5mm;padding:4mm;border:1px solid #BDBDBD;color:#333}
       .rx-print .rx-id b{margin-bottom:1mm;font-weight:700;color:#000}
-      .rx-print .rx-pe{display:block;margin-top:auto;padding-top:14mm;break-inside:avoid}
-      .rx-print .rx-med{display:flex;flex-direction:column;min-width:0;padding-top:4mm;border-top:1px solid #CFCFCF;font-size:16px;line-height:22px;color:#444}
-      .rx-print .rx-pe b{margin-bottom:.5mm;font-weight:700;color:#000}
-      .rx-print .rx-2via{font-size:11px;color:#444}
+      .rx-print .rx-pe{display:grid;grid-template-columns:28% 1fr;margin-top:auto;padding-top:12mm;break-inside:avoid}
+      .rx-print .rx-med,.rx-print .rx-data{display:flex;flex-direction:column;min-width:0;padding-top:4mm;border-top:1px solid #CFCFCF;color:#444}
+      .rx-print .rx-med{padding-right:4mm;overflow-wrap:anywhere}
+      .rx-print .rx-data{justify-content:flex-end}   /* a data na segunda coluna do grid, embaixo, na altura da última linha do médico (16/12) */
+      .rx-print .rx-pe b{margin-bottom:1mm;font-weight:700;color:#000}
+      .rx-print .rx-2via{margin-top:1mm;font-size:12px;line-height:16px;color:#444}
       /* A5 (meia folha, em Configurações): o mesmo desenho, menor */
-      .rx-print.a5 .rx-folha{min-height:209.5mm;padding:7mm 7mm 8mm;font-size:12px;line-height:16px}
-      .rx-print.a5 .rx-cab{padding:1mm 0 6mm}
+      .rx-print.a5 .rx-folha{min-height:209.5mm;padding:10mm 10mm 9mm;font-size:14.5px;line-height:20px}
+      .rx-print.a5 .rx-cab{padding-bottom:6mm}
       .rx-print.a5 h1{font-size:22px;line-height:26px}
-      .rx-print.a5 .rx-via{font-size:11px;line-height:14px}
-      .rx-print.a5 .rx-dados{grid-template-columns:33% 1fr;row-gap:2mm;padding:7mm 0;font-size:14.5px;line-height:20px}
-            .rx-print.a5 .rx-line{margin:0 0 4mm 33%;font-size:14.5px;line-height:20px}
-      .rx-print.a5 ol{margin-top:7mm}
-      .rx-print.a5 li{margin-bottom:10mm}
-      .rx-print.a5 li{grid-template-columns:33% 1fr}
-      .rx-print.a5 li .rx-n{font-size:14.5px}
-      .rx-print.a5 li > div{gap:.5mm;font-size:14.5px;line-height:20px}
-      .rx-print.a5 li b{font-size:14.5px;line-height:20px}
-            .rx-print.a5 li.rx-uso{margin:0 0 3mm 33%;font-size:14.5px}
-      .rx-print.a5 .rx-ori{grid-template-columns:33% 1fr;margin-bottom:4mm;font-size:14.5px;line-height:20px}
-            .rx-print.a5 .rx-pe{padding-top:10mm}
-      .rx-print.a5 .rx-med{font-size:14.5px;line-height:20px;padding-top:3mm}
-            .rx-print.a5 .rx-id{margin-top:0;gap:3mm;font-size:11px;line-height:16px}
+      .rx-print.a5 .rx-via{margin-top:1.5mm;font-size:12px;line-height:16px}
+      .rx-print.a5 .rx-dados{grid-template-columns:33% 1fr;row-gap:1.5mm;padding:6mm 0}
+      .rx-print.a5 .rx-line{margin:0 0 4mm 33%}
+      .rx-print.a5 ol{margin-top:6mm}
+      .rx-print.a5 li{grid-template-columns:33% 1fr;margin-bottom:9mm}
+      .rx-print.a5 li > div{gap:.5mm}
+      .rx-print.a5 li b{margin-bottom:.5mm}
+      .rx-print.a5 li.rx-uso{margin:0 0 3mm 33%}
+      .rx-print.a5 .rx-ori{grid-template-columns:33% 1fr;margin-bottom:6mm}
+      .rx-print.a5 .rx-id{gap:3mm;font-size:11px;line-height:16px}
+      .rx-print.a5 .rx-id div{gap:2mm;padding:3mm}
+      .rx-print.a5 .rx-pe{grid-template-columns:33% 1fr;padding-top:9mm}
+      .rx-print.a5 .rx-med,.rx-print.a5 .rx-data{padding-top:3mm}
       @page{margin:16mm}
       body{background:#fff}
       .nav,.right,.float-toggle,.pr-iniciar,.ag-head,.cal,.wk,.pt-view,.evpop,.pr-top,.pr-visit,.pr-seg,.pr-rec,.rc-tx,.rc-note,.pr-foot,.pr-chipin,.pr-tabs,
@@ -10938,8 +10939,6 @@
         dado('CPF', p.cpf ? fmtCpf(String(p.cpf).replace(/\D/g, '')) : '______________________');
         dado('Data de nascimento', p.birth_date ? p.birth_date.slice(0, 10).split('-').reverse().join('/') : '');
         dado('Idade', p.birth_date ? age(p.birth_date) : '');
-        var de = r.emitida_em ? new Date(r.emitida_em) : new Date();
-        dado('Data de emissão', de.getDate() + ' de ' + MESES_RX[de.getMonth()] + ' de ' + de.getFullYear());
         if (r.tipo === 'especial') dado('Endereço', '________________________________________________');
         f.appendChild(dl);
         var ol = el('ol'), n = 0;
@@ -10976,7 +10975,11 @@
         if (m.crm) med.appendChild(el('span', null, 'CRM' + (m.crm_uf ? '-' + m.crm_uf : '') + ' ' + m.crm));
         if (m.consultorio_telefone) med.appendChild(el('span', null, m.consultorio_telefone));   // o telefone junto com os dados do médico (16/12)
         if (segunda) med.appendChild(el('span', 'rx-2via', '2ª via, impressa em ' + rxDia(null)));
-        pe.appendChild(med); f.appendChild(pe);
+        // a data de emissão no canto direito de baixo, na linha do médico (pedido do usuário, 16/12)
+        var de = r.emitida_em ? new Date(r.emitida_em) : new Date(), dt = el('div', 'rx-data');
+        dt.appendChild(el('b', null, de.getDate() + ' de ' + MESES_RX[de.getMonth()] + ' de ' + de.getFullYear()));
+        dt.appendChild(el('span', null, 'Data de emissão'));
+        pe.appendChild(med); pe.appendChild(dt); f.appendChild(pe);
         return f;
       }
       function rxImprimir(lista, segunda, p) {             // p: o paciente da receita (sem ele, o aberto)
