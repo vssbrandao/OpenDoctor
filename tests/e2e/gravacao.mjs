@@ -105,15 +105,19 @@ async function limpa() {
   await ev(`(async () => { for (const d of await indexedDB.databases()) await new Promise((ok) => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = ok; }); sessionStorage.clear(); return 1; })()`);
 }
 
-// a Nova consulta (o item do menu): o prontuário sem paciente, com o campo Paciente e o "Iniciar consulta" do cartão
+// a Nova consulta (16/12): começa pelo Transcrever da home, que abre a tela sem paciente e já grava (a tela parada,
+// "Pode começar…" e o Gravar, não existe mais). naMesmaPagina: abre a Nova consulta vazia direto, para ver a lista
+// "Gravações sem paciente" (a única vez em que a tela sem gravação fica)
 async function novaConsulta(naMesmaPagina) {
   if (!naMesmaPagina) {
-    await send('Page.navigate', { url: BASE + '/opendoctor-agenda.html#consultas' });
-    await ate(`typeof window.__novaConsulta === 'function'`, 20000, 'a página carregar');
+    await send('Page.navigate', { url: BASE + '/opendoctor-agenda.html#chat' });
+    await ate(`(() => { const b = document.getElementById('homeGravar'); return !!b && b.getClientRects().length > 0; })()`, 20000, 'o Transcrever da home');
+    await ev(`(document.getElementById('homeGravar').click(), 1)`);   // fixo no pé: sem offsetParent, o clica() não o acha
+    await ate(`!document.getElementById('prNova').hidden && ${est('gravando')}`, 20000, 'a Nova consulta gravando');
+    return;
   }
   await ev(`(window.__novaConsulta(), 1)`);
-  await ate(`!document.getElementById('prNova').hidden && [...document.querySelectorAll('#prRec .cs-vn')].some((b) => b.offsetParent !== null)`,
-    20000, 'a Nova consulta com o Gravar');
+  await ate(`!document.getElementById('prNova').hidden && !!document.querySelector('#prRec .cs-vn')`, 20000, 'a Nova consulta vazia');
 }
 // "Selecionar paciente" (o botão do canto, 19/11): abre a busca embaixo dele
 async function abreBusca() {
@@ -717,7 +721,6 @@ const cenarios = [
   // "Gravações sem paciente" (data e hora) e volta ao recarregar
   ['Nova consulta: grava sem paciente, o Finalizar pede o paciente, escolhido gravando a gravação é dele e gera (sem rótulos)', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     let g = Object.values((await estado()).gravacoes);
@@ -750,7 +753,6 @@ const cenarios = [
   }],
   ['Nova consulta: sem paciente, recarregar volta à gravação; ela fica na lista "Gravações sem paciente" e reabre por ela', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await clica('#prRec .cs-stop[aria-label="Pausar a gravação"]'); await sleep(1500);
@@ -774,7 +776,6 @@ const cenarios = [
   }],
   ['Nova consulta: a tela nova (vazia) nunca pega os trechos guardados de outra gravação sem paciente', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await rede(false);                                            // sem internet: os trechos ficam no computador
     await sleep(20000);
@@ -800,7 +801,6 @@ const cenarios = [
   // Assinar, sem trocar o paciente. Antes, este cenário trocava Ana → Carlos depois de gerar (a troca não existe mais na tela)
   ['Nova consulta: escolhe o paciente gravando; gera para ele e assina (pronta, a tela não oferece trocar o paciente)', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await escolhePaciente('Ana Clara', 'Ana Clara Ribeiro');
@@ -819,7 +819,6 @@ const cenarios = [
   }],
   ['Nova consulta: cadastrar o paciente pelo campo (depois de gravar) liga a gravação ao paciente novo', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await clica('#prRec .cs-stop[aria-label="Pausar a gravação"]'); await sleep(1500);

@@ -2732,6 +2732,8 @@
     /* o Transcrever da home (16/12): enquanto ele mesmo aperta o Gravar e o navegador liga o microfone, a tela parada da
        Nova consulta (o texto do meio e o Gravar) não aparece; o painel da gravação entra direto */
     body.cs-auto .cs-ola,body.cs-auto #prRec .cs-bar.vn{visibility:hidden!important}
+    /* a tela parada da Nova consulta não aparece mais (16/12): só com a lista "Gravações sem paciente"; sem ela, volta à home */
+    .stage.nova-cs:not(:has(#pnPend:not([hidden]))) .cs-ola,.stage.nova-cs:not(:has(#pnPend:not([hidden]))) #prRec .cs-bar.vn{visibility:hidden!important}
     body:has(.stage.nova-cs #prRec .cs-bar.vn) .cs-ola{display:block;position:fixed;top:50%;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
       transform:translate(-50%,-50%);margin:0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:28.8px;color:#0D0D0D;
       text-align:center;white-space:nowrap;pointer-events:none;user-select:none;z-index:50}
@@ -7132,7 +7134,18 @@
         var box = $('prRec'), fe = csFimEvo(box); box.insertBefore(fe, box.firstChild);   // o Assinar (texto escrito à mão)
         if (o.nota) box.insertBefore(el('div', 'cs-nota', o.nota), box.firstChild);
         requestAnimationFrame(function () { recDraw({ amps: [], st: 'paused' }); });   // os pontos, quando a barra já tem largura
+        if (stage.classList.contains('nova-cs')) setTimeout(csSemTelaParada, 0);
       }
+      // a tela parada da Nova consulta ("Pode começar…" e o Gravar) não existe mais (16/12): a consulta começa pelo Transcrever
+      // da home, que já grava. Se ela aparecer fora dele (recarregou sem gravação, o microfone não abriu), volta à home
+      // Exceção: com gravações sem paciente, a lista delas fica (é o único lugar onde elas aparecem)
+      var PN_OK = false;
+      function csSemTelaParada() {
+        if (!stage.classList.contains('nova-cs') || document.body.classList.contains('cs-auto') || !$('prRec').querySelector('.cs-bar.vn')) return;
+        if (!PN_OK || !$('pnPend').hidden || (ctx && ctx.rid)) return;   // ctx.rid: a gravação desta consulta ainda está voltando
+        var nv = $('navNovo'); if (nv) nv.click();
+      }
+      window.__csSemTelaParada = csSemTelaParada;
       // ondas: barras de 2 px a cada 5 px, de 4 a 22 de altura, a mais nova à direita; antes do começo, pontos cinza
       function recDraw(r) {
         var cv = $('prRec').querySelector('.cs-cv'); if (!cv || !cv.clientWidth) return;
@@ -7619,7 +7632,9 @@
         aeStop();
         var want = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, dev = RR.dev;
         if (dev) want.deviceId = { exact: dev };
-        return navigator.mediaDevices.getUserMedia({ audio: want }).catch(function (e) {
+        var gum = function () { return navigator.mediaDevices.getUserMedia({ audio: want }); };
+        // Safari: espera a pergunta feita no clique (window.__micP) antes de abrir o microfone do gravador
+        return (window.__micP ? window.__micP.then(gum) : gum()).catch(function (e) {
           // o microfone usado antes não está mais ligado (fone Bluetooth no estojo, USB desconectado): usa o padrão do computador
           if (!dev || !e || (e.name !== 'OverconstrainedError' && e.name !== 'NotFoundError')) throw e;
           RR.dev = ''; delete want.deviceId;
@@ -8452,6 +8467,8 @@
           if (r.st === 'nomic') {
             csGo('Tentar de novo', function () { r.st = 'idle'; rrTest(r); }, r.cs ? { cancel: function () { csCancela(r); } } : null);
             rcAlert('warn', 'micoff', r.err === 'NotFoundError' ? '<b>Nenhum microfone encontrado.</b> Conecte um microfone e toque em Tentar de novo.'
+              : /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)   // Safari não tem o cadeado (16/12)
+              ? '<b>O Safari não deixou usar o microfone.</b> No menu <b>Safari › Ajustes › Sites › Microfone</b>, escolha <b>Permitir</b> para este site, recarregue a página e grave de novo.'
               : '<b>O navegador não deixou usar o microfone.</b> Clique no cadeado ao lado do endereço do site, escolha <b>Permitir</b> em Microfone e toque em Tentar de novo.');
           } else if (!lk) {
             csIniciar(function () { rrIniciar(r); });
@@ -11461,6 +11478,15 @@
         pede.then(listDevices).then(function () { if (!document.querySelector('.rc-devmenu')) pickDevice($('pnMic')); pnMicPoe(); });
       });
       document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rc-devmenu')) setTimeout(pnMicPoe, 0); }, true);
+      // Safari (16/12): ele só pergunta pelo microfone dentro do clique. O Transcrever da home e os botões de gravar chegam ao
+      // microfone depois (o clique automático, promessas), e o Safari recusava sem perguntar. Então o próprio clique já pede o
+      // microfone (e fecha na hora); com a permissão dada nesta página, o gravador abre o dele em seguida sem nova pergunta
+      var MIC_OK = false;
+      if (/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)) document.addEventListener('click', function (e) {
+        var b = !MIC_OK && e.target.closest && e.target.closest('#homeGravar, #prIniciar, #prRec .cs-vn, #prRec .cs-go, #prRec .cs-ini');
+        if (!b || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        window.__micP = navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) { MIC_OK = true; st.getTracks().forEach(function (t) { t.stop(); }); }, function () {});
+      }, true);
       // os botões só na Nova consulta; escolhido o paciente, o primeiro mostra o primeiro nome (troca até assinar)
       function pnTabsCabe() {                              // o Transcrição | SOAP no meio, sem encostar nos botões do canto
         var t = $('prTabs'), b = $('pnTop'), c = document.querySelector('.center');
@@ -11562,8 +11588,9 @@
       // a lista das gravações ainda sem paciente (data e hora; nenhum texto, nenhum nome): só com a tela vazia
       function pnPendentes() {
         var my = ctx, box = $('pnPend'), l = $('pnPendL');
-        box.hidden = true; l.innerHTML = '';
-        if (!RR.on) { pnSync(rrCur()); return; }
+        box.hidden = true; l.innerHTML = ''; PN_OK = false;
+        var fim = function () { if (ctx === my) { PN_OK = true; setTimeout(csSemTelaParada, 0); } };   // a lista decidida: a tela parada sai
+        if (!RR.on) { pnSync(rrCur()); fim(); return; }
         api('POST', '/prontuario/recordings/pendentes', {}).then(function (res) {
           if (ctx !== my || !(res.ok && res.j)) return;
           var recs = (res.j.recordings || []).filter(function (x) { return x.rec_id !== my.rid && !RR.agone[x.rec_id]; });
@@ -11576,8 +11603,8 @@
             b.addEventListener('click', function () { open({ from: 'nova', semPac: 1, rid: x.rec_id }); });
             l.appendChild(b);
           });
-          pnSync(rrCur());
-        }, function () {});
+          pnSync(rrCur()); fim();
+        }, fim);
       }
       // a lista aparece só antes de gravar (a tela vazia); gravando ou com uma gravação aberta, sai
       function pnSync(r) {
@@ -12345,8 +12372,10 @@
             var g = document.querySelector('#prRec .cs-vn');
             if (!clicou) {
               if (g && g.offsetParent) { clicou = true; n = 0; g.click(); } else if (++n > 50) { clearInterval(t); solta(); }
-            } else if (!document.querySelector('#prRec .cs-bar.vn') || ++n > 300) { clearInterval(t); solta(); }   // gravando (ou o aviso do microfone): mostra; 15 s no máximo
+            } else if (!document.querySelector('#prRec .cs-bar.vn') || ++n > 1200) { clearInterval(t); solta(); }   // gravando (ou o aviso do microfone): mostra; 60 s no máximo
           }, 50);
+          // sem o Gravar ou sem começar a gravar: não mostra a tela parada, volta à home (16/12)
+          var solta0 = solta; solta = function () { solta0(); if (window.__csSemTelaParada) window.__csSemTelaParada(); };
         });
         var novoPac = $('navNovoPac');                       // Nova consulta: grava a consulta e o paciente é informado depois (19/11)
         if (novoPac) novoPac.addEventListener('click', function () {
