@@ -2611,7 +2611,8 @@
     .nav-seg.solto{position:fixed;top:8px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:248px;margin:0;z-index:60}
     .nav-seg.solto,.nav-seg.solto button,.nav-seg.solto .seg-pill{height:42px}   /* teste (03/12): 42 de altura e os lados de 149 e 145, como o Pending | Waiting do Aurelia */
     .nav-seg.solto{width:294px;top:12px}
-    .nav-seg.solto{display:none!important}                /* teste (13/12): sem o Chat | Consulta; o Gravar fica na home */
+    .nav-seg{display:none!important}                      /* teste (13/12): sem o Chat | Consulta; o Gravar fica na home. Sem o .solto (16/12): antes
+                                                             de o script soltá-lo, ele aparecia por um instante no menu */
     .home-gravar{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)) .home-gravar{display:block;position:fixed;bottom:24px;z-index:50;
       left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:365px;   /* 365, como no prontuário (13/12) */
@@ -2728,6 +2729,9 @@
     /* teste (02/12): o texto central da Consulta antes de gravar, como o do ChatGPT (CSS lido no Chrome: 24 / 28,8, peso normal),
        no meio da área ao lado do menu */
     .cs-ola{display:none}
+    /* o Transcrever da home (16/12): enquanto ele mesmo aperta o Gravar e o navegador liga o microfone, a tela parada da
+       Nova consulta (o texto do meio e o Gravar) não aparece; o painel da gravação entra direto */
+    body.cs-auto .cs-ola,body.cs-auto #prRec .cs-bar.vn{visibility:hidden!important}
     body:has(.stage.nova-cs #prRec .cs-bar.vn) .cs-ola{display:block;position:fixed;top:50%;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
       transform:translate(-50%,-50%);margin:0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:28.8px;color:#0D0D0D;
       text-align:center;white-space:nowrap;pointer-events:none;user-select:none;z-index:50}
@@ -6808,7 +6812,7 @@
       var csQuer = null;                                   // "Iniciar consulta" clicado antes de o cartão estar pronto: grava quando ficar
       function csModo() {
         if (csQuer) {
-          var b0 = csQuer === ctx && $('prRec').querySelector('.cs-ini');
+          var b0 = csQuer === ctx && $('prRec').querySelector('.cs-ini, .cs-vn');
           if (b0 && b0._ctx !== ctx) b0 = null;              // o botão ainda é da consulta anterior: espera o desta
           if (csQuer !== ctx || (b0 && b0.disabled)) csQuer = null;
           else if (b0) { csQuer = null; var r0 = csRec(); if (r0) r0.cs = true; b0.click(); return; }
@@ -6851,7 +6855,11 @@
           if (recPb && recPb.r === r) recStopPb();
           recs.forEach(function (v, k) { if (v === r) recs.delete(k); });
         }
-        if (ctx && ctx.semPac && !ctx.patient_id) { delete ctx.rid; persistCtx(); novaAbre(); return; }   // Nova consulta: a tela vazia
+        if (ctx && ctx.semPac && !ctx.patient_id) {        // Nova consulta (aberta pelo Transcrever da home): volta à home (16/12)
+          delete ctx.rid; persistCtx();
+          var nv = $('navNovo'); if (nv) { nv.click(); return; }
+          novaAbre(); return;
+        }
         if (ctx && ctx.semPac) { delete ctx.rid; persistCtx(); var rc = rrCur(); if (rc) rc.cs = true; recRender(); csModo(); return; }   // com paciente: a consulta vazia
         setTab('geral'); recRender(); csModo();
       }
@@ -6860,7 +6868,7 @@
       $('prIniciar').addEventListener('click', function () {
         var r = ctx ? csRec() : null; if (r) r.cs = true;   // com o prontuário ainda carregando, o botão do cartão já sabe o que fazer
         csTab('tx');
-        var b = $('prRec').querySelector('.cs-ini');
+        var b = $('prRec').querySelector('.cs-ini, .cs-vn');   // .cs-vn: o Gravar do Voicenotes (30/11); sem ele, o clique só abria a tela parada
         if (b && b._ctx !== ctx) b = null;                   // trocou de consulta e o cartão ainda não foi redesenhado
         if (b && !b.disabled) b.click(); else { if (b == null && ctx) csQuer = ctx; csModo(); }
       });
@@ -12312,8 +12320,9 @@
             var on = (b.getAttribute('data-ir') === 'navNovo') === (aba === 'chat');
             b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
-          if (nav) nav.classList.toggle('seg-chat', aba === 'chat');      // o Novo chat e o histórico com o Chat escolhido
-          if (nav) nav.classList.toggle('seg-pac', aba === 'consulta');   // e o Nova consulta com Consulta
+          // teste (13/12): sem o Chat | Consulta, o menu fica sempre o do chat (o Novo volta ao chat); antes, na Nova consulta, o
+          // Novo virava o "Nova consulta" e o médico não saía dela (16/12)
+          if (nav) { nav.classList.add('seg-chat'); nav.classList.remove('seg-pac'); }
           seg.classList.toggle('fora', !(emChat() || stage.classList.contains('nova-cs')));   // teste (24/11): só no chat e na Nova consulta
           pillEm(seg.querySelector('button.on'));
           if (aba !== abaAntes) { abaAntes = aba; surge(); }
@@ -12329,11 +12338,15 @@
         if (hg) hg.addEventListener('click', function () {
           if (expandido()) raExpand.click();
           if (!window.__novaConsulta) return;
+          document.body.classList.add('cs-auto');           // esconde a tela parada até a gravação começar (16/12)
+          var solta = function () { document.body.classList.remove('cs-auto'); };
           window.__novaConsulta();
-          var n = 0, t = setInterval(function () {
+          var n = 0, clicou = false, t = setInterval(function () {
             var g = document.querySelector('#prRec .cs-vn');
-            if (g && g.offsetParent) { clearInterval(t); g.click(); } else if (++n > 50) clearInterval(t);
-          }, 100);
+            if (!clicou) {
+              if (g && g.offsetParent) { clicou = true; n = 0; g.click(); } else if (++n > 50) { clearInterval(t); solta(); }
+            } else if (!document.querySelector('#prRec .cs-bar.vn') || ++n > 300) { clearInterval(t); solta(); }   // gravando (ou o aviso do microfone): mostra; 15 s no máximo
+          }, 50);
         });
         var novoPac = $('navNovoPac');                       // Nova consulta: grava a consulta e o paciente é informado depois (19/11)
         if (novoPac) novoPac.addEventListener('click', function () {
