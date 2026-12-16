@@ -38,7 +38,10 @@ async function ate(expr, ms, oque) {
   throw new Error('esperou demais: ' + oque);
 }
 const srv = async (p) => (await fetch(BASE + p)).json();
-// A tela (17/11): o "Iniciar consulta" flutua no prontuário (#prIniciar); ele clica o .cs-go do cartão, que fica no meio
+// A tela de hoje (Voicenotes, 30/11): o Gravar flutua no prontuário (#prIniciar) e clica o Gravar do cartão (.cs-vn, que na Nova
+// consulta aparece sozinho no pé). Gravando, o painel (.cs-bar.vnr) tem Cancelar (.cs-vr-x), o pausar com o tempo
+// (.cs-vr-p.cs-stop, aria-label "Pausar a gravação" / "Continuar gravando") e Concluir (.cs-vr-ok), que encerra e gera.
+// Antes (17/11): o "Iniciar consulta" flutuava no prontuário (#prIniciar); ele clica o .cs-go do cartão, que fica no meio
 // com o controle de cima em Transcrição | SOAP. Gravando, a barra preta (.cs-bar) tem o X (.cs-x), o pausar (.cs-stop) e a
 // seta que finaliza (.cs-env). Antes (cartão "Consulta"): no pé (#prRec), "Iniciar consulta" (.cs-go) ou, gravando, "Finalizar" (.cs-fim) acima da
 // barra preta (.cs-bar) com o botão redondo .cs-stop (aria-label "Pausar a gravação" / "Continuar gravando"); enviando e gerando,
@@ -52,7 +55,7 @@ const UI = `(() => { const q = (s) => document.querySelector(s);
   const st = lab === 'Iniciar consulta' ? 'iniciar' : lab === 'Pausar a gravação' ? 'gravando' : lab === 'Continuar gravando' ? (/interrompida/.test(t('#rcAlert')) ? 'interrompida' : 'pausada')
     : msg ? (/Gerando/.test(msg) ? 'gerando' : 'enviando')
     : on(q('#csPlay')) ? 'pronta'
-    : [...document.querySelectorAll('#prRec .cs-go')].some(on) ? 'iniciar' : '';
+    : [...document.querySelectorAll('#prRec .cs-go, #prRec .cs-vn')].some(on) ? 'iniciar' : '';
   return { st, msg, tempo: t('#rcTime'), alerta: t('#rcAlert'), nota: t('#rcNote'),
            pill: q('#rcPill') && !q('#rcPill').hidden ? q('#rcPill').textContent.trim() : '',   // fixo: não tem offsetParent
            pontos: q('#rcReview') && !q('#rcReview').hidden ? q('#rcReview').querySelectorAll('.rc-pt').length : 0,
@@ -88,7 +91,7 @@ async function grava(url, segundos) {
   await ate(est('gravando'), 10000, 'começar a gravar');
   await sleep(segundos * 1000);
 }
-const fimGravacao = () => clica('#prRec .cs-env');   // gravando: a seta da barra encerra e gera
+const fimGravacao = () => clica('#prRec .cs-vr-ok');   // gravando: o Concluir do painel encerra e gera
 const finalizaEvo = () => clica('#csFlut .cs-fim', 'Assinar');           // pronta: o Assinar que flutua no pé assina a evolução
 async function encerra() {
   await fimGravacao();
@@ -109,8 +112,8 @@ async function novaConsulta(naMesmaPagina) {
     await ate(`typeof window.__novaConsulta === 'function'`, 20000, 'a página carregar');
   }
   await ev(`(window.__novaConsulta(), 1)`);
-  await ate(`!document.getElementById('prNova').hidden && [...document.querySelectorAll('#prRec .cs-ini')].some((b) => b.offsetParent !== null)`,
-    20000, 'a Nova consulta com o Iniciar consulta');
+  await ate(`!document.getElementById('prNova').hidden && [...document.querySelectorAll('#prRec .cs-vn')].some((b) => b.offsetParent !== null)`,
+    20000, 'a Nova consulta com o Gravar');
 }
 // "Selecionar paciente" (o botão do canto, 19/11): abre a busca embaixo dele
 async function abreBusca() {
@@ -682,39 +685,39 @@ const cenarios = [
   }],
   // o "Iniciar consulta" flutuante (17/11): troca o controle por Transcrição | SOAP e grava; o X da barra cancela, apaga a gravação
   // no servidor e no navegador e volta ao Prontuário; nenhum trecho sobe depois
-  ['o X da barra cancela a transcrição: apaga no servidor e no navegador e volta ao prontuário', async () => {
+  ['o Cancelar do painel cancela a transcrição: apaga no servidor e no navegador e volta ao prontuário', async () => {
     await send('Page.navigate', { url: BASE + '/_preview/pr?pid=9003&ev=evA' });
     await ate(`(() => { const b = document.getElementById('prIniciar'); return b && b.offsetParent !== null; })()`, 20000, 'o Iniciar consulta flutuante');
     await ev(`document.getElementById('prIniciar').click()`);
     await ate(est('gravando'), 10000, 'começar a gravar');
     const abas = await ev(`[...document.querySelectorAll('#prTabs button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join('|')`);
-    // gravando (19/11): à esquerda, o X (cancelar) e o microfone (escolher outro), nessa ordem
-    const esq = await ev(`[...document.querySelectorAll('#prRec .cs-bar .cs-x')].map((b) => b.getAttribute('aria-label')).join('|')`);
-    if (esq !== 'Cancelar a transcrição|Escolher o microfone') throw new Error('gravando, a barra não tem o X e o microfone à esquerda: ' + esq);
+    // gravando (Voicenotes, 30/11): o painel tem Cancelar, o pausar com o tempo e Concluir, nessa ordem
+    const pai = await ev(`[...document.querySelectorAll('#prRec .cs-bar.vnr > .cs-vr')].map((b) => b.textContent.trim() || b.getAttribute('aria-label')).join('|')`);
+    if (!/^Cancelar\|\d\d:\d\d\|Concluir$/.test(pai)) throw new Error('gravando, o painel não tem Cancelar, o tempo e Concluir: ' + pai);
     if (abas !== 'Transcrição|SOAP') throw new Error('o controle não virou Transcrição | SOAP: ' + abas);
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 30000, 'um trecho subir');
     await sleep(3000);                                            // um trecho a caminho na hora do X
     const dlg = dialogos;
-    await clica('#prRec .cs-x');
-    if (dialogos !== dlg + 1) throw new Error('o X não pediu confirmação');
+    await clica('#prRec .cs-vr-x');
+    if (dialogos !== dlg + 1) throw new Error('o Cancelar não pediu confirmação');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.keys(e.gravacoes).length === 0)`, 40000, 'a gravação sumir do servidor');
     await ate(`${IDB}.then((l) => l.length === 0)`, 10000, 'os trechos saírem do navegador');
     await sleep(8000);                                            // nada volta a subir
     const g = Object.keys((await estado()).gravacoes);
-    if (g.length) throw new Error('a gravação voltou ao servidor depois do X');
+    if (g.length) throw new Error('a gravação voltou ao servidor depois do Cancelar');
     const tela = await ev(`({ c: document.getElementById('prMain').classList.contains('consulta'),
       abas: [...document.querySelectorAll('#prTabs button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join('|'),
       ini: getComputedStyle(document.getElementById('prIniciar')).display, mic: window.__mic.tracks.filter((t) => t.readyState === 'live').length })`);
     if (tela.c || tela.abas !== 'Prontuário|Prescrição' || tela.ini === 'none') throw new Error('não voltou ao prontuário: ' + JSON.stringify(tela));
-    if (tela.mic) throw new Error('o microfone ficou ligado depois do X');
-    return 'apagada no servidor e no navegador; Prontuário | Prescrição e o Iniciar consulta de volta; microfone desligado';
+    if (tela.mic) throw new Error('o microfone ficou ligado depois do Cancelar');
+    return 'apagada no servidor e no navegador; Prontuário | Prescrição e o Gravar de volta; microfone desligado';
   }],  // Nova consulta (19/11): grava antes de saber o paciente. O menu abre a tela (o prontuário sem paciente: o campo Paciente em
   // cima do cartão); os trechos e o som sobem sem o paciente e sem os rótulos Médico/Paciente; o Finalizar sem paciente pede o
   // paciente; escolhido (ou cadastrado), a gravação é ligada a ele e a evolução é gerada. Sem paciente, a gravação fica na lista
   // "Gravações sem paciente" (data e hora) e volta ao recarregar
   ['Nova consulta: grava sem paciente, o Finalizar pede o paciente, escolhido gravando a gravação é dele e gera (sem rótulos)', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-ini');
+    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     let g = Object.values((await estado()).gravacoes);
@@ -747,7 +750,7 @@ const cenarios = [
   }],
   ['Nova consulta: sem paciente, recarregar volta à gravação; ela fica na lista "Gravações sem paciente" e reabre por ela', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-ini');
+    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await clica('#prRec .cs-stop[aria-label="Pausar a gravação"]'); await sleep(1500);
@@ -771,7 +774,7 @@ const cenarios = [
   }],
   ['Nova consulta: a tela nova (vazia) nunca pega os trechos guardados de outra gravação sem paciente', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-ini');
+    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await rede(false);                                            // sem internet: os trechos ficam no computador
     await sleep(20000);
@@ -793,36 +796,30 @@ const cenarios = [
   }],
   // trocar o paciente antes de assinar (20/11): a evolução gerada para o primeiro sai (do prontuário dele também), a geração é
   // feita de novo para o segundo, a gravação inteira fica dele; assinada, o botão Paciente trava
-  ['Nova consulta: troca o paciente depois de gerar; a evolução do primeiro sai, gera de novo; assinada, não troca mais', async () => {
+  // Voicenotes (30/11): o botão Paciente só aparece com o painel da gravação; pronta a evolução, a tela mostra o player e o
+  // Assinar, sem trocar o paciente. Antes, este cenário trocava Ana → Carlos depois de gerar (a troca não existe mais na tela)
+  ['Nova consulta: escolhe o paciente gravando; gera para ele e assina (pronta, a tela não oferece trocar o paciente)', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-ini');
+    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await escolhePaciente('Ana Clara', 'Ana Clara Ribeiro');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).every((g) => g.pid === 9003))`, 20000, 'a gravação ficar da Ana');
+    if ((await ev(`document.getElementById('pnBtnT').textContent`)) !== 'Ana') throw new Error('o botão não mostra só o primeiro nome');
     await sleep(6000);
     await encerra();
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9003 && n.content.trim()))`, 15000, 'a evolução da Ana salva');
-    if ((await ev(`document.getElementById('pnBtnT').textContent`)) !== 'Ana') throw new Error('o botão não mostra só o primeiro nome');
-    const dlg = dialogos;
-    await escolhePaciente('Carlos', 'Carlos Eduardo Nunes');      // troca: pede confirmação (a evolução escrita sai)
-    if (dialogos !== dlg + 1) throw new Error('a troca não pediu confirmação');
-    await ate(`document.getElementById('prName').textContent.includes('Carlos Eduardo Nunes')`, 15000, 'o prontuário do Carlos');
-    await ate(est('pronta'), 60000, 'a evolução gerada de novo');
-    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9004 && n.content.trim()))`, 15000, 'a evolução do Carlos salva');
-    const e = await estado(), g = Object.values(e.gravacoes);
-    if (g.length !== 1 || g[0].pid !== 9004 || g[0].status !== 'gerada') throw new Error('a gravação não ficou do Carlos, gerada: ' + JSON.stringify(g));
-    if (Object.values(e.evolucoes).some((n) => n.pid === 9003)) throw new Error('a evolução da Ana ficou no prontuário dela: ' + JSON.stringify(e.evolucoes));
-    if ((await ev(`document.getElementById('pnBtnT').textContent`)) !== 'Carlos') throw new Error('o botão não mostra o Carlos');
-    if (await ev(`/Ana|Carlos/.test(location.href)`)) throw new Error('nome do paciente no endereço');
+    const g = Object.values((await estado()).gravacoes);
+    if (g.length !== 1 || g[0].pid !== 9003 || g[0].status !== 'gerada') throw new Error('a gravação não ficou da Ana, gerada: ' + JSON.stringify(g));
+    if (await ev(`(() => { const b = document.getElementById('pnBtn'); return !!b && b.offsetParent !== null; })()`)) throw new Error('pronta, o botão Paciente ainda aparece');
+    if (await ev(`/Ana|Clara|Ribeiro/.test(location.href)`)) throw new Error('nome do paciente no endereço');
     await finalizaEvo();
-    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9004 && n.timing))`, 15000, 'assinar');
-    await ate(`document.getElementById('pnBtn').disabled`, 5000, 'o botão Paciente travar depois de assinar');
-    return `Ana → Carlos depois de gerar: nada ficou na Ana, gerada de novo para o Carlos; assinada, o Paciente travou`;
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.pid === 9003 && n.timing))`, 15000, 'assinar');
+    return 'escolhida gravando, a gravação e a evolução são da Ana; pronta, sem o botão Paciente; assinada';
   }],
   ['Nova consulta: cadastrar o paciente pelo campo (depois de gravar) liga a gravação ao paciente novo', async () => {
     await novaConsulta();
-    await clica('#prRec .cs-ini');
+    await clica('#prRec .cs-vn');
     await ate(est('gravando'), 10000, 'começar a gravar');
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 40000, 'um trecho subir');
     await clica('#prRec .cs-stop[aria-label="Pausar a gravação"]'); await sleep(1500);
