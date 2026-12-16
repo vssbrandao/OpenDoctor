@@ -417,12 +417,14 @@ const cenarios = [
       box.style.width = '484px'; s.textContent = ' ' + 'X'.repeat(300); b.appendChild(s);
       const lis = [...box.querySelectorAll('ol li')], r = lis.filter((li) => li.scrollWidth > li.clientWidth).length;
       s.remove(); box.style.width = ''; return lis.length && lis[0].clientWidth ? r : -1; })()`);
+    // a folha no papel (A5, sem margem): quantas páginas ela pede, pela altura de cada folha (210 mm = 793,7 px)
+    const precisa = await ev(`[...document.querySelectorAll('#rxPrint .rx-folha')].reduce((t, f) => t + Math.ceil(f.getBoundingClientRect().height / 793.7 - 0.02), 0)`);
     await send('Emulation.setEmulatedMedia', { media: '' });
     certo(fora === 0, fora < 0 ? 'a folha não estava montada para imprimir' : fora + ' item(ns) saem da largura da folha');
-    // ...e o PDF da folha (A5: 420 pt de largura) passa de uma página, sem cortar o fim
+    // ...e o PDF da folha (A5: 420 pt de largura) tem todas as páginas que ela pede, sem cortar o fim
     const pdf = Buffer.from((await send('Page.printToPDF', { preferCSSPageSize: true })).data, 'base64').toString('latin1');
     const pags = Math.max(...[...pdf.matchAll(/\/Count (\d+)/g)].map((m) => +m[1])), larg = (pdf.match(/\/MediaBox \[0 0 ([\d.]+)/) || [])[1];
-    certo(pags >= 2 && Math.round(+larg) === 420, `o PDF tem ${pags} página(s) de ${larg} pt`);
+    certo(precisa >= 1 && pags >= precisa && Math.round(+larg) === 420, `o PDF tem ${pags} página(s) de ${larg} pt; a folha pede ${precisa}`);
     return `${pn.nome.length} e ${fs.apresentacoes[0].forma.length} caracteres inteiros; PDF A5 com ${pags} páginas`;
   }],
 ];
