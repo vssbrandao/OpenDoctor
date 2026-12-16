@@ -1872,6 +1872,8 @@
       .rx-print .rx-med,.rx-print .rx-data{display:flex;flex-direction:column;gap:1mm;min-width:0;padding-top:8mm;border-top:1px solid #CFCFCF;color:#444}
       .rx-print .rx-med{padding-right:4mm;overflow-wrap:anywhere}
       .rx-print .rx-data{justify-content:flex-end}
+      .rx-print .rx-data .rx-end{overflow-wrap:anywhere}
+      .rx-print .rx-data > :first-child{margin-bottom:1mm}   /* o mesmo 1 mm do nome do médico: as linhas das duas colunas se alinham */
       /* a data na segunda coluna do grid, embaixo, na altura da última linha do médico (16/12) */
       .rx-print .rx-pe b{margin-bottom:1mm;font-weight:700;color:#000}
       .rx-print .rx-2via{color:#444}
@@ -10978,6 +10980,9 @@
         if (segunda) med.appendChild(el('span', 'rx-2via', '2ª via, impressa em ' + rxDia(null)));
         // a data de emissão no canto direito de baixo, na linha do médico (pedido do usuário, 16/12)
         var de = r.emitida_em ? new Date(r.emitida_em) : new Date(), dt = el('div', 'rx-data');
+        if (m.consultorio_endereco) {                       // o endereço do consultório em cima da data, no mesmo formato (16/12)
+          dt.appendChild(el('span', null, 'Endereço')); dt.appendChild(el('span', 'rx-end', m.consultorio_endereco));
+        }
         dt.appendChild(el('span', null, 'Data de emissão'));   // o rótulo em cima e a data sem negrito (16/12)
         dt.appendChild(el('span', 'rx-dia', de.getDate() + ' de ' + MESES_RX[de.getMonth()] + ' de ' + de.getFullYear()));
         pe.appendChild(med); pe.appendChild(dt); f.appendChild(pe);
