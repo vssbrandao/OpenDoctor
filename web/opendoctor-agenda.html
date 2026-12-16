@@ -1861,8 +1861,8 @@
       .rx-print .rx-ori div{white-space:pre-wrap}
       .rx-print .rx-id{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 2px 0 0;font-size:11px;line-height:18px}   /* 2px: a borda direita não cai fora da área de impressão */
       .rx-print .rx-id div{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;padding:8px;border:1px solid #000}
-      .rx-print .rx-pe{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:auto;padding-top:16mm;break-inside:avoid}
-      .rx-print .rx-med,.rx-print .rx-sign{display:flex;flex-direction:column;min-width:0;padding-top:2.5mm;border-top:1px solid #8E8E8E;font-size:15px;line-height:19px}
+      .rx-print .rx-pe{display:block;margin-top:auto;padding-top:16mm;break-inside:avoid}
+      .rx-print .rx-med{display:flex;flex-direction:column;min-width:0;padding-top:2.5mm;border-top:1px solid #8E8E8E;font-size:15px;line-height:19px}
       .rx-print .rx-pe b{font-weight:500}
       .rx-print .rx-2via{font-size:11px;color:#444}
       /* A5 (meia folha, em Configurações): o mesmo desenho, menor */
@@ -1870,8 +1870,8 @@
       .rx-print.a5 .rx-pac{min-height:27mm}
       .rx-print.a5 ol{margin-top:4mm}
       .rx-print.a5 li{margin-bottom:4mm}
-      .rx-print.a5 .rx-pe{gap:4mm;padding-top:12mm}
-      .rx-print.a5 .rx-med,.rx-print.a5 .rx-sign{font-size:11px;line-height:15px;padding-top:2mm}
+      .rx-print.a5 .rx-pe{padding-top:12mm}
+      .rx-print.a5 .rx-med{font-size:11px;line-height:15px;padding-top:2mm}
       .rx-print.a5 .rx-id{margin-top:12px;gap:10px;font-size:10px;line-height:15px}
       @page{margin:16mm}
       body{background:#fff}
@@ -10911,12 +10911,10 @@
         var grupos = {}, ordem = [];
         r.itens.forEach(function (x) { var g = x.via ? USO[x.via] : ''; if (!(g in grupos)) { grupos[g] = []; ordem.push(g); } grupos[g].push(x); });
         var umaVia = ordem.length === 1 && ordem[0];        // uma via só: ela vai na linha do paciente, sem o título em cima dos remédios
-        var todosCont = r.itens.length && r.itens.every(function (x) { return x.continuo || /uso cont[ií]nuo/i.test(x.posologia || ''); });
         var pac = el('div', 'rx-pac');
         pac.appendChild(el('b', null, p.name));
-        var uso = umaVia ? umaVia.toLowerCase() + (todosCont ? ' contínuo' : '') : '';
-        var l2 = [p.birth_date ? age(p.birth_date) : '', uso].filter(Boolean).join(' · ');
-        if (l2) pac.appendChild(el('span', null, l2));
+        // a idade e a data de nascimento; o uso (oral contínuo) saiu da linha do paciente (pedido do usuário, 16/12)
+        if (p.birth_date) pac.appendChild(el('span', null, age(p.birth_date) + ', nasc. ' + p.birth_date.slice(0, 10).split('-').reverse().join('/')));
         var l3 = el('span'), h1 = el('h1', null, r.tipo === 'especial' ? 'Receituário de controle especial' : r.tipo === 'antimicrobiano' ? 'Receita de antimicrobiano' : 'Receituário');
         l3.appendChild(h1); l3.appendChild(document.createTextNode(' · ' + rxDiaLongo(r.emitida_em))); pac.appendChild(l3);
         if (via) pac.appendChild(el('div', 'rx-via', via));
@@ -10928,7 +10926,7 @@
           grupos[g].forEach(function (x) {
             var li = el('li'); li.value = ++n;
             li.appendChild(el('b', null, [x.nome, x.dose].filter(Boolean).join(' ') + (x.forma ? ', ' + x.forma : '') + (x.quantidade ? ' · ' + x.quantidade : '')));
-            if (x.posologia) li.appendChild(el('div', null, x.posologia + (x.continuo && !todosCont && !/uso cont[ií]nuo/i.test(x.posologia) ? ' · uso contínuo' : '')));
+            if (x.posologia) li.appendChild(el('div', null, x.posologia + (x.continuo && !/uso cont[ií]nuo/i.test(x.posologia) ? ' · uso contínuo' : '')));
             ol.appendChild(li);
           });
         });
@@ -10947,13 +10945,12 @@
           });
           f.appendChild(id);
         }
-        var pe = el('div', 'rx-pe'), med = el('div', 'rx-med'), ass = el('div', 'rx-sign');
+        var pe = el('div', 'rx-pe'), med = el('div', 'rx-med');   // só o médico, com a linha até o fim (sem o campo de assinatura, pedido do usuário 16/12)
         med.appendChild(el('b', null, m.name || ''));
         if (m.especialidade) med.appendChild(el('span', null, m.especialidade));
         if (m.crm) med.appendChild(el('span', null, 'CRM' + (m.crm_uf ? '-' + m.crm_uf : '') + ' ' + m.crm));
-        ass.appendChild(el('b', null, 'Assinatura e carimbo do médico'));
-        if (segunda) ass.appendChild(el('span', 'rx-2via', '2ª via, impressa em ' + rxDia(null)));
-        pe.appendChild(med); pe.appendChild(ass); f.appendChild(pe);
+        if (segunda) med.appendChild(el('span', 'rx-2via', '2ª via, impressa em ' + rxDia(null)));
+        pe.appendChild(med); f.appendChild(pe);
         return f;
       }
       function rxImprimir(lista, segunda, p) {             // p: o paciente da receita (sem ele, o aberto)
