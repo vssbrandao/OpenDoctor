@@ -532,7 +532,8 @@ def _estado():
                                           for (q, p, n), a in sorted(GRAV.audio.items()) if q == rid]}
                           for rid, r in GRAV.recs.items()},
             "evolucoes": {i: {"pid": n["pid"], "event_id": n["event_id"], "content": n["content"],
-                              "scribe": (n["data"] or {}).get("scribe"), "timing": n.get("timing")} for i, n in NOTES.items()}}
+                              "scribe": (n["data"] or {}).get("scribe"), "notas": (n["data"] or {}).get("notas"),
+                              "timing": n.get("timing")} for i, n in NOTES.items()}}
 
 
 @mock.get("/_preview/reset")

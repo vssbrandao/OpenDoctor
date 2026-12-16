@@ -2206,6 +2206,8 @@ def _note_data(v):
     cid = v.get("cid") if isinstance(v.get("cid"), list) else []
     out["cid"] = [{"code": str(c.get("code") or "")[:10], "desc": str(c.get("desc") or "")[:200]}
                   for c in cid[:20] if isinstance(c, dict) and (c.get("code") or c.get("desc"))]
+    if isinstance(v.get("notas"), str) and v["notas"].strip():   # Anotações do médico (16/12): fora do texto da evolução
+        out["notas"] = v["notas"][:MAX_NOTE_CHARS]
     if isinstance(v.get("scribe"), dict):              # evolução gerada pela gravação: rastreio, sem texto
         out["scribe"] = _scribe_rastreio(v["scribe"])
     return out if len(json.dumps(out)) <= MAX_DATA_CHARS else None

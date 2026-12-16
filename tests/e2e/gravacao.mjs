@@ -254,19 +254,24 @@ const cenarios = [
     if (!g.length || !g[0].trechos.length) throw new Error('o trecho até a saída não foi guardado');
     return `pausou; ${g[0].trechos[0].dur.toFixed(1)} s guardados`;
   }],
-  ['gravando, o controle de cima é Transcrição | SOAP e a barra fica à vista nas duas abas (sem o aviso "Gravando")', async () => {
+  // teste (16/12): a consulta como página: o cabeçalho (paciente, data) e as abas sublinhadas Transcrição | SOAP | Anotações
+  // embaixo dele (#csSeg); o controle de cima do prontuário some
+  ['gravando, o cabeçalho e as abas Transcrição | SOAP | Anotações, com a barra à vista nas abas (sem o aviso "Gravando")', async () => {
     await grava('/_preview/pr?pid=9003&ev=evA', 3);
-    for (const aba of ['soap', 'tx']) {
-      await ev(`document.querySelector('#prTabs [data-tab=${aba}]').click()`); await sleep(600);
+    const cab = await ev(`({ tit: document.getElementById('csTit').textContent, sub: document.getElementById('csSub').textContent,
+      hero: getComputedStyle(document.getElementById('csHero')).display, topo: getComputedStyle(document.querySelector('.pr-top')).display })`);
+    if (cab.tit !== 'Ana Clara Ribeiro' || !/^\d+ de \p{L}+ de \d{4}/u.test(cab.sub) || cab.hero === 'none' || cab.topo !== 'none') throw new Error('o cabeçalho: ' + JSON.stringify(cab));
+    for (const aba of ['soap', 'notas', 'tx']) {
+      await ev(`document.querySelector('#csSeg [data-cs=${aba}]').click()`); await sleep(600);
       const r = await ev(`(() => ({ pill: (document.getElementById('rcPill') && !document.getElementById('rcPill').hidden) ? 'aviso' : '',
         barra: !!document.querySelector('#prRec button[aria-label^="Pausar"]') && !!document.querySelector('#prRec button[aria-label^="Pausar"]').getClientRects().length,
-        painel: !document.getElementById('${aba === 'tx' ? 'csTx' : 'csSoap'}').hidden,
-        abas: [...document.querySelectorAll('#prTabs [data-tab]')].filter((b) => !b.hidden).map((b) => b.dataset.tab).join() }))()`);
-      if (r.pill || !r.barra || !r.painel || r.abas !== 'tx,soap') throw new Error(`aba ${aba}: ` + JSON.stringify(r));
+        painel: !document.getElementById('${{ tx: 'csTx', soap: 'csSoap', notas: 'csNotas' }[aba]}').hidden,
+        abas: [...document.querySelectorAll('#csSeg [data-cs]')].filter((b) => b.offsetParent !== null).map((b) => b.textContent.trim()).join('|') }))()`);
+      if (r.pill || !r.barra || !r.painel || r.abas !== 'Transcrição|SOAP|Anotações') throw new Error(`aba ${aba}: ` + JSON.stringify(r));
     }
     if (process.env.FOTO) { const f = await send('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(process.env.FOTO, Buffer.from(f.data, 'base64')); }
     await clica('#prRec button[aria-label^="Pausar"]');
-    return 'Transcrição e SOAP com a barra no pé, sem o aviso';
+    return 'cabeçalho com o paciente e a data; Transcrição, SOAP e Anotações com a barra no pé, sem o aviso';
   }],
   ['consulta avulsa (sem agenda): a gravação volta ao reabrir', async () => {
     await grava('/_preview/pr?pid=9003', 20);
@@ -341,9 +346,12 @@ const cenarios = [
     // o texto gerado pelo modelo simulado muda com o número de trechos: basta que venha depois do da médica
     if (!gerado.s.startsWith('Texto da médica antes.') || gerado.s.length < 'Texto da médica antes.'.length + 40) throw new Error('a gravação não entrou depois do texto da médica: ' + JSON.stringify(gerado.s));
     if (!(await ev(`document.getElementById('rcNote').hidden`))) throw new Error('o aviso "Evolução preenchida" apareceu');
-    const ponto = await ev(`document.querySelector('#prTabs [data-tab=soap]').classList.contains('dot')`);
+    const ponto = await ev(`document.querySelector('#csSeg [data-cs=soap]').classList.contains('dot')`);
     if (!ponto) throw new Error('sem o ponto laranja no SOAP');
-    return 'gravação depois do texto da médica; sem aviso, com o ponto no SOAP';
+    await clica('#csSeg [data-cs=notas]');
+    await ev(`(() => { const t = document.getElementById('csNotasIn'); t.focus(); t.value = 'Ligar na sexta para ver a pressão.'; t.dispatchEvent(new Event('input', { bubbles: true })); t.blur(); return 1; })()`);
+    await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.evolucoes).some((n) => n.notas === 'Ligar na sexta para ver a pressão.' && !/Ligar na sexta/.test(n.content)))`, 15000, 'as Anotações salvas fora do texto da evolução');
+    return 'gravação depois do texto da médica; sem aviso, com o ponto no SOAP; as Anotações salvas fora da evolução';
   }],
   ['destaques do player: cada parte do SOAP no trecho de onde veio, com o card, as setas e o Ouvir', async () => {
     await grava('/_preview/pr?pid=9003&ev=evH', 36); await encerra();
@@ -690,11 +698,11 @@ const cenarios = [
     await ate(`(() => { const b = document.getElementById('prIniciar'); return b && b.offsetParent !== null; })()`, 20000, 'o Iniciar consulta flutuante');
     await ev(`document.getElementById('prIniciar').click()`);
     await ate(est('gravando'), 10000, 'começar a gravar');
-    const abas = await ev(`[...document.querySelectorAll('#prTabs button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join('|')`);
+    const abas = await ev(`[...document.querySelectorAll('#csSeg button')].filter((b) => b.offsetParent !== null).map((b) => b.textContent.trim()).join('|')`);
     // gravando (Voicenotes, 30/11): o painel tem Cancelar, o pausar com o tempo e Concluir, nessa ordem
     const pai = await ev(`[...document.querySelectorAll('#prRec .cs-bar.vnr > .cs-vr')].map((b) => b.textContent.trim() || b.getAttribute('aria-label')).join('|')`);
     if (!/^Cancelar\|\d\d:\d\d\|Concluir$/.test(pai)) throw new Error('gravando, o painel não tem Cancelar, o tempo e Concluir: ' + pai);
-    if (abas !== 'Transcrição|SOAP') throw new Error('o controle não virou Transcrição | SOAP: ' + abas);
+    if (abas !== 'Transcrição|SOAP|Anotações') throw new Error('as abas não são Transcrição | SOAP | Anotações: ' + abas);
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 30000, 'um trecho subir');
     await sleep(3000);                                            // um trecho a caminho na hora do X
     const dlg = dialogos;
