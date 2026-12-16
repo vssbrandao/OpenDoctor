@@ -1843,13 +1843,13 @@
       .rx-folha{break-after:page;page-break-after:always}
       .rx-folha:last-child{break-after:auto;page-break-after:auto}
       /* a folha no modelo do usuário (16/12). A página não tem margem (sem o cabeçalho do navegador): a folha faz a margem */
-      .rx-print .rx-folha{display:flex;flex-direction:column;box-sizing:border-box;min-height:296.5mm;padding:16mm 14mm 14mm;
+      .rx-print .rx-folha{display:flex;flex-direction:column;box-sizing:border-box;min-height:296.5mm;padding:12.5mm 14mm 14mm;
         font-size:16px;line-height:22px;font-weight:500;-webkit-box-decoration-break:clone;box-decoration-break:clone}
       /* tipografia e espaços (16/12): todo o texto no corpo do nome do remédio (16px; 14,5px no A5), em medium (500), e o
          destaque em negrito (700) e preto; o resto em #444. Margens de 14 mm dos lados; entre as partes da folha, 8 mm;
          entre um remédio e outro, 12 mm; dentro de um bloco, 1 a 2 mm */
       .rx-print .rx-cab{padding:0 0 8mm;border-bottom:1px solid #CFCFCF}
-      .rx-print h1{margin:0;font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.015em}
+      .rx-print h1{margin:0;font-size:28px;line-height:28px;font-weight:700;letter-spacing:-.015em}
       .rx-print .rx-via{margin-top:2mm;color:#000}
       .rx-print .rx-dados{display:grid;grid-template-columns:28% 1fr;align-items:baseline;row-gap:1mm;margin:0;padding:8mm 0;border-bottom:1px solid #CFCFCF}
       .rx-print .rx-dados dt{color:#444}
@@ -1872,13 +1872,13 @@
       .rx-print .rx-med,.rx-print .rx-data{display:flex;flex-direction:column;gap:1mm;min-width:0;padding-top:8mm;border-top:1px solid #CFCFCF;color:#444}
       .rx-print .rx-med{padding-right:4mm;overflow-wrap:anywhere}
       .rx-print .rx-data{justify-content:flex-end}
-      .rx-print .rx-data .rx-dia{color:#000}   /* a data na segunda coluna do grid, embaixo, na altura da última linha do médico (16/12) */
+      /* a data na segunda coluna do grid, embaixo, na altura da última linha do médico (16/12) */
       .rx-print .rx-pe b{margin-bottom:1mm;font-weight:700;color:#000}
       .rx-print .rx-2via{color:#444}
       /* A5 (meia folha, em Configurações): o mesmo desenho, menor */
-      .rx-print.a5 .rx-folha{min-height:209.5mm;padding:11mm 10mm 10mm;font-size:14.5px;line-height:20px}
+      .rx-print.a5 .rx-folha{min-height:209.5mm;padding:9mm 10mm 10mm;font-size:14.5px;line-height:20px}
       .rx-print.a5 .rx-cab{padding-bottom:6mm}
-      .rx-print.a5 h1{font-size:22px;line-height:26px}
+      .rx-print.a5 h1{font-size:22px;line-height:22px}
       .rx-print.a5 .rx-via{margin-top:1.5mm}
       .rx-print.a5 .rx-dados{grid-template-columns:33% 1fr;row-gap:1mm;padding:6mm 0}
       .rx-print.a5 .rx-line{margin:0 0 6mm 33%}
