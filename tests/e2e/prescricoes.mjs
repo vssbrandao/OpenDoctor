@@ -260,7 +260,7 @@ const cenarios = [
     const f = await ev(`window.__folhas`);
     certo(f.join('|') === 'Receituário|Receita de antimicrobiano · 1ª via · retida na farmácia|Receita de antimicrobiano · 2ª via · paciente', 'folhas: ' + f.join('|'));
     const t = await ev(`document.getElementById('rxPrint').innerText`);
-    certo(t.includes('Losartana potássica 50 mg') && t.includes('Comprimido revestido') && t.includes('Quantidade 3 comprimidos'), 'a forma e a quantidade calculada na folha');   // uma linha para cada (16/12)
+    certo(t.includes('Losartana potássica 50 mg, comprimido revestido') && t.includes('3 comprimidos'), 'a forma e a quantidade calculada na folha');
     await ate(n('#rxBody .rx-row') + ' === 0', 5000, 'rascunho vazio depois de emitir');
     const api = await daApi(); certo(api.filter((r) => r[1] === 'emitida' && r[2].includes('Azitromicina')).length === 1, 'antimicrobiano emitido à parte');
     return f.length + ' folhas: simples + antimicrobiano em 2 vias, com a forma';
@@ -409,7 +409,7 @@ const cenarios = [
     certo(d && d[2] === pn.nome + '+' + fs.nome && pn.nome.length > 1000, 'rascunho com os dois: ' + (d ? d[2].slice(0, 80) : ''));
     await emite(); await ate(`window.__folhas !== null`, 8000, 'folha');
     const t = await ev(`document.getElementById('rxPrint').innerText`);
-    const bs = [pn, fs].flatMap((p) => { const f = p.apresentacoes[0].forma; return [[p.nome, p.apresentacoes[0].dose].filter(Boolean).join(' '), f.charAt(0).toUpperCase() + f.slice(1)]; });   // o remédio e a forma em linhas separadas (16/12)
+    const bs = [pn, fs].map((p) => [p.nome, p.apresentacoes[0].dose].filter(Boolean).join(' ') + ', ' + p.apresentacoes[0].forma);
     certo(bs.every((b) => t.includes(b)) && t.split(pos).length === 3, 'na folha, inteiros: ' + t.slice(0, 200));
     // no papel: palavra longa quebra dentro da largura da folha A5 (128 mm = 484 px)...
     await send('Emulation.setEmulatedMedia', { media: 'print' });

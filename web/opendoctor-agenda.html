@@ -1855,16 +1855,16 @@
       .rx-print .rx-pac b{font-weight:500}
       .rx-print h1{display:inline;margin:0;font:inherit}
       .rx-print .rx-via{margin-top:4mm;font-size:12px;font-weight:500}
-      .rx-print .rx-line{margin:0 0 16px 28%;font-size:12px}
-      .rx-print .rx-topo + .rx-line{margin:5mm 0 0 28%}
-      /* os remédios no modelo do usuário (16/12): o número (01) cinza numa coluna; o remédio e, em cinza, forma, posologia e quantidade */
-      .rx-print ol{margin:7mm 0 0;padding:0;list-style:none;counter-reset:rx;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
-      .rx-print li{display:grid;grid-template-columns:28% minmax(0,1fr);margin-bottom:7mm;line-height:28px;color:#6B6B6B}
-      .rx-print li > *{grid-column:2}
-      .rx-print li:not(.rx-uso)::before{grid-column:1;grid-row:1;counter-increment:rx;content:counter(rx, decimal-leading-zero);color:#8E8E8E}
-      .rx-print li b{font-weight:500;color:#000}
-      .rx-print li.rx-uso{display:block;margin:0 0 2mm 28%;font-size:13px;font-weight:500;color:#000;text-decoration:underline}
-      .rx-print .rx-ori{margin:0 0 16px 28%;font-size:13px;line-height:19px}
+      .rx-print .rx-line{margin:0 0 16px;font-size:12px}
+      .rx-print .rx-topo + .rx-line{margin-top:5mm}
+      .rx-print ol{margin:5mm 0 0;padding:0;list-style:none;counter-reset:rx;overflow-wrap:anywhere}   /* palavra longa quebra: nada sai da folha */
+      .rx-print li{margin-bottom:5mm}
+      .rx-print li:not(.rx-uso) > b::before{counter-increment:rx;content:counter(rx) '. '}
+      .rx-print li:not(.rx-uso) + li:not(.rx-uso){padding-top:5mm;border-top:1px solid #8E8E8E}   /* uma linha entre um remédio e outro (16/12) */
+      .rx-print.a5 li:not(.rx-uso) + li:not(.rx-uso){padding-top:4mm}
+      .rx-print li b{font-weight:500}
+      .rx-print li.rx-uso{margin:0 0 2mm;font-size:13px;font-weight:500;text-decoration:underline}
+      .rx-print .rx-ori{margin:0 0 16px;font-size:13px;line-height:19px}
       .rx-print .rx-ori b{display:block;margin-bottom:2px;font-weight:500}
       .rx-print .rx-ori div{white-space:pre-wrap}
       .rx-print .rx-id{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 2px 0 0;font-size:11px;line-height:18px}   /* 2px: a borda direita não cai fora da área de impressão */
@@ -1878,8 +1878,8 @@
       .rx-print.a5 .rx-topo{height:28mm}
       .rx-print.a5 .rx-marca{font-size:12px;line-height:14px;gap:4px}
       .rx-print.a5 .rx-marca svg{width:13px;height:13px}
-      .rx-print.a5 ol{margin-top:5mm}
-      .rx-print.a5 li{margin-bottom:5mm;line-height:21px}
+      .rx-print.a5 ol{margin-top:4mm}
+      .rx-print.a5 li{margin-bottom:4mm}
       .rx-print.a5 .rx-pe{gap:4mm;padding-top:12mm}
       .rx-print.a5 .rx-sign{font-size:11px;line-height:15px;padding-top:2mm}
       .rx-print.a5 .rx-marca{padding-top:2mm}
@@ -10943,12 +10943,9 @@
         ordem.forEach(function (g) {
           if (g && !umaVia) ol.appendChild(el('li', 'rx-uso', g));
           grupos[g].forEach(function (x) {
-            // o número (01) numa coluna; na outra, uma linha para cada coisa: o remédio, a forma, a posologia e a quantidade
             var li = el('li'); li.value = ++n;
-            li.appendChild(el('b', null, [x.nome, x.dose].filter(Boolean).join(' ')));
-            if (x.forma) li.appendChild(el('div', 'rx-forma', x.forma.charAt(0).toUpperCase() + x.forma.slice(1)));
+            li.appendChild(el('b', null, [x.nome, x.dose].filter(Boolean).join(' ') + (x.forma ? ', ' + x.forma : '') + (x.quantidade ? ' · ' + x.quantidade : '')));
             if (x.posologia) li.appendChild(el('div', null, x.posologia + (x.continuo && !todosCont && !/uso cont[ií]nuo/i.test(x.posologia) ? ' · uso contínuo' : '')));
-            if (x.quantidade) li.appendChild(el('div', 'rx-qtd', 'Quantidade ' + x.quantidade));
             ol.appendChild(li);
           });
         });
