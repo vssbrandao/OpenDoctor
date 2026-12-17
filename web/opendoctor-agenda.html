@@ -2327,6 +2327,9 @@
     :is(.stage.expanded, .right.pr) .bi-send:hover{background:#c2d8fb}
     :is(.stage.expanded, .right.pr) .bi-send svg path{fill:#0842A0}
     :is(.stage.expanded, .right.pr) .rp-msgs{bottom:calc(var(--bi-h, 64px) + 40px)}   /* a conversa termina acima do campo (que cresce) */
+    /* 17/12 (pedido do usuário): no chat em tela cheia a conversa vai até o topo e passa por trás do Chat | Consulta, sem a
+       faixa branca de 52 que cortava o texto; a primeira mensagem continua no mesmo lugar (52 + 24) */
+    .stage.expanded .right > .rp-msgs{top:0;padding-top:76px}
     .stage.expanded .right:has(> #rpMsgs:not(.on)) .nc-sug{display:flex;flex-direction:column;align-items:stretch;gap:24px;
       position:absolute;left:50%;top:calc(50% + 14px);width:min(800px,calc(100% - 48px));transform:translateX(-50%)}
     /* como no ChatGPT (pedido do usuário, 16/11): com o campo em foco ou com texto, as sugestões somem; passou de uma linha,
