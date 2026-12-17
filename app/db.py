@@ -1803,6 +1803,57 @@ def rec_set_fala(user_id, patient_id, rec_id, seq, i, q):
     return r[0] if r else None
 
 
+MAX_FALA_CHARS = 5000                                   # texto de uma fala corrigido à mão (rec_set_texto)
+
+
+def duvidas_fora(duvidas, resto):
+    """As palavras ouvidas com dúvida que continuam valendo depois de o médico corrigir uma fala: só as que aparecem no
+    texto que ele NÃO corrigiu (resto). A fala corrigida foi conferida por ele, e o original não fica (nem nas dúvidas)."""
+    import re
+    return [w for w in (duvidas if isinstance(duvidas, list) else []) if isinstance(w, str) and w
+            and re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", resto or "", flags=re.I)]
+
+
+def rec_set_texto(user_id, patient_id, rec_id, seq, i, t):
+    """O médico corrige à mão o texto da fala i do trecho seq (i None: o trecho sem falas). SUBSTITUI o texto (decisão do
+    usuário de 17/12/2026: o original da transcrição não fica guardado); com falas, o texto do trecho passa a ser as falas
+    juntas (é ele que vai ao SOAP). Só na gravação deste médico e paciente, numa fala que existe e enquanto a evolução
+    ligada à gravação não foi assinada. Devolve {"text", "falas"} do trecho, já corrigido, ou None."""
+    from psycopg.types.json import Jsonb
+    t = (t or "").strip()
+    if not t or len(t) > MAX_FALA_CHARS:
+        raise ValueError("t")
+    with connection() as conn:
+        com_falas = tem_falas(conn)
+        row = conn.execute(f"""select s.text, {"s.falas" if com_falas else "'[]'::jsonb"}, s.duvidas
+                               from recording_segments s join recordings r on r.id = s.rec_id
+                               where r.user_id = %s and r.patient_id = %s and s.rec_id = %s and s.seq = %s
+                                 and not exists (select 1 from clinical_notes n where n.id = r.note_id and n.signed_at is not null)
+                               for update of s""", (user_id, patient_id, rec_id, seq)).fetchone()
+        if not row:
+            return None
+        falas = list(row[1]) if isinstance(row[1], list) else []
+        if i is None:
+            if falas:
+                return None
+            text, resto = t, ""
+        else:
+            if not 0 <= i < len(falas):
+                return None
+            falas[i] = dict(falas[i], t=t)
+            text = " ".join(f["t"].strip() for f in falas)
+            resto = " ".join(f["t"] for k, f in enumerate(falas) if k != i)
+        duvidas = duvidas_fora(row[2], resto)
+        if com_falas:
+            conn.execute("update recording_segments set text = %s, falas = %s, duvidas = %s where rec_id = %s and seq = %s",
+                         (text, Jsonb(falas), Jsonb(duvidas), rec_id, seq))
+        else:
+            conn.execute("update recording_segments set text = %s, duvidas = %s where rec_id = %s and seq = %s",
+                         (text, Jsonb(duvidas), rec_id, seq))
+        conn.commit()
+    return {"text": text, "falas": falas, "duvidas": duvidas}
+
+
 def rec_add_audio(user_id, patient_id, rec_id, part, n, at, upto, mime, data, max_day_bytes, *, sess, max_part_bytes):
     """Guarda um pedaço do áudio da gravação (uma vez só por rec_id + part + n). NUNCA cria a gravação: ela nasce no
     primeiro trecho transcrito (rec_open). sess: o id da sessão do MediaRecorder que a página gerou (o n = 0 grava; os

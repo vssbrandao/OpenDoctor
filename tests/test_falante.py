@@ -10,7 +10,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app import auth, config, falante, server
+from app import auth, config, db, falante, server
 from tests.test_scribe_routes import PAC, REC, UID, fake, hdr, wav  # noqa: F401  (fake é a fixture)
 
 TEXTO = ("Bom dia, dona Maria. Como a senhora passou? Bem, doutora. Estou tomando a losartana certinho! "
@@ -367,3 +367,98 @@ def test_nome_no_comeco_do_trecho_depois_de_sra_no_anterior():
 def test_contexto_mascara_com_a_fala_anterior():
     ctx = falante.contexto({"falas": [{"q": "m", "t": "Bom dia, sra."}, {"q": "p", "t": "Rosa aqui, doutor."}]}, "Rosa Dias")
     assert "Rosa" not in ctx and "Paciente:" in ctx
+
+
+# ----- correção do texto à mão: POST /prontuario/recordings/texto (substitui; decisão do usuário 17/12/2026) -----
+ROTA_TEXTO = "/prontuario/recordings/texto"
+
+
+def _corpo_t(**kw):
+    b = {"patient_id": 7, "rec_id": REC, "seq": 1, "i": 0, "t": "Pressão 130 por 80, frequência 74."}
+    b.update(kw)
+    return {k: v for k, v in b.items() if v is not None}
+
+
+def test_texto_sem_login_401(fake, monkeypatch):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    monkeypatch.setattr(auth, "current_user", lambda request: None)
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 401
+    assert fake.segs[(REC, 1)]["falas"][0]["t"] == "Pressão 128 por 82, frequência 74."
+
+
+@pytest.mark.parametrize("ruim", [{"t": ""}, {"t": "   "}, {"t": None}, {"t": ["x"]}, {"t": 5}, {"i": -1}, {"i": "0"},
+                                  {"i": True}, {"seq": 0}, {"seq": None}, {"rec_id": "abc"}, {"rec_id": None},
+                                  {"patient_id": None}, {"patient_id": 8}])
+def test_texto_com_dados_ruins_400(fake, ruim):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    assert c.post(ROTA_TEXTO, json=_corpo_t(**ruim)).status_code == 400
+    assert fake.segs[(REC, 1)]["falas"][0]["t"] == "Pressão 128 por 82, frequência 74."
+    assert ("recording_edit", 7, None) not in fake.log
+
+
+def test_texto_longo_demais_413(fake):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    assert c.post(ROTA_TEXTO, json=_corpo_t(t="a" * (db.MAX_FALA_CHARS + 1))).status_code == 413
+    assert c.post(ROTA_TEXTO, json=_corpo_t(t="a" * db.MAX_FALA_CHARS)).status_code == 200
+
+
+def test_texto_substitui_e_vai_para_o_trecho(fake):
+    c = TestClient(server.app)
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 404                  # gravação ainda não existe
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    assert c.post(ROTA_TEXTO, json=_corpo_t(i=1)).status_code == 404               # só há a fala 0
+    assert c.post(ROTA_TEXTO, json=_corpo_t(i=None)).status_code == 404            # o trecho tem falas: corrige-se a fala
+    fake.recs[REC]["uid"] = "outro-medico"
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 404
+    fake.recs[REC].update(uid=UID, pid=99)
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 404
+    fake.recs[REC]["pid"] = 7
+    assert ("recording_edit", 7, None) not in fake.log
+    r = c.post(ROTA_TEXTO, json=_corpo_t(t="  Pressão 130 por 80, frequência 74.  "))
+    assert r.status_code == 200 and r.json() == {"ok": True, "text": "Pressão 130 por 80, frequência 74.", "falas": [
+        {"q": "m", "t": "Pressão 130 por 80, frequência 74.", "at": 0.0}], "duvidas": []}
+    assert fake.segs[(REC, 1)]["text"] == "Pressão 130 por 80, frequência 74."   # o original não fica
+    assert ("recording_edit", 7, None) in fake.log
+    st = c.post("/prontuario/recordings/state", json={"patient_id": 7, "event_id": "ev9"}).json()["recordings"][0]
+    assert st["segments"][0]["text"] == "Pressão 130 por 80, frequência 74."
+
+
+def test_texto_do_trecho_sem_falas(fake):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    fake.segs[(REC, 1)]["falas"] = []                                       # o rotulador falhou neste trecho
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 404                # não há fala 0
+    r = c.post(ROTA_TEXTO, json=_corpo_t(i=None, t="Texto corrigido."))
+    assert r.status_code == 200 and r.json()["text"] == "Texto corrigido." and fake.segs[(REC, 1)]["text"] == "Texto corrigido."
+
+
+def test_texto_nao_muda_depois_de_assinar(fake):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    fake.recs[REC]["note_id"] = 55
+    fake.assinada = lambda uid, nid: nid == 55
+    assert c.post(ROTA_TEXTO, json=_corpo_t()).status_code == 404
+    assert fake.segs[(REC, 1)]["falas"][0]["t"] == "Pressão 128 por 82, frequência 74."
+
+
+def test_texto_tem_limite_por_conta(fake, monkeypatch):
+    c = TestClient(server.app)
+    c.post("/prontuario/transcribe", content=wav(20), headers=hdr(1))
+    monkeypatch.setitem(server.RATE_LIMITS, "fala", (2, 600))
+    assert [c.post(ROTA_TEXTO, json=_corpo_t(t=f"Texto {n}.")).status_code for n in range(3)] == [200, 200, 429]
+
+
+def test_rota_do_texto_e_privada():
+    assert ROTA_TEXTO not in server.PUBLIC_PATHS and not any(ROTA_TEXTO.startswith(x) for x in server.PUBLIC_PREFIXES)
+    assert TestClient(server.app).post(ROTA_TEXTO, json=_corpo_t()).status_code in (401, 302, 303)
+
+
+def test_duvidas_so_do_texto_que_nao_foi_corrigido():
+    """A fala corrigida foi conferida pelo médico: as dúvidas dela saem; as do resto do trecho ficam."""
+    assert db.duvidas_fora(["losartana", "Bem"], "Bom dia. Bem, doutora.") == ["Bem"]
+    assert db.duvidas_fora(["losartana"], "") == []
+    assert db.duvidas_fora(["ana"], "Mariana chegou.") == []                 # palavra inteira, não pedaço
+    assert db.duvidas_fora(None, "x") == [] and db.duvidas_fora([None, 3, ""], "x") == []

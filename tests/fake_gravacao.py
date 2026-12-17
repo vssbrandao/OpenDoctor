@@ -29,17 +29,19 @@ import time
 
 EPOCA = contextvars.ContextVar("epoca_gravacao", default=None)
 NOMES = ("rec_open", "rec_segment", "rec_prev_text", "rec_add_segment", "rec_seconds_today", "rec_list", "rec_generated",
-         "rec_link_note", "rec_link_orphans", "rec_delete", "rec_add_audio", "rec_audio", "rec_prev_segment", "rec_set_fala",
+         "rec_link_note", "rec_link_orphans", "rec_delete", "rec_add_audio", "rec_audio", "rec_prev_segment", "rec_set_fala", "rec_set_texto",
          "rec_info", "sem_paciente_pronto", "rec_pendentes", "rec_set_patient", "rec_de_outro")
 
 
 class FakeGravacao:
     def __init__(self, nota_ok=lambda uid, pid, nid: True, extra_trecho=dict, paciente_ok=lambda uid, pid: True,
-                 troca_ok=lambda uid, de, recs, nids, xids: True, troca_limpa=lambda uid, de, recs, nids, xids: None):
+                 troca_ok=lambda uid, de, recs, nids, xids: True, troca_limpa=lambda uid, de, recs, nids, xids: None,
+                 assinada=lambda uid, nid: False):
         self.nota_ok = nota_ok                # a evolução é deste médico e paciente?
         self.paciente_ok = paciente_ok        # o paciente é deste médico?
         self.troca_ok = troca_ok              # nada da consulta assinado (pode trocar o paciente)?
         self.troca_limpa = troca_limpa        # na troca: a evolução e a receita em rascunho do paciente anterior saem
+        self.assinada = assinada              # a evolução ligada à gravação já foi assinada?
         self.extra_trecho = extra_trecho      # campos a mais no trecho guardado (o preview guarda amostras e volume)
         self.recs, self.segs, self.audio, self.epoca = {}, {}, {}, 0
         self.sem_migracao = False             # como db.tem_audio falso: a 0022 ainda não foi aplicada
@@ -233,6 +235,31 @@ class FakeGravacao:
             return None
         s["falas"][i] = dict(s["falas"][i], q=q, manual=True)
         return self._falas(s)
+
+    def rec_set_texto(self, uid, pid, rid, seq, i, t):
+        """Como db.rec_set_texto: substitui o texto da fala i (ou do trecho sem falas, i None); antes de assinar."""
+        from app import db
+        t = (t or "").strip()
+        if not t or len(t) > db.MAX_FALA_CHARS:
+            raise ValueError("t")
+        r, s = self.recs.get(rid), self.segs.get((rid, seq))
+        if not self._vale() or not r or r["uid"] != uid or not self._do_paciente(r, pid) or not s:
+            return None
+        if r.get("note_id") is not None and self.assinada(uid, r["note_id"]):
+            return None
+        falas = self._falas(s)
+        if i is None:
+            if falas:
+                return None
+            s["text"], resto = t, ""
+        else:
+            if not 0 <= i < len(falas):
+                return None
+            falas[i] = dict(falas[i], t=t)
+            s["falas"], s["text"] = falas, " ".join(f["t"].strip() for f in falas)
+            resto = " ".join(f["t"] for k, f in enumerate(falas) if k != i)
+        s["duvidas"] = db.duvidas_fora(s.get("duvidas"), resto)
+        return {"text": s["text"], "falas": self._falas(s), "duvidas": list(s["duvidas"])}
 
     def rec_add_audio(self, uid, pid, rid, part, n, at, upto, mime, data, max_day_bytes, *, sess, max_part_bytes):
         """Como db.rec_add_audio: sem_gravacao, repetido (mesma sessão), ocupada (outra sessão), sem_inicio, teto,

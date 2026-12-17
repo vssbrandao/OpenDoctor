@@ -1203,6 +1203,8 @@
     .rc-u.typing .rc-t::after{content:'';display:inline-block;width:2px;height:16px;margin-left:3px;vertical-align:-3px;background:#0B57D0;animation:rcBlink 1s steps(1) infinite}
     @keyframes rcBlink{50%{opacity:0}}
     .rc-tx.done .rc-u{cursor:pointer}
+    .rc-t.ed[contenteditable=plaintext-only]{cursor:text;outline:none;border-radius:4px}   /* a fala que o médico corrige (17/12) */
+    .rc-t.ed:focus{box-shadow:0 0 0 4px #F7F8F8;background:#F7F8F8}
     .rc-tx.done .rc-u:hover .rc-t{color:#0A0A0A}
     .rc-tx.pb .rc-t{color:#80868B}
     .rc-tx.pb .rc-u.on .rc-t{color:#0A0A0A}
@@ -7559,6 +7561,7 @@
       // depois da consulta, tocar numa fala leva o player até ela
       $('rcTx').addEventListener('click', function (e) {
         var d = e.target.closest && e.target.closest('.rc-u'), r = csRec(); if (!d || !csDone(r)) return;
+        if (e.target.closest('.rc-t.ed[contenteditable=plaintext-only]')) return;   // clicar para corrigir a fala não mexe no player
         var at = csTimes(r)[[].indexOf.call($('rcTx').children, d)]; if (at == null) return;
         r.pos = at; recSeekUi(r);
       });
@@ -8506,6 +8509,40 @@
         btn.parentNode.parentNode.appendChild(m);
         setTimeout(function () { document.addEventListener('click', function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', f); } }); }, 0);
       }
+      // 17/12 (pedido do usuário): clicar no texto de uma fala edita; ao sair, a correção SUBSTITUI o texto no servidor
+      // (/prontuario/recordings/texto; o original não fica). i null: o trecho sem falas. ctx2.ed(): pode editar agora?
+      // (gravação encerrada, com paciente, antes de assinar). Enter salva, Esc desfaz.
+      function txEd(t, sg, i, ctx2) {
+        var txt = function () { return i == null ? sg.text : sg.falas[i].t; };
+        var salvo = txt(), antes = '';                  // salvo: o último texto que o servidor confirmou
+        var mostra = function (v) { if (document.activeElement !== t) t.innerHTML = txMarca(v, sg.duvidas); };
+        var poe = function (v) { if (i == null) sg.text = v; else sg.falas[i].t = v; mostra(v); };
+        var volta = function () { poe(salvo); antes = salvo; };   // falhou: volta ao que o servidor tem (sem apagar o que está sendo digitado)
+        t.classList.add('ed');
+        var liga = function () { t.contentEditable = ctx2.ed() ? 'plaintext-only' : 'false'; };
+        liga(); t.addEventListener('pointerdown', liga);
+        t.addEventListener('focus', function () { antes = txt(); });
+        t.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); t.blur(); }
+          else if (e.key === 'Escape') { e.preventDefault(); t.textContent = antes; t.blur(); }
+        });
+        t.addEventListener('blur', function () {
+          var novo = t.textContent.replace(/\s+/g, ' ').trim();
+          if (!novo || novo === (antes || '').replace(/\s+/g, ' ').trim()) { t.innerHTML = txMarca(txt(), sg.duvidas); return; }
+          if (novo.length > 5000) { t.innerHTML = txMarca(txt(), sg.duvidas); toast('Texto longo demais para uma fala.'); return; }
+          poe(novo); t.innerHTML = txMarca(novo, sg.duvidas);
+          var corpo = { patient_id: ctx2.pidF(), rec_id: ctx2.recId, seq: sg.seq, t: novo }; if (i != null) corpo.i = i;
+          // as correções do mesmo trecho vão uma de cada vez, na ordem (a resposta de uma não passa por cima da outra)
+          sg._fila = (sg._fila || Promise.resolve()).then(function () {
+            return api('POST', '/prontuario/recordings/texto', corpo).then(function (res) {
+              if (res.ok) { salvo = novo; sg.duvidas = res.j.duvidas || []; if (txt() === novo) mostra(novo); return; }
+              volta();
+              toast(res.status === 404 ? 'A correção não foi salva: a consulta foi assinada ou mudou de paciente. Recarregue a página.'
+                : 'Não foi possível salvar a correção. Tente de novo.');
+            }, function () { volta(); toast('Sem conexão: a correção não foi salva.'); });
+          });
+        });
+      }
       // as falas de um trecho dentro da linha dele (d): "Médico 0:12" e o texto, uma embaixo da outra.
       // base: soma ao minuto (várias gravações na mesma evolução). Sem falas: devolve false (desenho de antes)
       function txFalas(d, sg, base, ctx2, depois) {
@@ -8517,19 +8554,25 @@
           b.addEventListener('click', function (e) { e.stopPropagation(); txQuemMenu(b, sg, i, ctx2, depois); });
           h.appendChild(b); h.appendChild(el('small', null, mmss(base + (f.at != null ? f.at : sg.at))));
           var t = el('div', 'rc-t'); t.innerHTML = txMarca(f.t, sg.duvidas);
+          if (ctx2.ed) txEd(t, sg, i, ctx2);
           w.appendChild(h); w.appendChild(t); d.appendChild(w);
         });
         return true;
       }
       function rrTx(r, hlSeq) {
-        var tx = $('rcTx'); tx.innerHTML = '';
+        var tx = $('rcTx'), fx = document.activeElement;
+        if (fx && fx.classList && fx.classList.contains('ed') && tx.contains(fx)) return tx;   // o médico está corrigindo uma fala: não redesenha por cima
+        tx.innerHTML = '';
         r.segs.forEach(function (sg) {
           if (sg.st === 'silent') return;
           var d = el('div', 'rc-u' + (hlSeq === sg.seq ? ' hl' : '')), t = el('div', 'rc-t'); d._seq = sg.seq;
-          if (sg.st === 'ok' && txFalas(d, sg, 0, { pid: r.pid, recId: r.recId }, function () { rrTx(r); })) { tx.appendChild(d); return; }
+          var c2 = { pidF: function () { return (r.cx && r.cx.patient_id) || r.pid; }, recId: r.recId,
+                     ed: function () { return ready && csDone(r) && !!r.recId && !!((r.cx && r.cx.patient_id) || r.pid) && !locked() && !recDemo(); } };
+          if (sg.st === 'ok' && txFalas(d, sg, 0, { pid: c2.pidF(), recId: r.recId, ed: c2.ed, pidF: c2.pidF }, function () { rrTx(r); })) { tx.appendChild(d); return; }
           d.appendChild(el('div', 'rc-h', mmss(sg.at)));
           if (sg.st === 'ok') {
             t.innerHTML = sg.text ? txMarca(sg.text, sg.duvidas) : '(sem fala)';
+            if (sg.text) txEd(t, sg, null, c2);
           } else {
             t.textContent = sg.st === 'err' ? 'Trecho com erro: ' + (sg.err || 'não foi transcrito') : Q.down || Q.auth ?
               'Guardado neste computador: é transcrito quando a conexão voltar'

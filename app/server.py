@@ -473,7 +473,7 @@ RATE_LIMITS = {"ask": (20, 600), "followups": (40, 600),   # (pedidos, janela em
                "transcribe": (240, 600), "scribe": (30, 600), "prescricao": (30, 600),      # trecho a cada 15–30 s; depois de cair a internet, vários de uma vez
                "audio": (480, 600),
                "rec_patient": (60, 600),   # por conta: ligar o paciente à gravação feita sem ele (Nova consulta)
-               "fala": (120, 600),    # por conta: trocas do rótulo de uma fala à mão (quem fala), com folga   # por conta: pedaço do áudio guardado a cada 5 s (120 em 10 min), com folga para a fila depois da internet cair
+               "fala": (120, 600),    # por conta: trocas do rótulo de uma fala à mão (quem fala) e correções do texto, com folga   # por conta: pedaço do áudio guardado a cada 5 s (120 em 10 min), com folga para a fila depois da internet cair
                "cfm": (10, 3600),     # conferências do CRM no CFM (cadastro): o Validar responde se um CPF é de um CRM
                "codigo_email": (5, 3600),
                "excluir_conta": (5, 3600),   # e-mails digitados para excluir a conta (por conta)
@@ -3574,6 +3574,34 @@ async def prontuario_recording_fala(request: Request):
         return JSONResponse({"error": "fala não encontrada"}, status_code=404)
     await run_in_threadpool(db.log_access, u["id"], "recording_edit", p["id"])
     return {"ok": True, "falas": falas}
+
+
+@app.post("/prontuario/recordings/texto")
+async def prontuario_recording_texto(request: Request):
+    """O médico corrige à mão o texto de uma fala da transcrição: {patient_id, rec_id, seq, i, t} (i ausente: o trecho
+    sem falas). Substitui o texto (o original não fica); só na gravação deste médico e paciente, numa fala que existe e
+    antes de assinar. Fica no histórico de acessos; o texto nunca vai ao log."""
+    u, err = _auth_or_401(request)
+    if err:
+        return err
+    b = await _json(request)
+    rid, seq, i, t = str(b.get("rec_id") or "").lower(), b.get("seq"), b.get("i"), b.get("t")
+    inteiro = lambda x, lo, hi: isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi
+    if not (_UUID.fullmatch(rid) and inteiro(seq, 1, 2000) and (i is None or inteiro(i, 0, 999)) and isinstance(t, str)
+            and t.strip()):
+        return JSONResponse({"error": "fala sem identificação"}, status_code=400)
+    if len(t.strip()) > db.MAX_FALA_CHARS:
+        return JSONResponse({"error": "texto longo demais"}, status_code=413)
+    p = await run_in_threadpool(_rec_patient, u, b)
+    if not p:
+        return JSONResponse({"error": "paciente obrigatório"}, status_code=400)
+    if _rate_limited(request, "fala", key=u["id"]):
+        return JSONResponse({"error": "muitas correções em pouco tempo"}, status_code=429)
+    r = await run_in_threadpool(db.rec_set_texto, u["id"], p["id"], rid, seq, i, t)
+    if r is None:
+        return JSONResponse({"error": "fala não encontrada ou consulta assinada"}, status_code=404)
+    await run_in_threadpool(db.log_access, u["id"], "recording_edit", p["id"])
+    return {"ok": True, "text": r["text"], "falas": r["falas"], "duvidas": r["duvidas"]}
 
 
 @app.post("/prontuario/recordings/audio")

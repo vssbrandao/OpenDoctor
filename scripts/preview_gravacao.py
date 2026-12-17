@@ -321,7 +321,8 @@ def _troca_limpa(uid, de, recs, nids, xids):
 
 GRAV = FakeGravacao(nota_ok=lambda uid, pid, nid: nid in NOTES and NOTES[nid]["pid"] == pid,
                     extra_trecho=lambda: _LAST.pop("x", {}), paciente_ok=lambda uid, pid: uid == UID and pid in PATS,
-                    troca_ok=_troca_ok, troca_limpa=_troca_limpa)
+                    troca_ok=_troca_ok, troca_limpa=_troca_limpa,
+                    assinada=lambda uid, nid: bool(NOTES.get(nid, {}).get("signed_at")))
 GRAV.install(setattr)
 db.get_patient = lambda uid, pid: dict(PATS[pid]) if pid in PATS else None
 db.recent_notes = lambda uid, limit=30: [{"content": n["content"], "data": n["data"]} for n in NOTES.values()][:limit]

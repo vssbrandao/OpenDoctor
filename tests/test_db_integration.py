@@ -1219,6 +1219,40 @@ def test_falas_da_gravacao(novo_usuario):
     assert db.rec_segment(ana, rid, 1)["falas"] == novas
 
 
+def test_texto_da_fala_corrigido_a_mao(novo_usuario):
+    """Correção do texto (17/12/2026): substitui a fala e o texto do trecho; só o dono, o paciente, uma fala que existe e
+    antes de assinar."""
+    ana, beto = novo_usuario("Ana")["id"], novo_usuario("Beto")["id"]
+    p, outro = db.create_patient(ana, "Paciente da Ana"), db.create_patient(ana, "Outro da Ana")
+    rid = str(uuid.uuid4())
+    assert db.rec_open(ana, p["id"], rid, "ev1", None, "2026-10-15T10:00:00Z")
+    db.rec_add_segment(ana, rid, 1, 0.0, 20.0, "Bom dia. Como passou? Bem, doutora.", ["Como", "doutora"], FALAS_T)
+    db.rec_add_segment(ana, rid, 2, 20.0, 20.0, "Sem rótulo.", ["rótulo"])
+    assert db.rec_set_texto(beto, p["id"], rid, 1, 0, "x") is None
+    assert db.rec_set_texto(ana, outro["id"], rid, 1, 0, "x") is None
+    assert db.rec_set_texto(ana, p["id"], rid, 1, 2, "x") is None
+    assert db.rec_set_texto(ana, p["id"], rid, 1, None, "x") is None             # trecho com falas: só por fala
+    assert db.rec_set_texto(ana, p["id"], rid, 2, 0, "x") is None
+    with pytest.raises(ValueError):
+        db.rec_set_texto(ana, p["id"], rid, 1, 0, "  ")
+    r = db.rec_set_texto(ana, p["id"], rid, 1, 1, " Bem, doutora Ana. ")
+    assert r["falas"] == [FALAS_T[0], dict(FALAS_T[1], t="Bem, doutora Ana.")]
+    assert r["text"] == FALAS_T[0]["t"].strip() + " Bem, doutora Ana."
+    assert r["duvidas"] == ["Como"] and db.rec_segment(ana, rid, 1)["duvidas"] == ["Como"]   # a fala corrigida foi conferida
+    assert db.rec_segment(ana, rid, 1)["text"] == r["text"] and db.rec_segment(ana, rid, 1)["falas"] == r["falas"]
+    assert db.rec_set_texto(ana, p["id"], rid, 2, None, "Corrigido.")["text"] == "Corrigido."
+    assert db.rec_segment(ana, rid, 2)["text"] == "Corrigido."
+    assert db.rec_segment(ana, rid, 2)["duvidas"] == []
+    nid = db.upsert_note(ana, p["id"], p["key"], p["name"], "ev1", "Consulta", None, "S: teste")
+    db.rec_link_note(ana, p["id"], [rid], nid)
+    assert db.rec_set_texto(ana, p["id"], rid, 2, None, "Antes de assinar.")
+    with db.connection() as c:
+        c.execute("update clinical_notes set signed_at = now() where id = %s", (nid,))
+        c.commit()
+    assert db.rec_set_texto(ana, p["id"], rid, 2, None, "Depois de assinar.") is None
+    assert db.rec_segment(ana, rid, 2)["text"] == "Antes de assinar."
+
+
 def test_falas_migracao_0023_idempotente(novo_usuario):
     sql = open(os.path.join(os.path.dirname(__file__), "..", "supabase", "migrations", "0023_falantes.sql")).read()
     with db.connection() as c:
