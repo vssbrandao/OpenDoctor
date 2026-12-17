@@ -2749,6 +2749,12 @@
     .cs-bar.meet.vnr .cs-vr-ok:hover{background:rgba(88,169,66,.16)}
     .cs-bar.meet.vnr .cs-vr-ok svg{margin-top:2px}
     .cs-bar.meet.vnr .cs-vr-msg{display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap}
+    .cs-bar.meet.vnr .cs-vr-msg.com-passo{gap:10px}
+    .cs-bar.meet.vnr .cs-vr-msg.com-passo > span:not(.fica){animation:csPassoIn .25s cubic-bezier(.2,0,0,1)}
+    .cs-passo-i{flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;border:2px solid #D3E3FD;border-top-color:#0B57D0;animation:rcSpin .9s linear infinite}
+    .cs-passo-i.ok{border:0;animation:none;background:#137333 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='white'/></svg>") center/12px no-repeat}
+    @keyframes csPassoIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.cs-passo-i,.cs-bar.meet.vnr .cs-vr-msg.com-passo > span{animation:none}}
     .cs-bar.meet.vnr .cs-vr-p svg{width:18px;flex:none}
     #prMain .cs-bar.meet.vnr .cs-vr-p .cs-tm{display:block;min-width:0;margin:0;font-size:15px;font-weight:500;line-height:20px}
     .cs-bar.meet.vnr .cs-slot-pac{width:100%;height:56px;flex:none}
@@ -8191,7 +8197,8 @@
           rrLiga(r).then(function (ok) { if (ok) rrGenerate(r); else { r.st = 'fail'; r.err = 'ligar'; rrRender(r); } });
           return;
         }
-        r.st = 'gen'; r.genStep = 'escrevendo'; rrRender(r);
+        r.st = 'gen'; r.genStep = 'escrevendo'; r.genAt = Date.now(); rrRender(r);
+        setTimeout(function () { if (r.st === 'gen') rrRender(r); }, 1300);   // o 1º passo (Transcrição completa) fica 1,2 s; depois o do momento
         var my = r, buf = '', last = null;
         fetch('/prontuario/scribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ patient_id: r.pid, event_id: r.cx.event_id || null, note_id: r.cx.note_id || null,
@@ -8559,6 +8566,7 @@
         });
         return true;
       }
+      var rrPassoUlt = '';                             // o passo mostrado no painel enquanto gera (anima só na troca)
       function rrTx(r, hlSeq) {
         var tx = $('rcTx'), fx = document.activeElement;
         if (fx && fx.classList && fx.classList.contains('ed') && tx.contains(fx)) return tx;   // o médico está corrigindo uma fala: não redesenha por cima
@@ -8631,6 +8639,15 @@
            [conf ? 'rc-now' : 'rc-wait', 'Conferindo doses, alergias e números', '']].forEach(function (x) {
             var row = el('div', 'rc-step ' + x[0]); row.appendChild(el('i')); row.appendChild(el('span', null, x[1]));
               if (x[2]) row.appendChild(el('small', null, x[2])); st8.appendChild(row); });
+          // 17/12 (pedido do usuário): com o painel branco da gravação, os passos ficam DENTRO dele, um de cada vez, no lugar do
+          // "Gerando a evolução…" (o passo do momento, com a roda), sem mudar o tamanho do painel; nada de cartão atrás
+          var vm = $('prRec').querySelector('.cs-bar.vnr .cs-vr-msg');
+          if (vm) {
+            var ini = Date.now() - (r.genAt || 0) < 1200, agora = ini ? st8.querySelector('.rc-done') : st8.querySelector('.rc-now'); st8.hidden = true;
+            if (agora) { var tp = agora.querySelector('span').textContent; vm.innerHTML = ''; vm.classList.add('com-passo');
+              var ms2 = el('span', tp === rrPassoUlt ? 'fica' : null, tp); ms2.id = 'rcStep'; rrPassoUlt = tp;   // anima só quando o passo muda
+              vm.appendChild(el('i', 'cs-passo-i' + (ini ? ' ok' : ''))); vm.appendChild(ms2); }
+          }
         } else if (r.st === 'fail' && /nada transcrito/.test(r.err || '')) {   // todos os trechos sem voz: nada subiu para transcrever
           csGo('Gravar de novo', function () { r.st = 'paused'; r.err = ''; csTab('tx'); rrStart(r); });   // continua a mesma gravação
           rcAlert('warn', 'micoff', '<b>Não ouvimos nenhuma fala nesta gravação.</b> Confira se o microfone certo está ligado e perto de vocês e ' +
