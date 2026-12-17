@@ -105,14 +105,18 @@ async function limpa() {
   await ev(`(async () => { for (const d of await indexedDB.databases()) await new Promise((ok) => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = ok; }); sessionStorage.clear(); return 1; })()`);
 }
 
-// a Nova consulta (16/12): começa pelo Transcrever da home, que abre a tela sem paciente e já grava (a tela parada,
+// a Nova consulta (17/12): começa pelo Consulta do topo da home, que abre a tela parada, e o Gravar dela (antes de 17/12, pelo Transcrever; a tela parada,
 // "Pode começar…" e o Gravar, não existe mais). naMesmaPagina: abre a Nova consulta vazia direto, para ver a lista
 // "Gravações sem paciente" (a única vez em que a tela sem gravação fica)
 async function novaConsulta(naMesmaPagina) {
   if (!naMesmaPagina) {
     await send('Page.navigate', { url: BASE + '/opendoctor-agenda.html#chat' });
-    await ate(`(() => { const b = document.getElementById('homeGravar'); return !!b && b.getClientRects().length > 0; })()`, 20000, 'o Transcrever da home');
-    await ev(`(document.getElementById('homeGravar').click(), 1)`);   // fixo no pé: sem offsetParent, o clica() não o acha
+    // 17/12: o Consulta do Chat | Consulta (topo da home) abre a Nova consulta parada; o Gravar dela começa
+    const seg = `document.querySelector('#navSeg.solto button[data-ir="navNovoPac"]')`;
+    await ate(`(() => { const b = ${seg}; return !!b && b.getClientRects().length > 0; })()`, 20000, 'o Consulta do topo');
+    await ev(`(${seg}.click(), 1)`);                               // fixo no topo: sem offsetParent, o clica() não o acha
+    await ate(`[...document.querySelectorAll('#prRec .cs-vn')].some((b) => b.getClientRects().length > 0)`, 20000, 'a Nova consulta com o Gravar');
+    await ev(`(document.querySelector('#prRec .cs-vn').click(), 1)`);
     await ate(`!document.getElementById('prNova').hidden && ${est('gravando')}`, 20000, 'a Nova consulta gravando');
     return;
   }

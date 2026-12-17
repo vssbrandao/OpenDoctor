@@ -2634,8 +2634,10 @@
     .nav-seg.solto{position:fixed;top:8px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:248px;margin:0;z-index:60}
     .nav-seg.solto,.nav-seg.solto button,.nav-seg.solto .seg-pill{height:42px}   /* teste (03/12): 42 de altura e os lados de 149 e 145, como o Pending | Waiting do Aurelia */
     .nav-seg.solto{width:294px;top:12px}
-    .nav-seg{display:none!important}                      /* teste (13/12): sem o Chat | Consulta; o Gravar fica na home. Sem o .solto (16/12): antes
-                                                             de o script soltá-lo, ele aparecia por um instante no menu */
+    /* 17/12 (pedido do usuário): o Chat | Consulta volta ao topo da home e o Transcrever sai. Só depois de o script soltá-lo
+       (.solto): antes disso ele aparecia por um instante no menu (16/12). Na consulta, o Transcrição | SOAP | Anotações fica no lugar dele */
+    .nav-seg:not(.solto){display:none!important}
+    body:has(.cs-nav.on) .nav-seg.solto{display:none!important}
     .home-gravar{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)) .home-gravar{display:block;position:fixed;bottom:24px;z-index:50;
       left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:365px;   /* 365, como no prontuário (13/12) */
@@ -2644,6 +2646,7 @@
     .home-gravar:hover .pr-ini-in{background:rgba(13,13,13,.85)}
     .home-gravar .pr-ini-in svg{flex:none;width:17.54px;height:19.39px;color:#fff}
     .home-gravar:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}                  /* 12 do topo, como o Aurelia */
+    .home-gravar{display:none!important}                  /* 17/12: o Transcrever da home sai (volta o Chat | Consulta) */
     .nav-seg.solto button{flex:none;width:149px}
     .nav-seg.solto button:last-of-type{width:145px}
     .nav-seg.solto.fora{display:none}
@@ -2783,7 +2786,6 @@
        Nova consulta (o texto do meio e o Gravar) não aparece; o painel da gravação entra direto */
     body.cs-auto .cs-ola,body.cs-auto #prRec .cs-bar.vn{visibility:hidden!important}
     /* a tela parada da Nova consulta não aparece mais (16/12): só com a lista "Gravações sem paciente"; sem ela, volta à home */
-    .stage.nova-cs:not(:has(#pnPend:not([hidden]))) .cs-ola,.stage.nova-cs:not(:has(#pnPend:not([hidden]))) #prRec .cs-bar.vn{visibility:hidden!important}
     body:has(.stage.nova-cs #prRec .cs-bar.vn) .cs-ola{display:block;position:fixed;top:50%;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);
       transform:translate(-50%,-50%);margin:0;font-family:var(--disp);font-weight:400;font-size:24px;line-height:28.8px;color:#0D0D0D;
       text-align:center;white-space:nowrap;pointer-events:none;user-select:none;z-index:50}
@@ -6911,11 +6913,12 @@
         mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         mo.observe($('pnPend'), { attributes: true, attributeFilter: ['hidden'] });
         mo.observe($('prMain'), { attributes: true, attributeFilter: ['class'] });
+        mo.observe($('prRec'), { childList: true, subtree: true });
       })();
       function csNavSync() {
         if (!csNav) return;                                // chamado antes de o controle existir
         var on = stage.classList.contains('nova-cs') && $('prMain').classList.contains('consulta') && $('pnPend').hidden &&
-                 !document.body.classList.contains('cs-auto');
+                 !document.body.classList.contains('cs-auto') && !$('prRec').querySelector('.cs-bar.vn');   // a tela parada (o Gravar): o Chat | Consulta (17/12)
         var era = csNav.classList.contains('on'), pill = csNav.querySelector('.seg-pill');
         csNav.classList.toggle('on', on);
         [].forEach.call(csNav.querySelectorAll('button'), function (b) {
@@ -7243,6 +7246,7 @@
       // Exceção: com gravações sem paciente, a lista delas fica (é o único lugar onde elas aparecem)
       var PN_OK = false;
       function csSemTelaParada() {
+        return;                                          // 17/12 (pedido do usuário): a tela parada da Nova consulta volta (o Consulta do topo a abre)
         if (!stage.classList.contains('nova-cs') || document.body.classList.contains('cs-auto') || !$('prRec').querySelector('.cs-bar.vn')) return;
         if (!PN_OK || !$('pnPend').hidden || (ctx && ctx.rid)) return;   // ctx.rid: a gravação desta consulta ainda está voltando
         var nv = $('navNovo'); if (nv) nv.click();
