@@ -258,7 +258,7 @@ const cenarios = [
     if (!g.length || !g[0].trechos.length) throw new Error('o trecho até a saída não foi guardado');
     return `pausou; ${g[0].trechos[0].dur.toFixed(1)} s guardados`;
   }],
-  ['gravando, o controle de cima é Transcrição | SOAP e a barra fica à vista nas duas abas (sem o aviso "Gravando")', async () => {
+  ['gravando, o controle de cima é Transcrição | SOAP | Anotações e a barra fica à vista nas duas abas (sem o aviso "Gravando")', async () => {
     await grava('/_preview/pr?pid=9003&ev=evA', 3);
     for (const aba of ['soap', 'tx']) {
       await ev(`document.querySelector('#prTabs [data-tab=${aba}]').click()`); await sleep(600);
@@ -266,7 +266,7 @@ const cenarios = [
         barra: !!document.querySelector('#prRec button[aria-label^="Pausar"]') && !!document.querySelector('#prRec button[aria-label^="Pausar"]').getClientRects().length,
         painel: !document.getElementById('${aba === 'tx' ? 'csTx' : 'csSoap'}').hidden,
         abas: [...document.querySelectorAll('#prTabs [data-tab]')].filter((b) => !b.hidden).map((b) => b.dataset.tab).join() }))()`);
-      if (r.pill || !r.barra || !r.painel || r.abas !== 'tx,soap') throw new Error(`aba ${aba}: ` + JSON.stringify(r));
+      if (r.pill || !r.barra || !r.painel || r.abas !== 'tx,soap,notas') throw new Error(`aba ${aba}: ` + JSON.stringify(r));
     }
     if (process.env.FOTO) { const f = await send('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(process.env.FOTO, Buffer.from(f.data, 'base64')); }
     await clica('#prRec button[aria-label^="Pausar"]');
@@ -698,7 +698,7 @@ const cenarios = [
     // gravando (Voicenotes, 30/11): o painel tem Cancelar, o pausar com o tempo e Concluir, nessa ordem
     const pai = await ev(`[...document.querySelectorAll('#prRec .cs-bar.vnr > .cs-vr')].map((b) => b.textContent.trim() || b.getAttribute('aria-label')).join('|')`);
     if (!/^Cancelar\|\d\d:\d\d\|Concluir$/.test(pai)) throw new Error('gravando, o painel não tem Cancelar, o tempo e Concluir: ' + pai);
-    if (abas !== 'Transcrição|SOAP') throw new Error('o controle não virou Transcrição | SOAP: ' + abas);
+    if (abas !== 'Transcrição|SOAP|Anotações') throw new Error('o controle não virou Transcrição | SOAP | Anotações: ' + abas);
     await ate(`fetch('/_preview/estado').then((r) => r.json()).then((e) => Object.values(e.gravacoes).some((g) => g.trechos.length > 0))`, 30000, 'um trecho subir');
     await sleep(3000);                                            // um trecho a caminho na hora do X
     const dlg = dialogos;

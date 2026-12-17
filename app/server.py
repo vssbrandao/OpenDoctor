@@ -2138,6 +2138,7 @@ def delete_calendar_event(event_id: str, request: Request):
 # --- prontuário: anotações por paciente (POST p/ não levar o nome do paciente na URL) ---
 MAX_NOTE_CHARS = 50000          # evolução maior é recusada (413) — nunca cortada em silêncio
 MAX_DATA_CHARS = 60000
+MAX_NOTAS_CHARS = 10000         # Anotações da consulta (o campo da página para nos mesmos 10 mil)
 _SEX = {"F", "M", "O"}
 _COVERAGE = {"particular", "convenio"}                   # o atendimento do paciente (0021)
 _VITALS = ("pa_s", "pa_d", "fc", "fr", "temp", "spo2", "peso", "altura", "glicemia")
@@ -2206,6 +2207,10 @@ def _note_data(v):
     cid = v.get("cid") if isinstance(v.get("cid"), list) else []
     out["cid"] = [{"code": str(c.get("code") or "")[:10], "desc": str(c.get("desc") or "")[:200]}
                   for c in cid[:20] if isinstance(c, dict) and (c.get("code") or c.get("desc"))]
+    if isinstance(v.get("notas"), str) and v["notas"].strip():   # Anotações do médico (17/12): fora do texto da evolução, nunca a modelo
+        if len(v["notas"]) > MAX_NOTAS_CHARS:          # maior é recusada (413), nunca cortada em silêncio
+            return None
+        out["notas"] = v["notas"]
     if isinstance(v.get("scribe"), dict):              # evolução gerada pela gravação: rastreio, sem texto
         out["scribe"] = _scribe_rastreio(v["scribe"])
     return out if len(json.dumps(out)) <= MAX_DATA_CHARS else None

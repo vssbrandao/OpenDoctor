@@ -55,6 +55,17 @@ def test_note_data_so_campos_conhecidos():
     assert _note_data("nada") is None
 
 
+def test_note_data_anotacoes():
+    """As Anotações da consulta (17/12) ficam em data.notas: texto até 10 mil; vazio ou outro tipo não entra."""
+    from app.server import _note_data, MAX_NOTAS_CHARS
+    assert _note_data({"mode": "soap", "notas": "lembrar do exame"})["notas"] == "lembrar do exame"
+    assert _note_data({"mode": "free", "notas": "x"})["notas"] == "x"
+    assert "notas" not in _note_data({"mode": "soap", "notas": "   "})
+    assert "notas" not in _note_data({"mode": "soap", "notas": ["x"]})
+    assert len(_note_data({"mode": "soap", "notas": "a" * MAX_NOTAS_CHARS})["notas"]) == MAX_NOTAS_CHARS
+    assert _note_data({"mode": "soap", "notas": "a" * (MAX_NOTAS_CHARS + 1)}) is None   # maior: 413, nunca cortada
+
+
 def test_note_data_exames():
     from app.server import _note_data
     d = _note_data({"mode": "soap", "labs": {"date": "2026-01-10", "v": {"hba1c": "7,1", "ldl": "", "hack": "1"}}})

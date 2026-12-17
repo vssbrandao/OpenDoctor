@@ -1924,7 +1924,7 @@
         margin:0!important;border-radius:0!important;background:none!important}
       #csSoap{display:block!important}
       .cs-pane{overflow:visible!important;height:auto!important;margin:0!important;padding:0!important}
-      #csTx,.cs-seg,.cs-foot,.cs-flut,.cs-play,.rc-alert,.rc-steps,.rc-review,.rc-final{display:none!important}
+      #csTx,#csNotas,#prLockedNotas,.cs-nav,.cs-seg,.cs-foot,.cs-flut,.cs-play,.rc-alert,.rc-steps,.rc-review,.rc-final{display:none!important}
       .pr-bigcard,.pr-sumcol{background:none!important;padding:0!important;border-radius:0!important}
       .pr-sumcol,.pr-allergy,.pr-item,.pr-trow,.ov-chart,.ov-dxrow,.ov-post,.ovc-row{break-inside:avoid}
     }
@@ -2524,12 +2524,34 @@
        #0A0A0A), o texto 14/22 #36373A, sem as caixas dos campos (os de texto crescem com o que se escreve); os sinais vitais
        em grade, rótulo 12 cinza e o valor embaixo; 24 entre as partes */
     .stage.nova-cs #prSoap{gap:24px}
+    .stage.nova-cs #csTx .rc-t{font-size:16px;line-height:24px}   /* a transcrição em 16, como o SOAP e as Anotações (17/12) */
+    /* 17/12 (pedido do usuário): a transcrição, o SOAP e as Anotações com a tipografia da resposta do chat (.msg-ai): a fonte do
+       sistema, 16/26, 400, #0D0D0D — na Nova consulta e na consulta aberta pelo prontuário */
+    #prMain #csTx .rc-t,#prMain .cs-notas,.stage.nova-cs #prSoap textarea,.stage.nova-cs #prSoap .pr-in,.stage.nova-cs #prSoap .pr-imc,
+    #prMain.consulta #prSoap textarea,#prMain.consulta #prSoap .pr-in,#prMain.consulta #prSoap .pr-imc{
+      font-family:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:400;font-size:16px;line-height:26px;
+      letter-spacing:normal;color:#0D0D0D}
+    .stage.nova-cs #prSoap textarea{min-height:26px}
+    .stage.nova-cs #prSoap .pr-in,.stage.nova-cs #prSoap .pr-imc{height:26px}
+    /* os rótulos (o minuto e quem fala, as partes do SOAP, os sinais vitais) como o título pequeno do chat (h3/h4: 16/26, 600,
+       #0D0D0D) e os espaços do chat: 8 do título ao texto, 16 entre os blocos (como entre parágrafos) */
+    #prMain #csTx .rc-h,.stage.nova-cs #prSoap .pr-soapf > span,.stage.nova-cs #prSoap .pr-vital > span:first-child,
+    #prMain.consulta #prSoap .pr-soapf > span,#prMain.consulta #prSoap .pr-vital > span:first-child{
+      font-family:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:26px;
+      letter-spacing:normal;color:#0D0D0D}
+    #prMain #csTx .rc-h small{font-size:16px;font-weight:400;color:#0D0D0D}
+    #prMain #csTx .rc-tx{gap:16px}
+    #prMain #csTx .rc-u{gap:8px}
+    #prMain #csTx .rc-f + .rc-f{margin-top:16px}
+    #prMain #csTx .rc-f .rc-t{margin-top:8px}
+    .stage.nova-cs #prSoap,#prMain.consulta #prSoap{gap:16px}
+    .stage.nova-cs #prSoap .pr-soapf,#prMain.consulta #prSoap .pr-soapf{gap:8px}
     .stage.nova-cs #prSoap .pr-soapf{gap:4px}
     .stage.nova-cs #prSoap .pr-soapf > span{font-family:var(--disp);font-weight:500;font-size:12px;line-height:16px;color:#0A0A0A}
     .stage.nova-cs #prSoap textarea,.stage.nova-cs #prSoap .pr-in,.stage.nova-cs #prSoap .pr-imc{border:0;border-radius:0;background:none;box-shadow:none;
-      padding:0;outline:none;resize:none;font-family:var(--disp);font-size:14px;line-height:22px;color:#36373A}
-    .stage.nova-cs #prSoap textarea{min-height:22px;field-sizing:content}
-    .stage.nova-cs #prSoap .pr-in,.stage.nova-cs #prSoap .pr-imc{height:22px}
+      padding:0;outline:none;resize:none;font-family:var(--disp);font-size:16px;line-height:24px;color:#36373A}   /* 16 (17/12, era 14) */
+    .stage.nova-cs #prSoap textarea{min-height:24px;field-sizing:content}
+    .stage.nova-cs #prSoap .pr-in,.stage.nova-cs #prSoap .pr-imc{height:24px}
     .stage.nova-cs #prSoap textarea::placeholder,.stage.nova-cs #prSoap .pr-in::placeholder{color:#9AA0A6}
     .stage.nova-cs #prSoap textarea:focus,.stage.nova-cs #prSoap .pr-in:focus{box-shadow:none;border:0}
     .stage.nova-cs #prSoap .pr-vitals{gap:12px 24px;margin:4px 0 8px}
@@ -2623,6 +2645,27 @@
     .nav-seg.solto button{flex:none;width:149px}
     .nav-seg.solto button:last-of-type{width:145px}
     .nav-seg.solto.fora{display:none}
+    /* Transcrição | SOAP | Anotações na Nova consulta (17/12): o mesmo controle do Chat | Consulta da home — no topo, a 12,
+       no meio da área ao lado da sidebar, 42 de altura, trilho #F7F8F8 e a pílula branca que desliza até a aba */
+    .cs-nav{display:none}
+    .cs-nav.on{display:flex;position:fixed;top:12px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);
+      height:42px;border-radius:24px;background:#F7F8F8;z-index:60}
+    /* 48 de cada lado do texto e a largura da palavra, como o Pending | Waiting do Aurelia (de onde vieram os 149 e 145 do Chat | Consulta) */
+    .cs-nav button{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 48px;border:1px solid transparent;
+      border-radius:24px;background:none;cursor:pointer;font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#666C6F;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s cubic-bezier(.2,.8,.2,1)}
+    .cs-nav button:hover,.cs-nav button.on{color:#000}
+    .cs-nav button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
+    .cs-nav button.dot::after{content:'';display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:5px;border-radius:50%;background:#FF5500}
+    .cs-nav .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;
+      background:#fff;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+    .cs-nav .seg-pill.sem-anim{transition:none}
+    @media (prefers-reduced-motion:reduce){.cs-nav .seg-pill,.cs-nav button{transition:none}}
+    .cs-notas{display:block;box-sizing:border-box;width:100%;min-height:320px;padding:0;border:0;outline:0;resize:none;background:none;
+      font-family:var(--disp);font-size:16px;line-height:24px;color:#36373A;field-sizing:content}
+    .cs-notas::placeholder{color:#9AA0A6}
+    .pr-lk-notas{margin-top:24px}
+    .pr-lk-notas-t{font-family:var(--disp);font-weight:500;font-size:12px;line-height:16px;color:#0A0A0A;margin-bottom:4px}
     /* teste (29/11): a gravação da Nova consulta como a barra de controles do Meet (CSS lido no Chrome): painel #1E1F20 de 616,
        canto 24, 12 de respiro; em cima Paciente e Presencial (pílulas de 32, #333537, canto 16) e a engrenagem (40, o microfone);
        16 abaixo, os botões de 48 (56 de largura, #333537, canto 24) e o vermelho #DB372D (72) que finaliza */
@@ -3095,6 +3138,7 @@
               <!-- com a consulta iniciada, o controle vira Transcrição | SOAP (pedido do usuário, 17/11) -->
               <button type="button" role="tab" data-tab="tx" hidden><span>Transcrição</span></button>
               <button type="button" role="tab" data-tab="soap" hidden><span>SOAP</span></button>
+              <button type="button" role="tab" data-tab="notas" hidden><span>Anotações</span></button>
             </div>
           </div>
           <div class="pr-msg" id="prMsg" hidden></div>
@@ -3496,6 +3540,7 @@
                     <div class="cs-seg" id="csSeg" role="tablist">
                       <button type="button" role="tab" data-cs="tx" class="on" aria-selected="true" aria-controls="csTx">Transcrição</button>
                       <button type="button" role="tab" data-cs="soap" aria-selected="false" aria-controls="csSoap">SOAP</button>
+                      <button type="button" role="tab" data-cs="notas" aria-selected="false" aria-controls="csNotas">Anotações</button>
                     </div>
                     <div class="cs-pane" id="csTx" role="tabpanel"><div class="rc-tx" id="rcTx"></div><div class="cs-vazio" id="csTxLk">Esta consulta não foi gravada.</div>
                       <!-- Nova consulta vazia (19/11): as gravações ainda sem paciente, no lugar da transcrição (não empurram o cartão) -->
@@ -3507,6 +3552,7 @@
                       <div class="pr-locked" id="prLocked" hidden>
                         <div class="pr-signed" id="prSigned"></div>
                         <div class="pr-body" id="prLockedBody"></div>
+                        <div class="pr-lk-notas" id="prLockedNotas" hidden><div class="pr-lk-notas-t">Anotações</div><div class="pr-body" id="prLockedNotasB"></div></div>
                         <div id="prLockedAdds"></div>
                       </div>
                       <div class="pr-addbox" id="prAddBox" hidden></div>
@@ -3538,6 +3584,10 @@
                   </div>
                   <label class="pr-soapf"><span>P — Plano</span><textarea data-f="p" placeholder="Conduta, prescrições, exames solicitados, retorno…"></textarea></label>
                 </div>
+                    </div>
+                    <!-- Anotações (17/12): texto livre do médico, salvo com a consulta (data.notas); não entra na evolução nem vai a modelo -->
+                    <div class="cs-pane" id="csNotas" role="tabpanel" hidden>
+                      <textarea class="cs-notas" id="csNotasIn" maxlength="10000" aria-label="Anotações" placeholder="Anotações desta consulta. Ficam salvas com ela e não entram na evolução."></textarea>
                     </div>
                     <!-- Nova consulta (19/11): a caixa #F7F8F8 em volta da barra de gravação (como a caixa do assistente da Sana),
                          com Selecionar paciente e Presencial embaixo dela; nas outras consultas, só a barra -->
@@ -6086,7 +6136,7 @@
       }
       function soapText() { return soapEls.some(function (e) { return e.value.trim(); }) || Object.keys(vitals()).length || Object.keys(labs()).length || cids.length; }
       function compose() {
-        if (mode === 'free') return rrTag({ content: note.value, data: { mode: 'free' } });
+        if (mode === 'free') return rrTag({ content: note.value, data: { mode: 'free', notas: $('csNotasIn').value || undefined } });
         var f = {}; soapEls.forEach(function (e) { f[e.getAttribute('data-f')] = e.value; });
         var v = vitals(), old = cur && cur.data && cur.data.labs && cur.data.labs.v ? cur.data.labs : null, parts = [];
         if (f.s.trim()) parts.push('S: ' + f.s.trim());
@@ -6095,7 +6145,7 @@
                   .filter(Boolean).join('\n'); if (a) parts.push('A: ' + a);
         if (f.p.trim()) parts.push('P: ' + f.p.trim());
         return rrTag({ content: parts.join('\n\n'), data: { mode: 'soap', s: f.s, o: f.o, a: f.a, p: f.p, vitals: v,
-                 labs: old || undefined, cid: cids.slice() } });
+                 labs: old || undefined, cid: cids.slice(), notas: $('csNotasIn').value || undefined } });
       }
       function rrTag(x) {                                  // evolução gerada pela gravação: o rastreio vai junto em data.scribe
         var m = rrMeta();
@@ -6127,6 +6177,8 @@
           ch.appendChild(x); box.appendChild(ch);
         });
       }
+      // as Anotações (17/12) vêm só da consulta carregada (ou do rascunho); gerar, desfazer e copiar a última não mexem nelas
+      function notasPoe(n) { var d = n && n.data; $('csNotasIn').value = d && typeof d.notas === 'string' ? d.notas : ''; }
       function fillEditor(n) {                             // n: {content, data} ou null
         [].forEach.call(document.querySelectorAll('.pr-soapf.rc-from'), function (f) { f.classList.remove('rc-from'); });
         var d = n && n.data || null, soap = !!(d && d.mode === 'soap');
@@ -6158,6 +6210,8 @@
       });
       function setEditable(on) {
         [note].concat(soapEls, vitEls, [$('prCidIn')]).forEach(function (e) { e.readOnly = !on; });
+        // as Anotações também na Nova consulta ainda sem paciente (ficam só na tela até ele ser escolhido)
+        $('csNotasIn').readOnly = !on && !(ready && ctx && ctx.semPac && !ctx.patient_id);
       }
       function setStatus(t, err) { status.textContent = t; status.className = 'pr-status' + (err ? ' err' : ''); }
       function updCount(len) {
@@ -6177,6 +6231,9 @@
       }
       note.addEventListener('input', changed);
       soapEls.forEach(function (e) { e.addEventListener('input', changed); e.addEventListener('blur', save); });
+      // as Anotações salvam com a consulta; sem paciente ainda, nada sai da tela (nem rascunho no navegador)
+      function notasMudou() { if (ctx && ctx.patient_id) changed(); }
+      $('csNotasIn').addEventListener('input', notasMudou); $('csNotasIn').addEventListener('blur', function () { if (ctx && ctx.patient_id) save(); });
       vitEls.forEach(function (e) { e.addEventListener('input', function () { checkVital(e); updImc(); changed(); }); });
       labEls.forEach(function (e) { e.addEventListener('input', function () { checkVital(e); updTfg(); lxUpd(); }); });
       labDate.addEventListener('input', function () { updTfg(); lxUpd(); });
@@ -6729,6 +6786,8 @@
         if (lk) {
           $('prSigned').textContent = 'Finalizada em ' + fmtDT(cur.signed_at);
           $('prLockedBody').textContent = cur.content || '';
+          var nt = cur.data && typeof cur.data.notas === 'string' ? cur.data.notas : '';   // as Anotações (17/12): só leitura
+          $('prLockedNotas').hidden = !nt.trim(); $('prLockedNotasB').textContent = nt;
           renderAdds($('prLockedAdds'), cur.addenda);
         }
         $('prCopyLast').hidden = lk || !lastOther();
@@ -6788,9 +6847,10 @@
         [].forEach.call($('csSeg').children, function (b) {
           var on = b.getAttribute('data-cs') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
-        $('csTx').hidden = t !== 'tx'; $('csSoap').hidden = t !== 'soap';
+        $('csTx').hidden = t !== 'tx'; $('csSoap').hidden = t !== 'soap'; $('csNotas').hidden = t !== 'notas';
         if (t !== 'tx' && typeof csFecha === 'function') csFecha();
         if (ready) csDot(csRec());                       // antes de o prontuário carregar, nenhuma gravação é criada
+        if (typeof csNavSync === 'function') csNavSync();
       }
       [].forEach.call($('csSeg').children, function (b) { b.addEventListener('click', function () {
         var t = b.getAttribute('data-cs'), r = csRec(); if (t === 'soap' && r) r.soapVisto = true;     // abriu a evolução: o ponto some
@@ -6816,14 +6876,49 @@
         var r = ctx && ready ? csRec() : null, on = !!r && !locked() && (r.cs || r.st !== 'idle'), main = $('prMain');   // assinada: volta ao prontuário
         main.classList.toggle('consulta', on); main.classList.toggle('assinada', !!ctx && ready && locked());
         [].forEach.call($('prTabs').querySelectorAll('button[data-tab]'), function (b) {
-          var t = b.getAttribute('data-tab'), cs = t === 'tx' || t === 'soap';
+          var t = b.getAttribute('data-tab'), cs = t === 'tx' || t === 'soap' || t === 'notas';
           b.hidden = cs !== on;
           if (on && cs) { var sel = t === csAba; b.classList.toggle('on', sel); b.setAttribute('aria-selected', sel ? 'true' : 'false'); }
         });
         $('prTabs').querySelector('[data-tab=soap]').classList.toggle('dot', $('csSeg').children[1].classList.contains('dot'));
         if (on) main.setAttribute('data-tab', 'atual');
         else if (main.getAttribute('data-tab') === 'atual') main.setAttribute('data-tab', 'geral');
-        navPill();
+        navPill(); csNavSync();
+      }
+      // Transcrição | SOAP | Anotações no topo da Nova consulta (17/12): o controle do Chat | Consulta da home, com 3 abas
+      var csNav = (function () {
+        var n = document.createElement('div'); n.className = 'cs-nav'; n.id = 'csNav'; n.setAttribute('role', 'tablist'); n.setAttribute('aria-label', 'Consulta');
+        var pill = document.createElement('span'); pill.className = 'seg-pill sem-anim'; pill.setAttribute('aria-hidden', 'true'); n.appendChild(pill);
+        [['tx', 'Transcrição'], ['soap', 'SOAP'], ['notas', 'Anotações']].forEach(function (x) {
+          var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-cs', x[0]); b.textContent = x[1];
+          b.addEventListener('click', function () { setTab(x[0]); });
+          n.appendChild(b);
+        });
+        document.body.appendChild(n);
+        return n;
+      })();
+      (function () {                                       // sai e volta com a tela (Nova consulta, lista sem paciente, o Transcrever da home)
+        var mo = new MutationObserver(function () { csNavSync(); });
+        mo.observe(stage, { attributes: true, attributeFilter: ['class'] });
+        mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        mo.observe($('pnPend'), { attributes: true, attributeFilter: ['hidden'] });
+        mo.observe($('prMain'), { attributes: true, attributeFilter: ['class'] });
+      })();
+      function csNavSync() {
+        if (!csNav) return;                                // chamado antes de o controle existir
+        var on = stage.classList.contains('nova-cs') && $('prMain').classList.contains('consulta') && $('pnPend').hidden &&
+                 !document.body.classList.contains('cs-auto');
+        var era = csNav.classList.contains('on'), pill = csNav.querySelector('.seg-pill');
+        csNav.classList.toggle('on', on);
+        [].forEach.call(csNav.querySelectorAll('button'), function (b) {
+          var t = b.getAttribute('data-cs'), sel = t === csAba;
+          b.classList.toggle('on', sel); b.setAttribute('aria-selected', sel ? 'true' : 'false');
+          if (t === 'soap') b.classList.toggle('dot', $('csSeg').children[1].classList.contains('dot'));
+        });
+        if (!on) return;
+        if (!era) pill.classList.add('sem-anim');           // ao aparecer, a pílula já no lugar; depois desliza
+        var b = csNav.querySelector('button.on'); if (b) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+        if (pill.classList.contains('sem-anim')) setTimeout(function () { pill.classList.remove('sem-anim'); }, 60);
       }
       // cancelar a transcrição (17/11): para a gravação, apaga o que foi gravado e transcrito (no aparelho e no servidor) e
       // volta ao prontuário com a consulta como estava antes de iniciar. O que o médico escreveu na evolução fica.
@@ -6938,7 +7033,12 @@
         var pr = $('prRec'); pr.innerHTML = ''; pr.hidden = true; csFimEvo(csPe());
       }
       // a camada que flutua no pé do cartão; kind 'dir' encosta à direita (o adendo)
-      function csPe(kind) { var pe = $('csFlutPe'); pe.innerHTML = ''; pe.className = 'cs-flut-pe' + (kind ? ' ' + kind : ''); return pe; }
+      function csPe(kind) {
+        var pe = $('csFlutPe'); pe.innerHTML = ''; pe.className = 'cs-flut-pe' + (kind ? ' ' + kind : '');
+        // o painel branco da gravação (vn-rec) só com a gravação nele: pronta, ele ficava vazio, uma caixa branca ao lado do Assinar (17/12)
+        var bx = $('pnBox'); if (bx) bx.classList.toggle('vn-rec', !!bx.querySelector('.cs-bar.vnr'));
+        return pe;
+      }
       // o que flutua não cobre o fim do texto: as abas ganham respiro embaixo da altura dela
       if (window.ResizeObserver) new ResizeObserver(function () {
         var h = $('csFlut').offsetHeight; ['csTx', 'csSoap'].forEach(function (id) { $(id).style.paddingBottom = h ? (h + 32) + 'px' : ''; });
@@ -8178,7 +8278,7 @@
                  conferidos: Object.keys(r.checked).filter(function (k) { return r.checked[k]; }).length,
                  pendentes: r.flags.filter(function (f, i) { return !r.checked[i] && f.nivel !== 'info'; }).length };
       }
-      function rrTextSnap() { var x = compose(), d = Object.assign({}, x.data); delete d.scribe; return JSON.stringify([x.content, d]); }
+      function rrTextSnap() { var x = compose(), d = Object.assign({}, x.data); delete d.scribe; delete d.notas; return JSON.stringify([x.content, d]); }
       // escreve a evolução: campo vazio recebe o texto; campo com o que o médico digitou fica intacto e o texto entra embaixo.
       // Gerou de novo (gravou mais um trecho): troca o texto gerado antes só se ninguém mexeu nele.
       var SOAPK = ['s', 'o', 'a', 'p'], VITN = { spo2: ['SpO2', '%'], pa_s: ['PAS', 'mmHg'], pa_d: ['PAD', 'mmHg'], fc: ['FC', 'bpm'], fr: ['FR', 'irpm'],
@@ -9598,7 +9698,7 @@
         }
       }
       function setTab(t) {
-        if (t === 'tx' || t === 'soap') { var r0 = csRec(); if (t === 'soap' && r0) r0.soapVisto = true; csTab(t); return; }
+        if (t === 'tx' || t === 'soap' || t === 'notas') { var r0 = csRec(); if (t === 'soap' && r0) r0.soapVisto = true; csTab(t); return; }
         if (t === 'consultas') { t = 'geral'; ovcSet('cs'); }   // a aba Histórico saiu: as consultas ficam no painel do Resumo
         // a Consulta saiu do controle (está sempre na lateral Transcrição): quem pedia a aba fica na de agora
         if (t === 'atual') t = (tabs.filter(function (b) { return b.classList.contains('on') && !b.hidden; })[0] || { getAttribute: function () { return 'geral'; } }).getAttribute('data-tab');
@@ -10093,6 +10193,21 @@
           var tcv = el('span', 'hc-chev'); tcv.innerHTML = HI.down; ttr.appendChild(tcv);
           ttr.addEventListener('click', function () { txOpen(tb.hidden); });
           it.appendChild(ttr); it.appendChild(tb);
+        }
+        // "Anotações" (17/12): o texto livre do médico na consulta, recolhido como a Transcrição; só leitura
+        var nts = n.data && typeof n.data.notas === 'string' ? n.data.notas.trim() : '';
+        if (nts && !lab) {
+          var ntr = el('button', 'hc-tr'), nb = el('div', 'hc-body'); nb.hidden = true;
+          ntr.type = 'button'; ntr.setAttribute('aria-expanded', 'false');
+          if (!inList) ntr.appendChild(el('span', 'hc-trt', 'Anotações'));
+          var npv = el('span', 'hc-prev');
+          npv.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 11.5 2.6 9 9.4 2.2a1.1 1.1 0 0 1 1.6 0l.8.8a1.1 1.1 0 0 1 0 1.6L5 11.4 2.5 12Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+          npv.appendChild(trFrase('Anotações', nts.split('\n')[0]));
+          ntr.appendChild(npv);
+          var ncv = el('span', 'hc-chev'); ncv.innerHTML = HI.down; ntr.appendChild(ncv);
+          var ntx = el('div', 'hc-tx'); ntx.appendChild(el('div', 'hc-p', nts)); nb.appendChild(ntx);
+          ntr.addEventListener('click', function () { var on = nb.hidden; nb.hidden = !on; ntr.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+          it.appendChild(ntr); it.appendChild(nb);
         }
         it._open = function () { expand(true); };
         if (inList) {                                                 // na lista: um botão só, com a ação da consulta (sem o menu)
@@ -11260,7 +11375,7 @@
       // na lista "Gravações sem paciente", pela data e hora. O nome só vai no corpo do POST e no sessionStorage (ctx).
       function novaAbre() {
         main.hidden = false; msg.hidden = true;
-        fillEditor(null); cur = null; saved = snap(); ready = true; setEditable(false); setStatus('');
+        fillEditor(null); notasPoe(null); cur = null; saved = snap(); ready = true; setEditable(false); setStatus('');
         $('prExport').hidden = true; $('prVisits').innerHTML = '';
         pnFecha(); $('pnIn').value = ''; $('pnAviso').hidden = true; pnTopSync();
         csTab('tx');
@@ -11314,6 +11429,7 @@
         ctx.patient_id = p.id; ctx.patient = p.name; persistCtx();
         if (r) { r.pid = p.id; if (r.warn === 'semPac') r.warn = ''; rrLiga(r); qKick(); aKick(); }
         stage.classList.remove('nova'); main.classList.remove('sem-pac'); $('prNova').hidden = true; pnTopSync();
+        csLeva = { c: ctx, notas: $('csNotasIn').value, aba: csAba };   // as Anotações já escritas vão para a consulta dele
         load();                                            // o prontuário do paciente, com esta consulta (a avulsa) aberta
       }
       // trocar o paciente antes de assinar (pedido do usuário, 20/11). Assinada, não muda mais. O que foi escrito para o
@@ -11335,8 +11451,8 @@
       function pnTroca(p) {
         var nao = p && !p.example ? pnTrocaBarra() : 'sem';
         if (nao) { if (nao !== 'sem') toast(nao); return; }   // na Nova consulta a linha de status não aparece: o aviso flutua
-        var r = rrCur(), my = ctx, tem = !!(compose().content || '').trim() || !!(r && r.gerou);
-        if (tem && !confirm('Trocar o paciente desta consulta?\n\nA evolução escrita até aqui sai e o SOAP é gerado de novo para o novo paciente.')) return;
+        var r = rrCur(), my = ctx, tem = !!(compose().content || '').trim() || !!(r && r.gerou) || !!$('csNotasIn').value.trim();
+        if (tem && !confirm('Trocar o paciente desta consulta?\n\nA evolução e as Anotações escritas até aqui saem e o SOAP é gerado de novo para o novo paciente.')) return;
         pnFecha(); PN.trocando = true;                   // a gravação continua: os trechos sobem sem o paciente
         clearTimeout(timer); clearTimeout(retryTimer); retry = 0;
         queued = queued.filter(function (q) { return q.c !== my; });
@@ -11373,7 +11489,7 @@
             if (regera) r.st = 'ending';
           }
           my.patient_id = p.id; my.patient = p.name; persistCtx();
-          rxZera(); cur = null; notes = []; saved = ''; fillEditor(null);
+          rxZera(); cur = null; notes = []; saved = ''; fillEditor(null); notasPoe(null);
           pnTopSync(); load();
           if (r && regera) rrGenerate(r);                  // a evolução de novo, agora com este paciente
           else if (r) rrRender(r);
@@ -11632,7 +11748,10 @@
             cur = notes.filter(function (n) { return (ctx.event_id && n.event_id === ctx.event_id) || (!ctx.event_id && ctx.note_id && n.id === ctx.note_id); })[0] || null;
             if (cur) ctx.note_id = cur.id;
             persistCtx();
-            fillEditor(cur); saved = snap(); csAbaInicial();
+            fillEditor(cur); notasPoe(cur); saved = snap(); csAbaInicial();
+            var lv = csLeva && csLeva.c === ctx ? csLeva : null, levaN = lv ? lv.notas : '', aba0 = lv ? lv.aba : ''; csLeva = null;
+            var levou = !!(levaN.trim() && !$('csNotasIn').value.trim()); if (levou) $('csNotasIn').value = levaN;
+            if (aba0 === 'notas') csTab('notas');
             ready = true; setEditable(true); setStatus('');
             if (ctx.semPac) { var rn = rrCur(); if (rn) rn.cs = true; csModo(); }   // Nova consulta com paciente: fica na consulta (o cartão)
             $('prExport').hidden = false;
@@ -11644,13 +11763,14 @@
             var legado = !!(lb && lb.data && lb.data.mode === 'free') && (cur ? !(cur.data && cur.data.mode === 'soap') &&
               (lb.content || '') === (cur.content || '') : !(lb.content || ''));
             if (d && reenvia && !locked() && d.s !== saved && (d.base === saved || legado || (!cur && !d.base))) {
-              try { fillEditor(JSON.parse(d.s)); } catch (_) {}
+              try { var dr = JSON.parse(d.s); fillEditor(dr); notasPoe(dr); } catch (_) {}
               recovered = true; setStatus('Texto não salvo recuperado deste navegador. Salvando…'); save();
             } else if (d) {
               try { localStorage.removeItem(dkey()); } catch (_) {}
               // a evolução mudou em outro lugar depois do rascunho (ou foi finalizada): vale a versão salva
               if (d.s !== saved) setStatus('Havia texto não salvo neste navegador, mas a evolução foi alterada em outro lugar: mantida a versão salva.', true);
             }
+            if (levou) changed();                          // salva as Anotações na consulta do paciente (depois do rascunho)
             loadVisits(my); loadFiles(my);
             // a lateral: o assistente passa a conversar sobre este paciente (só o id vai ao servidor)
             document.dispatchEvent(new CustomEvent('od:pr-paciente', { detail: { id: patient.id, name: patient.name } }));
@@ -11662,10 +11782,14 @@
             }
           }).catch(function () { if (ctx === my) setStatus('Sem conexão: não foi possível carregar o prontuário.', true); });
       }
+      // Nova consulta: escolher o paciente no meio dela não perde as Anotações já escritas nem tira o médico da aba (17/12)
+      var csLeva = null;
       function open(c) {
+        csLeva = null;
         rrPauseLive();                                     // a gravação não continua na consulta seguinte
         csFecha();                                         // o card do destaque é desta consulta
         if (ctx && c !== ctx && ready) { save(); rxPersist(); }   // salva o que estava aberto (a receita leva o paciente dela)
+        notasPoe(null);                                    // as Anotações são desta consulta (a Nova consulta ainda sem paciente também)
         clearTimeout(timer); clearTimeout(retryTimer); retry = 0;
         ctx = c || null; persistCtx();
         patient = null; notes = []; cur = null; saved = ''; ready = false; $('prFinalize').disabled = false;
@@ -11684,7 +11808,7 @@
         main.hidden = false; msg.hidden = true;
         $('prBack').innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5L3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         $('prBack').appendChild(document.createTextNode(ctx.from === 'pacientes' ? 'Pacientes' : ctx.from === 'prescricoes' ? 'Prescrições' : 'Agenda'));
-        fillEditor(null); cur = null; csAbaInicial(); renderHeader(); renderConsulta(); renderEvo(); renderVisit(); renderKpis(); updCount(0);
+        fillEditor(null); notasPoe(null); cur = null; csAbaInicial(); renderHeader(); renderConsulta(); renderEvo(); renderVisit(); renderKpis(); updCount(0);
         $('prVisits').innerHTML = '';
         cols.forEach(function (col) { col.querySelector('.pr-chips').innerHTML = ''; });
         load();
