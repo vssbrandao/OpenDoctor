@@ -2298,10 +2298,10 @@
     .stage.expanded .center{display:none}
     .stage.expanded .right{max-width:none;box-shadow:none}
     .stage.expanded .rp-msgs{padding-left:max(24px,calc(50% - 351px));padding-right:max(24px,calc(50% - 349px))}
-    .stage.expanded .big-input,.stage.expanded .bi-note{
+    .stage.expanded .big-input{
       left:max(24px,calc(50% - 351px));right:max(24px,calc(50% - 349px))}
     .stage.nav-mini.expanded .rp-msgs{padding-left:max(24px,calc(50% - 350px));padding-right:max(24px,calc(50% - 350px))}
-    .stage.nav-mini.expanded .big-input,.stage.nav-mini.expanded .bi-note{
+    .stage.nav-mini.expanded .big-input{
       left:max(24px,calc(50% - 350px));right:max(24px,calc(50% - 350px))}
     /* bolha da pergunta nessa versão (Figma 1012:7583): padding 16 x 24, até 466px */
     .stage.expanded .msg-user{max-width:min(540px,100%)}               /* assistente na tela quase toda: até 540 (pedido do usuário) */
@@ -2310,8 +2310,7 @@
     /* ===== New chat (Figma Concept 829:8107): o assistente em tela cheia com a conversa vazia — sem o cabeçalho,
        o campo de uma linha no meio (800, a 298 do topo na tela de 780) e as sugestões 42 abaixo ===== */
     .nc-sug{display:none}
-    .stage.expanded .right:has(> #rpMsgs:not(.on)) .rp-head,
-    .stage.expanded .right:has(> #rpMsgs:not(.on)) .bi-note{display:none}
+    .stage.expanded .right:has(> #rpMsgs:not(.on)) .rp-head{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)) .big-input{left:50%;right:auto;top:calc(50% - 92px);bottom:auto;
       width:min(800px,calc(100% - 48px));transform:translateX(-50%);z-index:2}   /* a lista do Paciente fica por cima das sugestões */
     /* o campo do New chat (a pílula: o +, o texto e a seta azul) vale também embaixo, com a conversa (pedido do usuário,
@@ -2926,9 +2925,6 @@
       font-family:var(--disp);font-weight:400;font-size:16px;line-height:24px;color:#071216;caret-color:#0B57D0;
       max-height:120px;scrollbar-width:thin}   /* o cursor azul, como o "Adicionar medicamento" */
     .bi-input::placeholder{color:var(--ink2)}
-    .bi-note{position:absolute;left:24px;right:24px;bottom:4px;
-      font-family:var(--disp);font-weight:400;font-size:11px;line-height:16px;color:var(--muted);
-      text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bi-send:disabled{opacity:.5;cursor:default}
 
     .big-input{position:absolute;left:24px;right:24px;bottom:24px;
@@ -3469,8 +3465,6 @@
           <div class="nc-lista" id="ncLista"></div>
         </div>
       </div>
-
-      <div class="bi-note">Apoio à decisão — verifique sempre.</div>
 
       <!-- New chat (Figma Concept 829:8107): com a conversa vazia, o campo no meio e as sugestões embaixo -->
       <div class="nc-sug" id="ncSug">
