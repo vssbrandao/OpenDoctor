@@ -2323,16 +2323,16 @@
       width:min(800px,calc(100% - 48px));transform:translateX(-50%);z-index:2}   /* a lista do Paciente fica por cima das sugestões */
     /* o campo do New chat (a pílula: o +, o texto e a seta azul) vale também embaixo, com a conversa (pedido do usuário,
        16/11): ali fica na coluna da conversa, a 24 da base, e cresce para cima; e no assistente ao lado do prontuário (.pr) */
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input{box-sizing:border-box;flex-direction:row;align-items:center;gap:0;padding:8px;border-radius:99px;background:#F3F3F3}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-top,
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-bottom{display:contents}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-plus{order:0}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-plus svg{width:17.8px;height:17.8px}   /* o "+" com 14 de desenho, como no Figma */
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-input{order:1;min-width:0;padding:0 0 0 8px}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-send{order:2;background:#D3E3FD}            /* o do Figma: azul */
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-send:hover{background:#c2d8fb}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-send svg path{fill:#0842A0}
-    :is(.stage.expanded, .right.pr, #prAsk) .rp-msgs{bottom:calc(var(--bi-h, 64px) + 40px)}   /* a conversa termina acima do campo (que cresce) */
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input{box-sizing:border-box;flex-direction:row;align-items:center;gap:0;padding:8px;border-radius:99px;background:#F3F3F3}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-top,
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-bottom{display:contents}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-plus{order:0}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-plus svg{width:17.8px;height:17.8px}   /* o "+" com 14 de desenho, como no Figma */
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-input{order:1;min-width:0;padding:0 0 0 8px}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-send{order:2;background:#D3E3FD}            /* o do Figma: azul */
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-send:hover{background:#c2d8fb}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-send svg path{fill:#0842A0}
+    :is(.stage.expanded, .right.pr, .pr-ask) .rp-msgs{bottom:calc(var(--bi-h, 64px) + 40px)}   /* a conversa termina acima do campo (que cresce) */
     /* 17/12 (pedido do usuário): no chat em tela cheia a conversa vai até o topo e passa por trás do Chat | Consulta, sem a
        faixa branca de 52 que cortava o texto; a primeira mensagem continua no mesmo lugar (52 + 24) */
     .stage.expanded .right > .rp-msgs{top:0;padding-top:76px}
@@ -2342,17 +2342,17 @@
        o texto fica em cima na largura toda, o + e a seta descem para a linha de baixo, e o campo cresce até 240 (depois rola) */
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(> .big-input.foco) .nc-sug,
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(#biInput:not(:placeholder-shown)) .nc-sug{display:none}
-    :is(.stage.expanded, .right.pr, #prAsk) .bi-input{max-height:240px}
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi{flex-wrap:wrap;align-items:flex-end;border-radius:40px}   /* 40 (pedido do usuário, 16/11) */
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi .bi-input{order:0;flex:1 0 100%;padding:8px 16px 4px}
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi .bi-send{margin-left:auto}
+    :is(.stage.expanded, .right.pr, .pr-ask) .bi-input{max-height:240px}
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input.multi{flex-wrap:wrap;align-items:flex-end;border-radius:40px}   /* 40 (pedido do usuário, 16/11) */
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input.multi .bi-input{order:0;flex:1 0 100%;padding:8px 16px 4px}
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input.multi .bi-send{margin-left:auto}
     /* anexos do "+" (imagem e PDF, pedido do usuário 16/11): os cartões como os da Sana (medidos no Safari), em uma fila
        acima da linha do texto; a pílula com anexo quebra em linhas, canto 28, e a linha do +, campo e seta fica como hoje */
     .bi-anexos{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(> .big-input.tem-anexo) .nc-sug{display:none}   /* com anexo, como com texto */
     .big-input.tem-anexo .bi-anexos{display:flex;flex-wrap:wrap;gap:8px;order:-1;padding:16px 16px 0}
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input.tem-anexo{flex-wrap:wrap;border-radius:40px;padding:16px 8px 8px 8px}
-    :is(.stage.expanded, .right.pr, #prAsk) .big-input.tem-anexo .bi-anexos{flex:0 0 100%;padding:0 0 0 8px;margin-bottom:8px;box-sizing:border-box}
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input.tem-anexo{flex-wrap:wrap;border-radius:40px;padding:16px 8px 8px 8px}
+    :is(.stage.expanded, .right.pr, .pr-ask) .big-input.tem-anexo .bi-anexos{flex:0 0 100%;padding:0 0 0 8px;margin-bottom:8px;box-sizing:border-box}
     .bi-anexo{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:13px;height:64px;max-width:300px;min-width:0;
       padding:8px 16px 8px 8px;background:#fff;border-radius:16px;   /* 16 (pedido do usuário, 16/11; a Sana tem 12) */
       font-family:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;text-align:left}
