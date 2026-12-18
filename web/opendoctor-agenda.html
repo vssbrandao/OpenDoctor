@@ -2647,6 +2647,8 @@
        (.solto): antes disso ele aparecia por um instante no menu (16/12). Na consulta, o Transcrição | SOAP | Anotações fica no lugar dele */
     .nav-seg:not(.solto){display:none!important}
     body:has(.cs-nav.on) .nav-seg.solto{display:none!important}
+    /* 17/12 (pedido do usuário): no chat, o Chat | Consulta só existe antes de começar a conversa; com a 1ª mensagem ele some */
+    body:has(.stage.expanded:not(.prontuario) .right > #rpMsgs.on) .nav-seg.solto{display:none!important}
     .home-gravar{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)) .home-gravar{display:block;position:fixed;bottom:24px;z-index:50;
       left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);width:365px;   /* 365, como no prontuário (13/12) */
