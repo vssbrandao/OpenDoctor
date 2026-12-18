@@ -2783,8 +2783,7 @@
     /* nesta versão, na receita o menu lateral some: fica só o ícone do painel, com o desenho a 24 da esquerda (alinhado aos cartões e ao campo do assistente) e com o centro na altura do dos botões da barra (16 + 42/2 = 37), por cima do
        assistente; ele abre o menu, e o botão do próprio menu o fecha de novo */
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .nav{display:none}
-    /* aberto pelo ícone, o menu vem por cima (18/12, pedido do usuário): não empurra o assistente nem a receita */
-    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]).rx-menu > .nav{position:absolute;left:0;top:0;bottom:0;height:auto;z-index:60;box-shadow:none;border-right:0}   /* sem sombra e sem o traço da borda (18/12) */
+    /* aberto pelo ícone, o menu entra ao lado e empurra o assistente e a receita (18/12: teste sem sobrepor) */
     .rx-menu-bt{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .rx-menu-bt{display:flex;align-items:center;justify-content:center;position:absolute;top:19px;left:15px;z-index:20;
       width:36px;height:36px;box-sizing:border-box;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer}
@@ -11345,7 +11344,7 @@
         if (nv && !rxMenuRecolhido) { nv.classList.add('collapsed'); st.classList.add('nav-mini'); }
         st.classList.add('rx-menu');
       });
-      // por cima: um clique fora do menu (ou Esc) o fecha
+      // o botão do próprio menu ou Esc o fecham
       function rxMenuFecha(foco) {
         var st = document.querySelector('.stage'), nv = document.querySelector('.nav'); if (!st.classList.contains('rx-menu')) return;
         st.classList.remove('rx-menu');
@@ -11354,11 +11353,6 @@
       }
       // um item do menu leva a outra tela: fecha o modo por cima (e o menu volta a ficar como estava)
       document.querySelector('.nav').addEventListener('click', function (e) { if (e.target.closest('.item, [data-href]')) setTimeout(function () { rxMenuFecha(false); }, 0); });
-      document.addEventListener('pointerdown', function (e) {
-        if (!document.querySelector('.stage').classList.contains('rx-menu') || $('prMain').getAttribute('data-tab') !== 'prescricoes') return;
-        if (e.target.closest('.nav') || e.target.closest('.rx-menu-bt')) return;
-        rxMenuFecha(false);
-      }, true);
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && $('prMain').getAttribute('data-tab') === 'prescricoes' && document.querySelector('.stage').classList.contains('rx-menu')) rxMenuFecha(true);
       });
