@@ -264,7 +264,7 @@ def _agenda():
 def _tab_js():
     js = """(function(){var t=null;try{t=sessionStorage.getItem('od_preview_tab')}catch(e){}if(!t)return;
       var n=0,ok=0;function tenta(){var b=document.querySelector('#prTabs [data-tab='+t+']'),m=document.getElementById('prMain');   // até ficar 1 s na aba (o prontuário pode abrir depois)
-        if(b&&b.offsetParent||m&&m.dataset.tab===t&&t==='prescricoes'){if(m&&m.dataset.tab===t||b.classList.contains('on')){if(++ok>=4)return;}else{ok=0;b.click();}}if(++n<40)setTimeout(tenta,250);}
+        if(b&&(b.offsetParent||t==='prescricoes'&&m&&!m.hidden)||m&&m.dataset.tab===t&&t==='prescricoes'){if(m&&m.dataset.tab===t||b.classList.contains('on')){if(++ok>=4)return;}else{ok=0;b.click();}}if(++n<40)setTimeout(tenta,250);}
       setTimeout(tenta,900);})();"""
     return Response(js, media_type="application/javascript")
 

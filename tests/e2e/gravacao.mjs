@@ -71,9 +71,14 @@ async function clica(sel, txt, opcional) {                // botão visível e a
 }
 const est = (s) => `${UI}.st === ${JSON.stringify(s)}`;      // situação do cartão: iniciar, gravando, pausada, interrompida, enviando, gerando, pronta
 // o gravador na tela: o Iniciar consulta flutuante ou, com a consulta iniciada, o pé do cartão
-const PE = `(() => { const v = (b) => !!b && b.offsetParent !== null; return v(document.getElementById('prIniciar')) ||
-  [...document.querySelectorAll('#prRec .cs-go, #prRec .cs-bar')].some(v); })()`;
-const INICIAR = `(() => { const b = document.getElementById('prIniciar'); return !!b && b.offsetParent !== null; })()`;
+// 17/12 (pedido do usuário): o Transcrever (#prIniciar) saiu do prontuário (grava-se pela Nova consulta) e no pé fica o campo
+// do assistente (#prAsk). O botão continua na página, escondido, com o mesmo clique: os cenários do prontuário gravam por ele
+// (o mesmo caminho da consulta com paciente) e conferem que ele não aparece e que o campo do assistente está no lugar
+const INICIAR = `(() => { const m = document.getElementById('prMain'), b = document.getElementById('prIniciar'), a = document.getElementById('prAsk');
+  return document.querySelector('.stage').classList.contains('prontuario') && !!m && !m.hidden && !m.classList.contains('consulta') &&
+    !!b && b.getClientRects().length === 0 && !!a && a.getClientRects().length > 0 && !!a.querySelector('#biInput'); })()`;
+const PE = `(() => ${INICIAR} || [...document.querySelectorAll('#prRec .cs-go, #prRec .cs-bar')].some((b) => b.offsetParent !== null))()`;
+const iniciaPr = () => ev(`(document.getElementById('prIniciar').click(), 1)`);
 // a evolução é só em SOAP: o texto da médica vai nos campos S, O, A e P (o antigo #prNote, texto livre, saiu da tela)
 const escreve = (f, txt, soma) => ev(`(() => { const t = document.querySelector('#prSoap textarea[data-f=${f}]'); t.value = ${soma ? 't.value + ' : ''}${JSON.stringify(txt)};
   t.dispatchEvent(new Event('input', { bubbles: true })); return t.value; })()`);
@@ -86,8 +91,8 @@ async function abre(url) {
 }
 async function grava(url, segundos) {
   if (url) await abre(url);
-  await ate(INICIAR, 10000, 'Iniciar consulta');
-  await clica('#prIniciar');                                                      // grava direto, sem marcar autorização
+  await ate(INICIAR, 10000, 'o prontuário pronto (sem o Transcrever, com o campo do assistente)');
+  await iniciaPr();                                                               // grava direto, sem marcar autorização
   await ate(est('gravando'), 10000, 'começar a gravar');
   await sleep(segundos * 1000);
 }
@@ -587,13 +592,9 @@ const cenarios = [
       }
       document.querySelector('#ovcTabs [data-ct=' + era + ']').click(); return o; })()`);
     if (['sum', 'ana', 'evo'].some((t) => esp[t][0] !== 40 || esp[t][1] !== 40) || esp.cartao !== 40) throw new Error('os espaços das abas (título, linha): ' + JSON.stringify(esp));
-    // os 3 botões do topo: da largura das abas do painel, os 3 iguais e o texto no meio; a pílula na aba escolhida
-    const nav = await ev(`(() => { const n = document.getElementById('prTabs'), on = n.querySelector('button.on').getBoundingClientRect(), pl = n.querySelector('.pr-nav-pill').getBoundingClientRect();
-      return { pads: [...n.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), x = b.getBoundingClientRect(); return [Math.round(t.left - x.left), Math.round(x.right - t.right)]; }),
-        pilula: Math.abs(pl.left - on.left) < 1 && Math.abs(pl.width - on.width) < 1, cabe: n.getBoundingClientRect().width <= n.parentElement.getBoundingClientRect().width + 0.5,
-        larg: Math.round(n.getBoundingClientRect().width - document.querySelector('#ovComp .ovc-tabw').getBoundingClientRect().width),
-        iguais: new Set([...n.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().width))).size }; })()`);
-    if (!nav.pilula || !nav.cabe || Math.abs(nav.larg) > 1 || nav.iguais !== 1 || nav.pads.some(([l, r]) => l < 6 || Math.abs(l - r) > 1)) throw new Error('os botões do topo: ' + JSON.stringify(nav));
+    // 17/12 (pedido do usuário): sem o Prontuário | Prescrição no topo do prontuário (a barra de cima some fora da consulta)
+    const semTopo = await ev(`getComputedStyle(document.querySelector('.pr-top')).display === 'none' && document.getElementById('prTabs').getClientRects().length === 0`);
+    if (!semTopo) throw new Error('o Prontuário | Prescrição ainda aparece no topo do prontuário');
     const topo1 = await ev(`Math.round(parseFloat(getComputedStyle(document.querySelector('#ovcSumGrid .ovc-st')).paddingTop))`);
     // a linha embaixo dos pontos, 40 px depois das colunas, e Diagnósticos 40 px abaixo dela
     const lp = await ev(`(() => { const R = (x) => x.getBoundingClientRect(), p = document.getElementById('ovcPersp'); return [getComputedStyle(p).borderBottomWidth,
@@ -685,18 +686,59 @@ const cenarios = [
     await ate(INICIAR, 20000, 'gravador');
     await sleep(1500);                                                              // (a gravação real, se fosse ligar, já teria aparecido)
     if (await ev(`!!document.querySelector('#prRec .cs-nota')`)) throw new Error('não está na demonstração');
-    await clica('#prIniciar');
+    await iniciaPr();
     await ate(`/dona Maria/.test(document.getElementById('rcTx').textContent)`, 15000, 'o roteiro da demonstração');
     if (await ev(`window.__mic.tracks.length`)) throw new Error('a demonstração ligou o microfone');
     await clica('#prRec .cs-stop[aria-label="Pausar a gravação"]');
     return 'demonstração (roteiro fictício, sem microfone)';
   }],
+  // 17/12 (pedido do usuário): sem o assistente à direita no prontuário; o campo dele fica no pé (no lugar do Transcrever) e a
+  // conversa aparece embaixo do prontuário, rolando com ele; a pergunta vai com o paciente aberto (só o id). Na Prescrição o campo
+  // não aparece; no chat da home, o campo e a conversa voltam ao lugar de sempre
+  ['o assistente no pé do prontuário: sem a lateral, a pergunta vai com o paciente e a resposta aparece embaixo do prontuário', async () => {
+    await send('Page.navigate', { url: BASE + '/_preview/pr?pid=9003&ev=evD' });
+    await ate(INICIAR, 20000, 'o prontuário com o campo do assistente');
+    const lado = await ev(`getComputedStyle(document.querySelector('.right')).display`);
+    if (lado !== 'none') throw new Error('o assistente da direita ainda aparece no prontuário');
+    await ev(`(() => { const f0 = window.fetch; window.fetch = function (u, o) {
+      if (String(u) === '/ask') { window.__pedido = JSON.parse(o.body); const enc = new TextEncoder(), ev = (e, d) => 'event: ' + e + '\\n' + 'data: ' + JSON.stringify(d) + '\\n\\n';
+        const body = new ReadableStream({ start(c) { c.enqueue(enc.encode(ev('sources', { sources: [], recommended: [] })));
+          c.enqueue(enc.encode(ev('sentence', { text: 'Resposta de teste sobre a paciente.' }))); c.enqueue(enc.encode(ev('done', { insufficient: false, cited: [] }))); c.close(); } });
+        return Promise.resolve(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })); }
+      return f0.apply(this, arguments); }; return 1; })()`);
+    await ev(`(document.getElementById('biInput').focus(), 1)`);
+    await send('Input.insertText', { text: 'Qual a conduta?' });
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await ate(`/Resposta de teste/.test(document.getElementById('rpMsgs').textContent)`, 10000, 'a resposta');
+    const r = await ev(`(() => { const m = document.getElementById('rpMsgs'), mr = m.getBoundingClientRect(), pr = document.querySelector('#prView > .pr'),
+        ult = [...pr.children].filter((x) => x !== m && x.getClientRects().length).pop().getBoundingClientRect();
+      return { pid: (window.__pedido || {}).patient_id, nome: JSON.stringify(window.__pedido || {}).includes('Ribeiro'), dentro: m.parentNode === pr,
+        abaixo: mr.top >= ult.bottom - 1, campo: document.getElementById('biInput').closest('#prAsk') !== null }; })()`);
+    if (r.pid !== 9003 || r.nome || !r.dentro || !r.abaixo || !r.campo) throw new Error('a conversa no prontuário: ' + JSON.stringify(r));
+    // impresso (Exportar PDF): a conversa e o campo não saem no prontuário
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    const imp = await ev(`[document.getElementById('prAsk').getClientRects().length, document.getElementById('rpMsgs').getClientRects().length].join()`);
+    await send('Emulation.setEmulatedMedia', { media: '' });
+    if (imp !== '0,0') throw new Error('a conversa ou o campo do assistente saem no prontuário impresso: ' + imp);
+    // na Prescrição, sem o campo e sem a conversa
+    await ev(`(document.querySelector('#prTabs [data-tab=prescricoes]').click(), 1)`);
+    await ate(`document.getElementById('prMain').dataset.tab === 'prescricoes'`, 5000, 'a Prescrição');
+    const rx = await ev(`[document.getElementById('prAsk').getClientRects().length, document.getElementById('rpMsgs').getClientRects().length].join()`);
+    if (rx !== '0,0') throw new Error('na Prescrição o campo ou a conversa do assistente aparecem: ' + rx);
+    // no chat da home, o campo e a conversa de volta à coluna do chat
+    await ev(`(location.hash = '#chat', 1)`);
+    await ate(`!document.querySelector('.stage').classList.contains('prontuario')`, 10000, 'a home');
+    const home = await ev(`(() => { const r = document.querySelector('.right'); return [document.getElementById('biInput').closest('.right') === r, document.getElementById('rpMsgs').parentNode === r].join(); })()`);
+    if (home !== 'true,true') throw new Error('na home, o campo e a conversa não voltaram à coluna do chat: ' + home);
+    return 'sem a lateral; a pergunta com o paciente (só o id) e a resposta embaixo do prontuário; fora do impresso e da Prescrição; de volta na home';
+  }],
   // o "Iniciar consulta" flutuante (17/11): troca o controle por Transcrição | SOAP e grava; o X da barra cancela, apaga a gravação
   // no servidor e no navegador e volta ao Prontuário; nenhum trecho sobe depois
   ['o Cancelar do painel cancela a transcrição: apaga no servidor e no navegador e volta ao prontuário', async () => {
     await send('Page.navigate', { url: BASE + '/_preview/pr?pid=9003&ev=evA' });
-    await ate(`(() => { const b = document.getElementById('prIniciar'); return b && b.offsetParent !== null; })()`, 20000, 'o Iniciar consulta flutuante');
-    await ev(`document.getElementById('prIniciar').click()`);
+    await ate(INICIAR, 20000, 'o prontuário pronto');
+    await iniciaPr();
     await ate(est('gravando'), 10000, 'começar a gravar');
     const abas = await ev(`[...document.querySelectorAll('#prTabs button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join('|')`);
     // gravando (Voicenotes, 30/11): o painel tem Cancelar, o pausar com o tempo e Concluir, nessa ordem
@@ -715,10 +757,10 @@ const cenarios = [
     if (g.length) throw new Error('a gravação voltou ao servidor depois do Cancelar');
     const tela = await ev(`({ c: document.getElementById('prMain').classList.contains('consulta'),
       abas: [...document.querySelectorAll('#prTabs button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()).join('|'),
-      ini: getComputedStyle(document.getElementById('prIniciar')).display, mic: window.__mic.tracks.filter((t) => t.readyState === 'live').length })`);
-    if (tela.c || tela.abas !== 'Prontuário|Prescrição' || tela.ini === 'none') throw new Error('não voltou ao prontuário: ' + JSON.stringify(tela));
+      ini: getComputedStyle(document.getElementById('prIniciar')).display, pronto: ${INICIAR}, mic: window.__mic.tracks.filter((t) => t.readyState === 'live').length })`);
+    if (tela.c || tela.abas !== 'Prontuário|Prescrição' || tela.ini !== 'none' || !tela.pronto) throw new Error('não voltou ao prontuário: ' + JSON.stringify(tela));
     if (tela.mic) throw new Error('o microfone ficou ligado depois do Cancelar');
-    return 'apagada no servidor e no navegador; Prontuário | Prescrição e o Gravar de volta; microfone desligado';
+    return 'apagada no servidor e no navegador; de volta ao prontuário (sem o Transcrever, com o campo do assistente); microfone desligado';
   }],  // Nova consulta (19/11): grava antes de saber o paciente. O menu abre a tela (o prontuário sem paciente: o campo Paciente em
   // cima do cartão); os trechos e o som sobem sem o paciente e sem os rótulos Médico/Paciente; o Finalizar sem paciente pede o
   // paciente; escolhido (ou cadastrado), a gravação é ligada a ele e a evolução é gerada. Sem paciente, a gravação fica na lista

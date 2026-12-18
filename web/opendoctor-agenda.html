@@ -118,6 +118,10 @@
     .stage.nova-cs .pr:has(> #prMain.consulta) #prTabs button{flex:1 1 0;padding-left:0;padding-right:0}
     /* teste (11/12): Prontuário | Prescrição e Transcrição | SOAP com a altura do Chat | Consulta da home (42); largura e lugar como antes */
     #prTabs,#prTabs button,#prTabs .pr-nav-pill{height:42px}
+    /* 17/12 (pedido do usuário): sem o Prontuário | Prescrição no topo; o prontuário é só prontuário e a receita de um paciente
+       se faz pela página Prescrições do menu ("Nova receita para o paciente"). O controle só aparece com a consulta
+       (Transcrição | SOAP | Anotações); sem ele, a barra de cima some */
+    .pr-top:not(:has(#prTabs > button[data-tab=tx]:not([hidden]))):not(:has(#prBack:not([hidden]))){display:none}
     .pr:has(> #prMain.consulta) .pr-top{margin-bottom:6px}   /* na consulta, os 6 a mais saem do vão de baixo: o cartão e o painel da gravação ficam onde estavam (a 24 do fim) */
     .pr-nav button.on{color:#000}
     .pr-nav button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
@@ -148,7 +152,8 @@
     .pr-top .pr-back{display:none}                     /* volta à agenda pelo menu lateral (Consultas, Pacientes) */
     /* cabeçalho da paciente só no Resumo (o gráfico fica na Análise) */
     @media screen{
-      #prMain:not([data-tab=geral]) > .pr-head{display:none!important}
+      /* e na Prescrição (17/12): sem o Prontuário | Prescrição, é o cabeçalho que diz de quem é a receita (e as alergias) */
+      #prMain:not([data-tab=geral]):not([data-tab=prescricoes]) > .pr-head{display:none!important}
     }
     .pr-back{border:0;background:none;padding:0;cursor:pointer;font-family:var(--disp);font-weight:500;font-size:14px;line-height:24px;color:#0A0A0A}
     .pr-back:hover{text-decoration:underline}
@@ -1840,6 +1845,7 @@
     }
     /* exportar/imprimir: só o prontuário, todas as abas, tudo expandido */
     @media print{
+      #rpMsgs,.pr-ask{display:none!important}         /* 17/12: a conversa com o assistente não sai no prontuário impresso */
       body.rxp > *{display:none!important}
       body.rxp > #rxPrint{display:block!important;font-family:var(--disp),Helvetica,Arial,sans-serif;color:#000}
       .rx-folha{break-after:page;page-break-after:always}
@@ -2317,16 +2323,16 @@
       width:min(800px,calc(100% - 48px));transform:translateX(-50%);z-index:2}   /* a lista do Paciente fica por cima das sugestões */
     /* o campo do New chat (a pílula: o +, o texto e a seta azul) vale também embaixo, com a conversa (pedido do usuário,
        16/11): ali fica na coluna da conversa, a 24 da base, e cresce para cima; e no assistente ao lado do prontuário (.pr) */
-    :is(.stage.expanded, .right.pr) .big-input{box-sizing:border-box;flex-direction:row;align-items:center;gap:0;padding:8px;border-radius:99px;background:#F3F3F3}
-    :is(.stage.expanded, .right.pr) .bi-top,
-    :is(.stage.expanded, .right.pr) .bi-bottom{display:contents}
-    :is(.stage.expanded, .right.pr) .bi-plus{order:0}
-    :is(.stage.expanded, .right.pr) .bi-plus svg{width:17.8px;height:17.8px}   /* o "+" com 14 de desenho, como no Figma */
-    :is(.stage.expanded, .right.pr) .bi-input{order:1;min-width:0;padding:0 0 0 8px}
-    :is(.stage.expanded, .right.pr) .bi-send{order:2;background:#D3E3FD}            /* o do Figma: azul */
-    :is(.stage.expanded, .right.pr) .bi-send:hover{background:#c2d8fb}
-    :is(.stage.expanded, .right.pr) .bi-send svg path{fill:#0842A0}
-    :is(.stage.expanded, .right.pr) .rp-msgs{bottom:calc(var(--bi-h, 64px) + 40px)}   /* a conversa termina acima do campo (que cresce) */
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input{box-sizing:border-box;flex-direction:row;align-items:center;gap:0;padding:8px;border-radius:99px;background:#F3F3F3}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-top,
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-bottom{display:contents}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-plus{order:0}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-plus svg{width:17.8px;height:17.8px}   /* o "+" com 14 de desenho, como no Figma */
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-input{order:1;min-width:0;padding:0 0 0 8px}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-send{order:2;background:#D3E3FD}            /* o do Figma: azul */
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-send:hover{background:#c2d8fb}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-send svg path{fill:#0842A0}
+    :is(.stage.expanded, .right.pr, #prAsk) .rp-msgs{bottom:calc(var(--bi-h, 64px) + 40px)}   /* a conversa termina acima do campo (que cresce) */
     /* 17/12 (pedido do usuário): no chat em tela cheia a conversa vai até o topo e passa por trás do Chat | Consulta, sem a
        faixa branca de 52 que cortava o texto; a primeira mensagem continua no mesmo lugar (52 + 24) */
     .stage.expanded .right > .rp-msgs{top:0;padding-top:76px}
@@ -2336,17 +2342,17 @@
        o texto fica em cima na largura toda, o + e a seta descem para a linha de baixo, e o campo cresce até 240 (depois rola) */
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(> .big-input.foco) .nc-sug,
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(#biInput:not(:placeholder-shown)) .nc-sug{display:none}
-    :is(.stage.expanded, .right.pr) .bi-input{max-height:240px}
-    :is(.stage.expanded, .right.pr) .big-input.multi{flex-wrap:wrap;align-items:flex-end;border-radius:40px}   /* 40 (pedido do usuário, 16/11) */
-    :is(.stage.expanded, .right.pr) .big-input.multi .bi-input{order:0;flex:1 0 100%;padding:8px 16px 4px}
-    :is(.stage.expanded, .right.pr) .big-input.multi .bi-send{margin-left:auto}
+    :is(.stage.expanded, .right.pr, #prAsk) .bi-input{max-height:240px}
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi{flex-wrap:wrap;align-items:flex-end;border-radius:40px}   /* 40 (pedido do usuário, 16/11) */
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi .bi-input{order:0;flex:1 0 100%;padding:8px 16px 4px}
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input.multi .bi-send{margin-left:auto}
     /* anexos do "+" (imagem e PDF, pedido do usuário 16/11): os cartões como os da Sana (medidos no Safari), em uma fila
        acima da linha do texto; a pílula com anexo quebra em linhas, canto 28, e a linha do +, campo e seta fica como hoje */
     .bi-anexos{display:none}
     .stage.expanded .right:has(> #rpMsgs:not(.on)):has(> .big-input.tem-anexo) .nc-sug{display:none}   /* com anexo, como com texto */
     .big-input.tem-anexo .bi-anexos{display:flex;flex-wrap:wrap;gap:8px;order:-1;padding:16px 16px 0}
-    :is(.stage.expanded, .right.pr) .big-input.tem-anexo{flex-wrap:wrap;border-radius:40px;padding:16px 8px 8px 8px}
-    :is(.stage.expanded, .right.pr) .big-input.tem-anexo .bi-anexos{flex:0 0 100%;padding:0 0 0 8px;margin-bottom:8px;box-sizing:border-box}
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input.tem-anexo{flex-wrap:wrap;border-radius:40px;padding:16px 8px 8px 8px}
+    :is(.stage.expanded, .right.pr, #prAsk) .big-input.tem-anexo .bi-anexos{flex:0 0 100%;padding:0 0 0 8px;margin-bottom:8px;box-sizing:border-box}
     .bi-anexo{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:13px;height:64px;max-width:300px;min-width:0;
       padding:8px 16px 8px 8px;background:#fff;border-radius:16px;   /* 16 (pedido do usuário, 16/11; a Sana tem 12) */
       font-family:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;text-align:left}
@@ -2836,6 +2842,22 @@
     .nav-top{margin-top:4px}                              /* teste (03/12): a sidebar começa a 12 do topo (os botões estavam a 8), como o Chat | Consulta */
     .nav .nav-top + .nav-main{margin-top:4px}             /* teste (03/12): 20 do logo até o Novo, como do topo até o logo (eram 16) */
     .right.collapsed{display:none}
+    /* 17/12 (pedido do usuário): sem o assistente à direita no prontuário; o prontuário ocupa a largura toda */
+    .stage.prontuario:not(.expanded) .right:not(.novo){display:none!important}   /* o cadastro de paciente (.novo, da Nova consulta) fica */
+    .pr-ask{display:none}
+    .stage.prontuario:not(.expanded):not(.nova-cs) .center:not(:has(#prMain.consulta)):not(:has(#prMain[data-tab=prescricoes])) .pr-ask{display:block;position:absolute;left:50%;bottom:24px;z-index:6;
+      transform:translateX(-50%);width:min(748px,calc(100% - 48px))}
+    #prAsk .big-input{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;margin:0;transform:none}
+    #prAsk .nc-all,#prAsk .nc-menu{display:none!important}  /* o paciente da conversa é o do prontuário */
+    /* e o Transcrever sai do prontuário (17/12): gravar é pela Nova consulta (o Consulta do topo da home) */
+    .stage.prontuario .pr-iniciar{display:none!important}
+    /* a conversa embaixo do prontuário, rolando com ele; o fim fica acima do campo. Na consulta, na Prescrição e na Nova
+       consulta (onde o campo não aparece) a conversa também fica fora da tela */
+    .pr > #rpMsgs{position:static;padding:40px 0 0;overflow:visible}
+    .pr > #rpMsgs.on{display:flex}
+    .pr > #rpMsgs.de-outro{display:none!important}
+    .stage.nova-cs .pr > #rpMsgs,.pr:has(#prMain.consulta) > #rpMsgs,.pr:has(#prMain[data-tab=prescricoes]) > #rpMsgs{display:none!important}
+    .stage.prontuario .pr-view{padding-bottom:calc(24px + var(--bi-h, 64px) + 40px)}
     /* Consultas e Pacientes sem o assistente (pedidos do usuário, 14/11): a coluna da direita só aparece com a janela de
        Nova consulta ou Novo paciente aberta; no prontuário (.pr) o assistente volta (16/11) */
     .stage:not(.expanded) .right:not(.evento):not(.novo):not(.segura):not(.tx):not(.pr){display:none}
@@ -3875,6 +3897,7 @@
       // Mesmo ícone de painel (Figma 1020:12622) nos dois estados; só o título muda.
       function setExpanded(on) {
         stage.classList.toggle('expanded', on);
+        if (window.__prAskDesenha) window.__prAskDesenha();   // o campo e a conversa voltam à coluna do chat já (17/12)
         if (raExpand) {
           raExpand.setAttribute('aria-label', on ? 'Recolher' : 'Expandir');   // o texto da dica (.nav-tip)
         }
@@ -4890,12 +4913,14 @@
         // outro paciente: os anexos do campo saem — sempre, mesmo com uma resposta a caminho (senão iriam na pergunta do
         // novo); e os anexados com outro paciente na tela também
         if (dono !== alvo) limpaAnexos(); else tiraAnexosDeOutro(alvo);
+        msgs.classList.toggle('de-outro', dono !== alvo);  // 17/12: com uma resposta a caminho, a conversa do outro paciente some da tela
         if (busy) return false;                             // com uma resposta a caminho, o próximo envio acerta
         if (msgs.classList.contains('on') && dono !== alvo) {
           history = []; conv = null; renderHist();
           msgs.innerHTML = ''; soltaBolhas(); msgs.classList.remove('on');
         }
         ladoDe = alvo; chatPid = liberado && alvo ? alvo : null;
+        msgs.classList.remove('de-outro');
         return true;
       };
 
@@ -5073,6 +5098,7 @@
       if (box && window.ResizeObserver) new ResizeObserver(function () {
         var fim = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 8;
         box.parentElement.style.setProperty('--bi-h', box.offsetHeight + 'px');
+        var cen0 = document.querySelector('.center'); if (cen0) cen0.style.setProperty('--bi-h', box.offsetHeight + 'px');   // no prontuário (17/12): o fim da página fica acima do campo
         if (fim) msgs.scrollTop = msgs.scrollHeight;       // estava no fim: continua no fim
       }).observe(box);
       // clicou no campo: as sugestões do New chat somem (o New chat já abre com o cursor no campo e as sugestões à vista;
@@ -11863,6 +11889,7 @@
         patient = null; notes = []; cur = null; saved = ''; ready = false; $('prFinalize').disabled = false;
         rxZera();                                          // a receita do anterior não aparece enquanto esta carrega
         stage.classList.add('prontuario');
+        if (window.__prAskDesenha) window.__prAskDesenha();
         $('prView').scrollTop = 0;
         $('prForm').hidden = true; $('prAllergyBar').hidden = true; $('prProbTags').innerHTML = ''; $('prExport').hidden = true;
         var nova = !!(c && c.semPac && !c.patient && !c.patient_id);   // Nova consulta ainda sem paciente
@@ -11895,6 +11922,7 @@
         save();
         if (stage.classList.contains('nova') && window.__fechaNovoPaciente) window.__fechaNovoPaciente();   // o cadastro aberto por ela
         stage.classList.remove('prontuario'); stage.classList.remove('nova'); pnFecha(); pnTopSync();
+        if (window.__prAskDesenha) window.__prAskDesenha();
         if (fromPop || location.hash !== '#prontuario') return;
         if (!direct) { history.back(); return; }
         direct = false;                                    // "voltar" sem sair do app: troca o endereço e avisa as telas
@@ -12475,10 +12503,35 @@
     (function () {
       var stage = document.querySelector('.stage'), right = document.querySelector('.right');
       if (!stage || !right) return;
+      // 17/12 (pedido do usuário): sem o assistente à direita; no prontuário, o campo dele fica no pé (o Transcrever saiu: grava-se
+      // pela Nova consulta) e a conversa aparece embaixo do prontuário, rolando com ele. Os mesmos elementos (#rpMsgs e o campo), movidos para lá
+      // e de volta à lateral ao sair (o chat em tela cheia usa os dois na lateral)
+      var msgs = document.getElementById('rpMsgs'), campo = right.querySelector(':scope > .big-input'), volta = document.getElementById('ncSug');
+      var pe = document.createElement('div'); pe.className = 'pr-ask'; pe.id = 'prAsk';
+      var cen = document.querySelector('.center'); if (cen) cen.appendChild(pe);
       function desenha() {
         var on = stage.classList.contains('prontuario') && !stage.classList.contains('expanded');
         if (right.classList.contains('pr') !== on) right.classList.toggle('pr', on);
+        var pr = document.querySelector('#prView > .pr');
+        if (on && pr && campo && msgs) {
+          if (msgs.parentNode !== pr) pr.appendChild(msgs);
+          if (campo.parentNode !== pe) pe.appendChild(campo);
+        } else if (campo && msgs && campo.parentNode !== right) {
+          var foco = document.activeElement && campo.contains(document.activeElement) ? document.activeElement : null;
+          right.insertBefore(campo, volta); right.insertBefore(msgs, campo);
+          msgs.scrollTop = msgs.scrollHeight;              // de volta à coluna: no fim da conversa, como sempre
+          if (foco) foco.focus();
+        }
       }
+      window.__prAskDesenha = desenha;
+      // no prontuário quem rola é a página: mensagem nova leva até ela; a resposta chegando, segue o fim se já estava lá
+      var pvSegue = true, pvEl = document.getElementById('prView');
+      if (pvEl) pvEl.addEventListener('scroll', function () { pvSegue = pvEl.scrollHeight - pvEl.scrollTop - pvEl.clientHeight < 160; }, { passive: true });
+      if (msgs && pvEl) new MutationObserver(function (ms) {
+        if (msgs.parentNode === right || !msgs.getClientRects().length) return;
+        var nova = ms.some(function (m) { return m.target === msgs && m.addedNodes.length; });
+        if (nova || pvSegue) { pvEl.scrollTop = pvEl.scrollHeight; pvSegue = true; }
+      }).observe(msgs, { childList: true, subtree: true, characterData: true });
       document.addEventListener('od:pr-paciente', function (e) {
         if (e.detail && window.__ncDoProntuario) window.__ncDoProntuario(e.detail.id, e.detail.name);
       });
