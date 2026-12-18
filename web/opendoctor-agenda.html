@@ -2336,6 +2336,7 @@
     /* bolha da pergunta nessa versão (Figma 1012:7583): padding 16 x 24, até 466px */
     .stage.expanded .msg-user{max-width:min(540px,100%)}               /* assistente na tela quase toda: até 540 (pedido do usuário) */
     .stage.nav-mini.expanded .msg-user{max-width:min(540px,100%);padding:16px 24px}
+    .stage.prontuario:not(:has(#prMain[data-tab=prescricoes])) .pr > #rpMsgs .msg-user{max-width:min(540px,100%)}   /* no prontuário, o balão da pergunta com a largura do chat (18/12); na receita fica o da coluna */
 
     /* ===== New chat (Figma Concept 829:8107): o assistente em tela cheia com a conversa vazia — sem o cabeçalho,
        o campo de uma linha no meio (800, a 298 do topo na tela de 780) e as sugestões 42 abaixo ===== */
