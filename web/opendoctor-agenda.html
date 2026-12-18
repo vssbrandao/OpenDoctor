@@ -2792,6 +2792,7 @@
     .rx-menu-bt{transition:background .15s;border-radius:1000px!important}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .rx-menu-bt:hover{background:rgba(10,18,23,.06)}   /* com o mesmo prefixo da regra de cima (o fundo transparente dela vencia) */
     .rx-menu-bt:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):is(.rx-cheia,.rx-aperto) > .rx-menu-bt{display:none}   /* sem o assistente (Expandir ou janela estreita) a barra começa no canto: o ícone do menu sai (18/12) */
     .rx-acoes{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right:not(:has(> #rpMsgs.on)) > .rx-acoes{display:grid;grid-template-columns:244fr 233fr;gap:8px;position:absolute;left:28px;right:28px;
       bottom:calc(24px + var(--bi-h, 148px) + 8px)}   /* logo acima do campo (o do Aurelia, 28 dos lados) */
