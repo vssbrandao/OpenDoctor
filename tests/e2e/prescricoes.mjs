@@ -305,6 +305,11 @@ const cenarios = [
     // o controlado que o app reconhece, posto na Simples, fica nela com o aviso âmbar
     await item('sertralina 50', '1 comprimido pela manhã', '30 comprimidos');
     await ate(`[...document.querySelectorAll('.rxc-avisos .rn-w.dose')].some((a) => a.textContent.includes('passe para Controlada'))`, 6000, 'aviso de controle especial na Simples');
+    // o Histórico leva ao Resumo › Prescrições, e "Voltar à receita" traz de volta com a receita como estava
+    await ev(`document.getElementById('rxHist').click()`);
+    await ate(`document.getElementById('prMain').dataset.tab === 'geral' && document.getElementById('rxVolta').getClientRects().length > 0`, 4000, 'Histórico com o Voltar à receita');
+    await ev(`document.getElementById('rxVolta').click()`);
+    await ate(`document.getElementById('prMain').dataset.tab === 'prescricoes' && document.querySelectorAll('#rxBody .rx-row').length === 2`, 4000, 'de volta à receita');
     return 'Simples | Controlada';
   }],
   ['histórico de receitas em uma lista só: a data embaixo do remédio, sem o cabeçalho de cada receita, sem Cancelar e sem 2ª via', async () => {

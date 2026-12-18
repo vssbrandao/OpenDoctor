@@ -1418,8 +1418,8 @@ def emit_receita(user_id, receita_id, grupos, orientacoes=None, note_id=None, re
     especial, antimicrobiano) viram receitas próprias da mesma consulta, emitidas juntas, com as mesmas orientações.
     note_id: a evolução avulsa escrita depois do rascunho; só o rascunho sem consulta passa a ser dela (e só evolução
     deste médico e paciente). resto: os itens que ficam (a outra aba, Simples | Controlada), num rascunho novo da mesma
-    consulta e com as mesmas orientações. Tudo ou nada. Devolve a lista de receitas emitidas ou None (não é rascunho
-    deste médico)."""
+    consulta e com as mesmas orientações. Tudo ou nada. Devolve a lista de receitas emitidas (e, por último, o rascunho
+    do resto, se houver) ou None (não é rascunho deste médico)."""
     from psycopg.types.json import Jsonb
     with connection() as conn:
         with conn.cursor() as cur:
@@ -1439,9 +1439,10 @@ def emit_receita(user_id, receita_id, grupos, orientacoes=None, note_id=None, re
                             (user_id, r[1], r[2], r[3], tipo, Jsonb(itens), r[12] or ""))
                 out.append(_receita(cur.fetchone()))
             if resto:
-                cur.execute("""insert into receitas (user_id, patient_id, note_id, event_id, tipo, itens, orientacoes, status)
-                               values (%s,%s,%s,%s,'simples',%s,%s,'rascunho')""",
+                cur.execute(f"""insert into receitas (user_id, patient_id, note_id, event_id, tipo, itens, orientacoes, status)
+                                values (%s,%s,%s,%s,'simples',%s,%s,'rascunho') returning {_RX_COLS}""",
                             (user_id, r[1], r[2], r[3], Jsonb(resto), r[12] or ""))
+                out.append(_receita(cur.fetchone()))
         conn.commit()
     return out
 

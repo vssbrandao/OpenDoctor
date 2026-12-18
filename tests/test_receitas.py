@@ -99,6 +99,12 @@ def test_controlada_escolhida_pelo_medico_e_so_a_aba_aberta_sai(cli):
     assert r.status_code == 409 and r.json()["talao"]
     r = cli.post(f"/prontuario/receitas/{nova(cli)['id']}/emitir", json={"patient_id": 7, "resto": [dict(LOS, posologia="x" * 501)]})
     assert r.status_code == 400
+    r = cli.post(f"/prontuario/receitas/{nova(cli)['id']}/emitir", json={"patient_id": 7, "resto": [dip]})   # sem os itens
+    assert r.status_code == 400
+    # avulsa sem evolução: o rascunho do resto volta na resposta (a página o liga à evolução quando ela for salva)
+    j = cli.post(f"/prontuario/receitas/{nova(cli, note_id=None)['id']}/emitir", json={"patient_id": 7, "itens": [LOS], "resto": [dip]}).json()
+    assert [x["status"] for x in j["receitas"]] == ["emitida"]
+    assert j["rascunho"]["status"] == "rascunho" and j["rascunho"]["note_id"] is None and [i["nome"] for i in j["rascunho"]["itens"]] == ["Dipirona"]
 
 
 def test_conferir_diz_o_tipo_com_a_escolha_do_medico(cli):

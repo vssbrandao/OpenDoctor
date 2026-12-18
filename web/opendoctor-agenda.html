@@ -2698,7 +2698,7 @@
     .rx-topo{display:none}
     .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:41px;right:16px;
       align-items:center;justify-content:space-between;gap:8px}
-    .rx-tg{display:flex;align-items:center;gap:8px;min-width:0}
+    .rx-tg{display:flex;flex:none;align-items:center;gap:8px}
     .rx-ics{display:flex;align-items:center;gap:16px;height:42px;box-sizing:border-box;padding:0 16px;border-radius:24px;background:#F3F3F3}
     .rx-ic{display:flex;align-items:center;justify-content:center;width:20px;height:24px;padding:0;border:0;border-radius:6px;background:none;
       color:#666C6F;flex:none}
@@ -2727,6 +2727,15 @@
     .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo.estreita{left:16px}
     .rx-topo.estreita .rx-seg button{padding:0 24px}
     .rx-topo.estreita #rxEmit{padding:0 24px}
+    /* ainda mais estreita (janela pequena com o menu e o assistente): pílulas mais justas e sem o frasco (que não tem ação);
+       no último degrau, sem Histórico | Imprimir | Baixar (o histórico continua no Resumo). Nunca um grupo por cima do outro */
+    .rx-topo.mini .rx-ics{gap:10px;padding:0 12px}
+    .rx-topo.mini .rx-seg button{padding:0 12px}
+    .rx-topo.mini #rxEmit{padding:0 16px}
+    .rx-topo.mini .rx-div:has(+ .rx-vial),.rx-topo.mini .rx-vial{display:none}
+    .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
+    .rx-volta{margin:0 0 12px}
+    .rx-volta[hidden]{display:none}
     @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button{transition:none}}
     /* Expandir: sem o assistente na receita; o assistente volta no mesmo botão */
     .stage.prontuario.rx-cheia:has(#prMain[data-tab=prescricoes]) .right:not(.novo){display:none!important}
@@ -10498,7 +10507,7 @@
       // trocou de paciente ou de consulta: nada do anterior fica à vista nem editável até as receitas deste chegarem
       function rxZera() {
         rxs = []; rxDraft = null; rxItems = []; rxOrient = ''; rxKey = null; rxOk = rxFalhou = rxRecSalvar = false; rxVez++; rxAberta = { d: null };
-        $('rxSync').hidden = true; rhAll = false;
+        $('rxSync').hidden = true; rhAll = false; if (typeof rxVolta !== 'undefined' && rxVolta) rxVolta.hidden = true;   // o Voltar à receita era do outro paciente
         document.querySelectorAll('.pr-desfaz').forEach(function (o) { o.remove(); });   // o Desfazer era da receita anterior
         rx.limpa(); rx.zera(); rx.estado('rascunho'); rx.recado(''); rx.vista('lista'); rx.desenha(); renderRh();
       }
@@ -11204,8 +11213,12 @@
       var rxSeg = el('div', 'rx-seg'), rxSegPill = el('span', 'seg-pill sem-anim'), rxSegB = {};
       rxSeg.setAttribute('role', 'tablist'); rxSeg.setAttribute('aria-label', 'Tipo de receita'); rxSeg.appendChild(rxSegPill);
       [['simples', 'Simples'], ['controlada', 'Controle']].forEach(function (p) {
-        var b = el('button', null, p[1]); b.type = 'button'; b.id = 'rxSeg-' + p[0]; b.setAttribute('role', 'tab');
+        var b = el('button', null, p[1]); b.type = 'button'; b.id = 'rxSeg-' + p[0]; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'rxBody');
         b.addEventListener('click', function () { rx.aba(p[0]); });
+        b.addEventListener('keydown', function (e) {        // ← → trocam de aba, como as outras abas da página
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault(); var o = p[0] === 'simples' ? 'controlada' : 'simples'; rx.aba(o); rxSegB[o].focus();
+        });
         rxSeg.appendChild(b); rxSegB[p[0]] = b;
       });
       // a barra de cima da receita (Figma 1472:6908): Expandir | exames, Simples | Controle ... Histórico | Imprimir | Baixar, Prescrever
@@ -11230,9 +11243,13 @@
         rxBtCheia.title = on ? 'Mostrar o assistente' : 'Esconder o assistente'; rxBtCheia.setAttribute('aria-label', rxBtCheia.title);
       });
       rxBtCheia.setAttribute('aria-pressed', 'false');
-      var rxVial = el('span', 'rx-ic'); rxVial.innerHTML = RXT.vial; rxVial.setAttribute('aria-hidden', 'true');   // só o desenho por enquanto (pedido do usuário)
+      var rxVial = el('span', 'rx-ic rx-vial'); rxVial.innerHTML = RXT.vial; rxVial.setAttribute('aria-hidden', 'true');   // só o desenho por enquanto (pedido do usuário)
       rxTopoE.appendChild(rxIcs([rxBtCheia, rxVial])); rxTopoE.appendChild(rxSeg);
-      var rxBtHist = rxIcBt('rxHist', RXT.hist, 'Histórico de receitas', function () { setTab('geral'); ovcSet('med', true); $('prView').scrollTop = 0; });
+      // o Histórico fica no Resumo › Prescrições; de lá, "Voltar à receita" traz de volta (a barra Prontuário | Prescrição saiu)
+      var rxVolta = el('button', 'pr-ghost rx-volta', 'Voltar à receita'); rxVolta.type = 'button'; rxVolta.id = 'rxVolta'; rxVolta.hidden = true;
+      rxVolta.addEventListener('click', function () { rxVolta.hidden = true; setTab('prescricoes'); $('prView').scrollTop = 0; });
+      $('ovcP-med').insertBefore(rxVolta, $('ovcP-med').firstChild);
+      var rxBtHist = rxIcBt('rxHist', RXT.hist, 'Histórico de receitas', function () { rxVolta.hidden = false; setTab('geral'); ovcSet('med', true); $('prView').scrollTop = 0; });
       var rxBtImp = rxIcBt('rxImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
       var rxBtPdf = rxIcBt('rxPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
       rxTopoD.appendChild(rxIcs([rxBtHist, rxBtImp, rxBtPdf])); rxTopoD.appendChild(rx.botaoEmitir);
@@ -11254,12 +11271,19 @@
       function rxTopoSync() {
         var nada = !rxOk || !rxUltimas().length;
         rxBtImp.disabled = rxBtPdf.disabled = nada;
-        rxTopo.classList.toggle('estreita', $('prBarra').clientWidth > 0 && $('prBarra').clientWidth < 760);
+        // os degraus: o Figma; estreita (16 da esquerda, 24 nos textos); mini; mini2. Fica no primeiro em que os dois grupos cabem
+        var w = rxTopo.clientWidth; if (!w) return;
+        rxTopo.classList.remove('estreita', 'mini', 'mini2');
+        ['estreita', 'mini', 'mini2'].some(function (c) {
+          if (rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 <= rxTopo.clientWidth) return true;
+          if (c === 'mini2') rxTopo.classList.add('mini');
+          rxTopo.classList.add(c); return false;
+        });
       }
       if (window.ResizeObserver) new ResizeObserver(rxTopoSync).observe($('prBarra'));
       function rxSegSync() {
         var a = rx.aba(), b = rxSegB[a];
-        Object.keys(rxSegB).forEach(function (k) { rxSegB[k].classList.toggle('on', k === a); rxSegB[k].setAttribute('aria-selected', k === a ? 'true' : 'false'); });
+        Object.keys(rxSegB).forEach(function (k) { rxSegB[k].classList.toggle('on', k === a); rxSegB[k].setAttribute('aria-selected', k === a ? 'true' : 'false'); rxSegB[k].tabIndex = k === a ? 0 : -1; });
         if (!b.offsetWidth) return;
         rxSegPill.style.width = b.offsetWidth + 'px'; rxSegPill.style.transform = 'translateX(' + b.offsetLeft + 'px)';
         requestAnimationFrame(function () { rxSegPill.classList.remove('sem-anim'); });
@@ -11285,7 +11309,7 @@
           if (res.status === 409 && res.j.talao) { diz('Tire da receita o que exige Notificação de Receita (talão): ' + res.j.talao.join('; ') + '.'); return; }
           if (!res.ok) { diz('Não foi possível emitir: ' + ((res.j && res.j.error) || 'tente de novo') + '.'); return; }
           var em = res.j.receitas || [];
-          rxSolta(c, em);                                  // emitida antes de a evolução existir: vai para ela quando for salva
+          rxSolta(c, em.concat(res.j.rascunho ? [res.j.rascunho] : []));   // emitida (e o rascunho da outra aba) antes de a evolução existir: vão para ela quando for salva
           toast(em.length > 1 ? em.length + ' receitas emitidas' : 'Receita emitida');
           rxImprimir(em, false, p); if (aqui()) { rxSyncOferta(em); rxLoad(true); }
         }).catch(function () { diz('Não foi possível emitir agora: tente de novo.'); })

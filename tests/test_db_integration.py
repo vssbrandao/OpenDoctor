@@ -245,7 +245,8 @@ def test_receitas_rascunho_emitida_cancelada(novo_usuario):
     assert [x["orientacoes"] for x in out] == ["Beber água", "Beber água"]              # vai em cada receita emitida
     assert db.emit_receita(ana, r["id"], [("simples", [])]) is None                     # emitida não emite de novo
     r2 = db.create_receita(ana, p["id"], [{"nome": "Losartana"}, {"nome": "Dipirona"}])   # Simples | Controlada: a outra aba fica
-    db.emit_receita(ana, r2["id"], [("especial", [{"nome": "Losartana", "controlada": True}])], "Repouso", None, [{"nome": "Dipirona"}])
+    o2 = db.emit_receita(ana, r2["id"], [("especial", [{"nome": "Losartana", "controlada": True}])], "Repouso", None, [{"nome": "Dipirona"}])
+    assert [x["status"] for x in o2] == ["emitida", "rascunho"]
     fica = [x for x in db.list_receitas(ana, p["id"]) if x["status"] == "rascunho"]
     assert [(x["itens"], x["orientacoes"]) for x in fica] == [([{"nome": "Dipirona"}], "Repouso")]
     assert db.get_receita(ana, r2["id"])["itens"][0]["controlada"] is True

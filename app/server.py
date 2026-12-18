@@ -2777,6 +2777,8 @@ async def prontuario_receita_emite(rid: str, request: Request):
         return JSONResponse({"error": erro}, status_code=400)
     itens = prescricao.itens_limpos(b["itens"]) if isinstance(b.get("itens"), list) else r["itens"]
     resto = prescricao.itens_limpos(b["resto"]) if isinstance(b.get("resto"), list) else []
+    if resto and not isinstance(b.get("itens"), list):              # sem os itens, sairia o rascunho inteiro: o resto repetiria
+        return JSONResponse({"error": "resto só junto com os itens"}, status_code=400)
     if not itens:
         return JSONResponse({"error": "receita sem itens"}, status_code=400)
     faltam = _faltam_medico(await run_in_threadpool(db.get_medico, u["id"]))
@@ -2793,7 +2795,8 @@ async def prontuario_receita_emite(rid: str, request: Request):
     if not out:
         return JSONResponse({"error": "receita já emitida"}, status_code=409)
     await run_in_threadpool(db.log_access, u["id"], "receita_emitida", p["id"], out[0]["note_id"])
-    return {"receitas": out}
+    fica = [x for x in out if x["status"] == "rascunho"]                # o resto (a outra aba), num rascunho novo
+    return {"receitas": [x for x in out if x["status"] != "rascunho"], **({"rascunho": fica[0]} if fica else {})}
 
 
 @app.post("/prontuario/receitas/{rid}/cancelar")
