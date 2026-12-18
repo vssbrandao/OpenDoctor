@@ -99,12 +99,12 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   `.stage`); no resto do prontuário continua no pé.
 - **A barra de cima** (18/12, Figma Concept 1472:6908; `.rx-topo` na barra do nome, que na receita fica sem o nome):
   16 do topo, 41 da esquerda e 16 da direita, botões de 42 (com o menu e o assistente abertos, 16 da esquerda e 24 de
-  cada lado do texto). À esquerda, a pílula #F3F3F3 com Expandir (esconde o assistente; de novo, ele volta) e o frasco
-  dos exames (só o desenho, sem ação por enquanto), e o **Simples | Controle**. À direita, Histórico (Resumo ›
+  cada lado do texto). À esquerda, a pílula #F3F3F3 com o X (`#rxFecha`: fecha a receita como o voltar do prontuário)
+  e o Expandir (esconde o assistente; de novo, ele volta) — o frasco dos exames saiu (18/12) —, e o **Simples | Controle**. À direita, Histórico (Resumo ›
   Prescrições), Imprimir e Baixar (a última emissão, de novo no papel como 2ª via; o Baixar é a mesma folha com o nome
   "Receita dd-mm-aaaa" para o Salvar como PDF do navegador; apagados sem receita emitida) e o **Prescrever** preto
   (#071216), que é o antigo Emitir receita (`#rxEmit`). Ícones: SF Symbols Medium por `scripts/sf_symbols.swift`.
-  Depois do Prescrever, o X (`#rxFecha`) fecha a receita como o voltar do prontuário. Coluna mais estreita: degraus
+  Coluna mais estreita: degraus
   `estreita` e `mini` (pílulas mais justas); nenhum ícone some (18/12): se ainda não cabe, o assistente ao lado cede o que
   falta (`--rx-falta`, até 300 de largura) e só abaixo disso (tela muito estreita) o `mini2` tira Histórico | Imprimir |
   Baixar (`rxTopoSync`). Do Histórico, "Voltar à receita" (`#rxVolta`)
