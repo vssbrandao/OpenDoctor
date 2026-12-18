@@ -95,6 +95,8 @@ A aba Prescrição do prontuário (seletor de cima) tem três partes (fases 1, 2
 É o centro da aba. Tem poucas funções: busca, posologia, quantidade, avisos, tirar com Desfazer, emitir e imprimir e
 uso contínuo. Desde 15/11/2026 o visual segue a pasta da Sana (medida no navegador) e, para a barra de baixo, o Figma
 Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
+- **O assistente** fica à esquerda na receita do paciente, entre o menu e a receita (18/12, pedido do usuário; `order` no
+  `.stage`); no resto do prontuário continua no pé.
 - **A barra de cima** (18/12, Figma Concept 1472:6908; `.rx-topo` na barra do nome, que na receita fica sem o nome):
   16 do topo, 41 da esquerda e 16 da direita, botões de 42 (com o menu e o assistente abertos, 16 da esquerda e 24 de
   cada lado do texto). À esquerda, a pílula #F3F3F3 com Expandir (esconde o assistente; de novo, ele volta) e o frasco

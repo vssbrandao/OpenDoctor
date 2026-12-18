@@ -728,11 +728,12 @@ const cenarios = [
     // na Prescrição, sem o campo e sem a conversa
     await ev(`(document.querySelector('#prTabs [data-tab=prescricoes]').click(), 1)`);
     await ate(`document.getElementById('prMain').dataset.tab === 'prescricoes'`, 5000, 'a Prescrição');
-    // 18/12: na receita do paciente, o assistente volta à direita, com o campo e a mesma conversa (do paciente aberto); nada no pé
+    // 18/12: na receita do paciente, o assistente volta, à esquerda da receita (entre o menu e ela), com o campo e a mesma
+    // conversa (do paciente aberto); nada no pé
     const rx = await ev(`(() => { const r = document.querySelector('.right'), m = document.getElementById('rpMsgs');
-      return { lado: getComputedStyle(r).display !== 'none', campo: document.getElementById('biInput').closest('.right') === r, conversa: m.parentNode === r && /Resposta de teste/.test(m.textContent) && m.getClientRects().length > 0,
+      return { lado: getComputedStyle(r).display !== 'none' && r.getBoundingClientRect().right <= document.querySelector('.center').getBoundingClientRect().left + 1, campo: document.getElementById('biInput').closest('.right') === r, conversa: m.parentNode === r && /Resposta de teste/.test(m.textContent) && m.getClientRects().length > 0,
         pe: document.getElementById('prAsk').getClientRects().length }; })()`);
-    if (!rx.lado || !rx.campo || !rx.conversa || rx.pe) throw new Error('na receita do paciente, o assistente à direita: ' + JSON.stringify(rx));
+    if (!rx.lado || !rx.campo || !rx.conversa || rx.pe) throw new Error('na receita do paciente, o assistente à esquerda: ' + JSON.stringify(rx));
     // de volta ao Resumo, o campo no pé e a conversa embaixo do prontuário
     await ev(`(document.querySelector('#prTabs [data-tab=geral]').click(), 1)`);
     await ate(`document.getElementById('biInput').closest('#prAsk') !== null && document.getElementById('rpMsgs').parentNode === document.querySelector('#prView > .pr') && getComputedStyle(document.querySelector('.right')).display === 'none'`, 5000, 'o assistente de volta ao pé do prontuário');
@@ -741,7 +742,7 @@ const cenarios = [
     await ate(`!document.querySelector('.stage').classList.contains('prontuario')`, 10000, 'a home');
     const home = await ev(`(() => { const r = document.querySelector('.right'); return [document.getElementById('biInput').closest('.right') === r, document.getElementById('rpMsgs').parentNode === r].join(); })()`);
     if (home !== 'true,true') throw new Error('na home, o campo e a conversa não voltaram à coluna do chat: ' + home);
-    return 'sem a lateral; a pergunta com o paciente (só o id) e a resposta embaixo do prontuário; fora do impresso; à direita na receita do paciente; de volta na home';
+    return 'sem a lateral; a pergunta com o paciente (só o id) e a resposta embaixo do prontuário; fora do impresso; à esquerda na receita do paciente; de volta na home';
   }],
   // o "Iniciar consulta" flutuante (17/11): troca o controle por Transcrição | SOAP e grava; o X da barra cancela, apaga a gravação
   // no servidor e no navegador e volta ao Prontuário; nenhum trecho sobe depois

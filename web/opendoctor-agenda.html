@@ -2737,6 +2737,9 @@
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
     @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button{transition:none}}
+    /* na receita do paciente, o assistente fica à esquerda (entre o menu e a receita), com o traço do lado direito (18/12) */
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .center{order:2}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{order:1;box-shadow:inset -1px 0 0 var(--sb-border)}
     /* Expandir: sem o assistente na receita; o assistente volta no mesmo botão */
     .stage.prontuario.rx-cheia:has(#prMain[data-tab=prescricoes]) .right:not(.novo){display:none!important}
     .cs-notas{display:block;box-sizing:border-box;width:100%;min-height:320px;padding:0;border:0;outline:0;resize:none;background:none;
