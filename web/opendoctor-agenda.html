@@ -2858,7 +2858,8 @@
     .nav .nav-top + .nav-main{margin-top:4px}             /* teste (03/12): 20 do logo até o Novo, como do topo até o logo (eram 16) */
     .right.collapsed{display:none}
     /* 17/12 (pedido do usuário): sem o assistente à direita no prontuário; o prontuário ocupa a largura toda */
-    .stage.prontuario:not(.expanded) .right:not(.novo){display:none!important}   /* o cadastro de paciente (.novo, da Nova consulta) fica */
+    .stage.prontuario:not(.expanded):not(:has(#prMain[data-tab=prescricoes])) .right:not(.novo){display:none!important}   /* o cadastro de paciente (.novo, da Nova consulta) fica */
+    /* 18/12 (pedido do usuário): na receita do paciente, o assistente volta à direita (sobre o paciente aberto, como era no prontuário) */
     .pr-ask{display:none}
     .stage.prontuario:not(.expanded):not(.nova-cs) .center:not(:has(#prMain.consulta)):not(:has(#prMain[data-tab=prescricoes])) .pr-ask{display:block;position:absolute;left:50%;bottom:24px;z-index:6;
       transform:translateX(-50%);width:min(748px,calc(100% - 48px))}
@@ -12530,8 +12531,9 @@
       function desenha() {
         var on = stage.classList.contains('prontuario') && !stage.classList.contains('expanded');
         if (right.classList.contains('pr') !== on) right.classList.toggle('pr', on);
-        var pr = document.querySelector('#prView > .pr');
-        if (on && pr && campo && msgs) {
+        var pr = document.querySelector('#prView > .pr'), pm = document.getElementById('prMain');
+        var rx = !!pm && pm.getAttribute('data-tab') === 'prescricoes';   // na receita do paciente, o assistente fica à direita (18/12)
+        if (on && !rx && pr && campo && msgs) {
           if (msgs.parentNode !== pr) pr.appendChild(msgs);
           if (campo.parentNode !== pe) pe.appendChild(campo);
         } else if (campo && msgs && campo.parentNode !== right) {
@@ -12542,6 +12544,7 @@
         }
       }
       window.__prAskDesenha = desenha;
+      if (document.getElementById('prMain')) new MutationObserver(desenha).observe(document.getElementById('prMain'), { attributes: true, attributeFilter: ['data-tab'] });
       // no prontuário quem rola é a página: mensagem nova leva até ela; a resposta chegando, segue o fim se já estava lá
       var pvSegue = true, pvEl = document.getElementById('prView');
       if (pvEl) pvEl.addEventListener('scroll', function () { pvSegue = pvEl.scrollHeight - pvEl.scrollTop - pvEl.clientHeight < 160; }, { passive: true });
