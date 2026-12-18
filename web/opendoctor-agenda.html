@@ -2723,7 +2723,8 @@
     .rx-seg button{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:1px solid transparent;
       border-radius:24px;background:none;cursor:pointer;font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#666C6F;
       white-space:nowrap;transition:color .2s cubic-bezier(.2,.8,.2,1)}
-    .rx-seg button + button{padding:0 42px 0 25px}   /* o Controle: 25 depois do Simples e 42 até a ponta (255 o trilho, como no Figma) */
+    .rx-seg button + button{padding:0 33.5px}   /* o Controle: o mesmo espaço do Figma (25 + 42) dividido igual dos dois lados, para o texto
+                                                   ficar no meio da pílula branca quando ele está escolhido (18/12); o trilho continua com 255 */
     .rx-seg button:hover,.rx-seg button.on{color:#000}
     .rx-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     .rx-seg .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;
