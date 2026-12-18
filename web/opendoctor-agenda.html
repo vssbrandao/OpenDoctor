@@ -318,6 +318,7 @@
        canto 100, 8 de respiro; a lupa SF "magnifyingglass" Medium 14 (#444746, a cor do + do assistente) à esquerda; o campo com 10 de respiro e o botão #D3E3FD de
        60×48 com o + (16, traço 2 como a seta de enviar, #0842A0) à direita: "Adicionar medicamento" 16/24 Regular como o "Ask medical questions" e o cursor #0B57D0. A lista abre para cima */
     .rx-sec{min-height:calc(100vh - var(--rx-topo, 64px))}
+    .rxc-lista > li[hidden]{display:none!important}   /* o item da outra aba (Simples | Controlada) */
     .rx-sec > .fz{margin-top:auto;position:sticky;bottom:24px;z-index:5;padding-top:24px}
     #prView:has(.pr-panel[data-panel=prescricoes]:not([hidden])){padding-bottom:0}   /* a barra presa a 24 do pé (os 96 de baixo do prontuário contariam) */
     .rx-sec > .fz::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-24px;background:#fff;z-index:-1}
@@ -2690,6 +2691,19 @@
       background:#fff;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
     .cs-nav .seg-pill.sem-anim{transition:none}
     @media (prefers-reduced-motion:reduce){.cs-nav .seg-pill,.cs-nav button{transition:none}}
+    /* Simples | Controlada (18/12): no meio da barra do nome, só na receita; o desenho do .cs-nav */
+    .rx-seg{display:none}
+    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-seg{display:flex;position:absolute;top:5px;left:50%;transform:translateX(-50%);
+      height:42px;border-radius:24px;background:#F7F8F8}
+    .rx-seg button{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 48px;border:1px solid transparent;
+      border-radius:24px;background:none;cursor:pointer;font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#666C6F;
+      white-space:nowrap;transition:color .2s cubic-bezier(.2,.8,.2,1)}
+    .rx-seg button:hover,.rx-seg button.on{color:#000}
+    .rx-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
+    .rx-seg .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;
+      background:#fff;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+    .rx-seg .seg-pill.sem-anim{transition:none}
+    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button{transition:none}}
     .cs-notas{display:block;box-sizing:border-box;width:100%;min-height:320px;padding:0;border:0;outline:0;resize:none;background:none;
       font-family:var(--disp);font-size:16px;line-height:24px;color:#36373A;field-sizing:content}
     .cs-notas::placeholder{color:#9AA0A6}
@@ -10580,7 +10594,11 @@
         if (a.renal) out.push(['rn-w dose', 'Função renal: ' + a.renal]);
         if (a.repetido) out.push(['rn-w dose', 'Repetido na receita']);
         if (a.nome) out.push(['rn-w dose', a.nome]);
-        if (a.tipo !== 'simples' && !a.talao) out.push(['rx-tipo', (a.tipo === 'especial' ? 'Controle especial' + (a.lista ? ' (' + a.lista + ')' : '')
+        // Simples | Controlada (18/12): o médico escolhe a aba; o controlado que o app reconhece e ficou na Simples ganha o
+        // aviso âmbar (no papel ele sai na de controle especial de qualquer jeito)
+        if (a.tipo === 'especial' && !x.controlada && !a.talao) out.push(['rn-w dose', 'Controle especial' + (a.lista ? ' (' + a.lista + ')' : '') +
+                                                                          ': passe para Controlada (no papel sai na receita de controle especial, em 2 vias)']);
+        else if (a.tipo !== 'simples' && !a.talao) out.push(['rx-tipo', (a.tipo === 'especial' ? (a.lista ? 'Controle especial (' + a.lista + ')' : 'Controlada')
                                                                      : 'Antimicrobiano') + ': sai numa receita separada, em 2 vias']);
         return out;
       }
@@ -10669,7 +10687,14 @@
         var calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-        function cheios() { return op.itens().filter(function (x) { return (x.nome || '').trim(); }); }
+        // Simples | Controlada (18/12): a aba aberta. Cada item é de uma aba (controlada: true na Controlada); a lista mostra
+        // só a da aba, o novo entra nela e o Emitir emite só ela (a outra fica no rascunho). O antimicrobiano fica na Simples
+        var aba = 'simples';
+        function abaDe(x) { return x.controlada ? 'controlada' : 'simples'; }
+        function naAba(x) { if (aba === 'controlada') x.controlada = true; else delete x.controlada; return x; }
+        function poeAba(v) { aba = v === 'controlada' ? 'controlada' : 'simples'; conf.hidden = true; recado(''); desenha(); if (op.abaMudou) op.abaMudou(aba); }
+        function todos() { return op.itens().filter(function (x) { return (x.nome || '').trim(); }); }
+        function cheios() { return todos().filter(function (x) { return abaDe(x) === aba; }); }
         function nomeDose(x) { return [x.nome, x.dose].filter(Boolean).join(' '); }
         function anuncia(t) { sr.textContent = ''; setTimeout(function () { sr.textContent = t; }, 30); }
         function lista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
@@ -10730,10 +10755,10 @@
           [].slice.call(L.children).forEach(function (li) { if (its.indexOf(li._x) < 0) li.remove(); });
           its.forEach(function (x, i) {
             var n = nos.get(x); if (!n) { n = monta(x); nos.set(x, n); }
-            atualiza(n, x, can);
+            atualiza(n, x, can); n.li.hidden = abaDe(x) !== aba;
             if (L.children[i] !== n.li) L.insertBefore(n.li, L.children[i] || null);
           });
-          vazio.hidden = its.length > 0;
+          vazio.hidden = its.some(function (x) { return abaDe(x) === aba; });
           if (document.activeElement !== ori && ori.value !== op.orientacoes()) ori.value = op.orientacoes();
           ori.readOnly = !can; altura(ori);
           desenhaAvisos(); desenhaLinhas(can); desenhaAlergias(can); montaBarra(can);
@@ -10766,7 +10791,7 @@
           n.pos.classList.toggle('falta', !!x._falta && (!(x.posologia || '').trim() || lacuna(x)));
           n.qtd.classList.toggle('falta', !!x._falta && !(x.quantidade || '').trim());
           n.calc.hidden = !x._qcalc;
-          var c = x._av || {}, al = !!c.talao || (c.alergias || []).length > 0, dose = !al && !!(c.faixa || c.renal || c.repetido || c.nome);
+          var c = x._av || {}, al = !!c.talao || (c.alergias || []).length > 0, dose = !al && !!(c.faixa || c.renal || c.repetido || c.nome || (c.tipo === 'especial' && !x.controlada));
           n.chip.classList.toggle('al', al); n.chip.classList.toggle('dose', dose);     // a etiqueta: vermelha, âmbar ou azul
           n.chip.classList.toggle('tipo', !al && !dose && !!c.tipo && c.tipo !== 'simples');
           n.li.classList.remove('saindo');
@@ -10845,7 +10870,7 @@
         });
         function desenhaAvisos() {                        // a lista embaixo da folha: o aviso com o nome do remédio
           avl.innerHTML = '';
-          op.itens().forEach(function (x) { op.avisos(x).forEach(function (a) { avl.appendChild(el('div', a[0], nomeDose(x) + ': ' + a[1])); }); });
+          op.itens().forEach(function (x) { if (abaDe(x) === aba) op.avisos(x).forEach(function (a) { avl.appendChild(el('div', a[0], nomeDose(x) + ': ' + a[1])); }); });
           avl.hidden = !avl.children.length;
         }
 
@@ -10867,7 +10892,7 @@
         }
         function renova(y) {
           var x = { nome: y.nome, dose: y.dose || '', forma: y.forma || '', via: y.via || '', posologia: comContinuo(y.posologia), quantidade: y.quantidade || '',
-                    continuo: true, origem: 'anterior', fonte: '', ia: '' }, q = Receita.quantidade(x.posologia);
+                    continuo: true, origem: 'anterior', fonte: '', ia: '' }, q = Receita.quantidade(x.posologia); naAba(x);
           if (q) { x.quantidade = q.texto; x._qauto = x._qcalc = true; }
           op.itens().push(x); novo = x; return x;
         }
@@ -10973,13 +10998,13 @@
           function limpa() { clearTimeout(b.t); b.seq++; q.value = ''; b.res = null; b.linhas = []; b.confirma = -1; lis.innerHTML = ''; aberto(false); }
           function escolhe(k) {                           // o remédio entra na folha com a posologia para completar
             var r = b.linhas[k]; if (!r || !op.pode()) return;
-            if (r.ja) { limpa(); mostra('lista'); foco = r.ja; desenha(); return; }
+            if (r.ja) { limpa(); mostra('lista'); foco = r.ja; if (abaDe(r.ja) !== aba) poeAba(abaDe(r.ja)); else desenha(); return; }   // já está (na outra aba: vai para ela)
             if ((r.p.alergias || []).length && b.confirma !== k) {
               b.confirma = k; b.sel = k; desenhaPainel(); anuncia('Alergia registrada: ' + r.p.alergias.join(', ') + '. Enter de novo para adicionar mesmo assim.'); return;
             }
             var x = { nome: r.p.nome, dose: r.a.dose || '', forma: r.a.forma || '', via: viaDaForma(r.a.forma), posologia: '', quantidade: embalagem(r.a.quantidades),
                       continuo: false, origem: 'manual', fonte: '', ia: '' };
-            x._emb = r.a.quantidades || []; x._qauto = true; x._qcalc = false;
+            naAba(x); x._emb = r.a.quantidades || []; x._qauto = true; x._qcalc = false;
             x.posologia = ultima(x) || Receita.modelo(x.forma); x.continuo = continuo(x.posologia);
             var qc = Receita.quantidade(x.posologia); if (qc) { x.quantidade = qc.texto; x._qcalc = true; }
             op.itens().push(x); limpa(); mostra('lista'); novo = x; foco = x; op.mudou(); anuncia(nomeDose(x) + ' entrou na receita');
@@ -11010,7 +11035,7 @@
 
         // ----- o rodapé: o que vai sair, Emitir e a confirmação ali mesmo -----
         function tipos() {
-          var t = {}; cheios().forEach(function (x) { t[(x._av && x._av.tipo) || 'simples'] = 1; });
+          var t = {}; cheios().forEach(function (x) { t[x.controlada ? 'especial' : (x._av && x._av.tipo) || 'simples'] = 1; });
           return ['simples', 'especial', 'antimicrobiano'].filter(function (k) { return t[k]; });
         }
         function resumoTxt() {
@@ -11051,15 +11076,16 @@
           av.forEach(function (a) { conf.appendChild(el('div', a[0], a[1])); });
           var acts = el('div', 'rxc-conf-acts'), volta = el('button', 'rxc-bt', 'Voltar'), ok = el('button', 'rxc-bt esc', 'Emitir e imprimir');
           volta.type = ok.type = 'button'; ok.id = 'rxConfirma';
-          volta.addEventListener('click', fechaConf); ok.addEventListener('click', function () { if (!emitindo) op.emitir(cheios()); });
+          volta.addEventListener('click', fechaConf); ok.addEventListener('click', function () { if (!emitindo) op.emitir(cheios(), resto()); });
           acts.appendChild(volta); acts.appendChild(ok); conf.appendChild(acts);
           conf.hidden = false; pe.hidden = true; ok.focus();
         }
+        function resto() { return todos().filter(function (x) { return abaDe(x) !== aba; }); }   // a outra aba: fica no rascunho
         function fechaConf() { conf.hidden = true; pe.hidden = !op.pode() || !cheios().length; if (!pe.hidden) bEmite.focus(); }
         bEmite.addEventListener('click', pedeEmitir);
         conf.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); fechaConf(); } });
         raiz.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (conf.hidden || vista !== 'lista') pedeEmitir(); else if (!emitindo) op.emitir(cheios()); }
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (conf.hidden || vista !== 'lista') pedeEmitir(); else if (!emitindo) op.emitir(cheios(), resto()); }
         });
 
         return {
@@ -11067,7 +11093,9 @@
           estado: function (t) { st.textContent = t; },
           recado: recado,
           limpa: function () { if (barra) barra.limpa(); conf.hidden = true; foco = novo = confirmaSug = null; },
-          zera: function () {},
+          zera: function () { if (aba !== 'simples') poeAba('simples'); },
+          aba: function (v) { if (v && v !== aba) poeAba(v); return aba; },
+          naAba: naAba,
           fechaMenu: function () {},
           emitindo: function (sim) {
             emitindo = sim; bEmite.disabled = sim; var ok = $('rxConfirma');
@@ -11141,11 +11169,30 @@
                                      paciente: function () { return patient ? { id: patient.id, nome: patient.name || '', alergias: patient.allergies || '' } : null; },
                                      medico: function () { return medico; },
                                      sugestoes: function () { return RR.on ? sg || { st: 'carregando', itens: [] } : { st: 'off', itens: [] }; },
-                                     tem: rxHas,
+                                     tem: rxHas, abaMudou: rxSegSync,
                                      sugere: function (it) { sgPoe(it); rxChanged(); rx.vista('lista'); rx.foca(rxItems[rxItems.length - 1]); } });
 
       // ----- emitir: confere, separa por tipo, grava e imprime -----
-      function rxEmitir(itens) {                           // depois da confirmação no componente (o talão e o que falta ele já barrou)
+      // o Simples | Controlada no topo da receita (18/12), na barra do nome, com o desenho do Transcrição | SOAP | Anotações
+      var rxSeg = el('div', 'rx-seg'), rxSegPill = el('span', 'seg-pill sem-anim'), rxSegB = {};
+      rxSeg.setAttribute('role', 'tablist'); rxSeg.setAttribute('aria-label', 'Tipo de receita'); rxSeg.appendChild(rxSegPill);
+      [['simples', 'Simples'], ['controlada', 'Controlada']].forEach(function (p) {
+        var b = el('button', null, p[1]); b.type = 'button'; b.id = 'rxSeg-' + p[0]; b.setAttribute('role', 'tab');
+        b.addEventListener('click', function () { rx.aba(p[0]); });
+        rxSeg.appendChild(b); rxSegB[p[0]] = b;
+      });
+      $('prBarra').appendChild(rxSeg);
+      function rxSegSync() {
+        var a = rx.aba(), b = rxSegB[a];
+        Object.keys(rxSegB).forEach(function (k) { rxSegB[k].classList.toggle('on', k === a); rxSegB[k].setAttribute('aria-selected', k === a ? 'true' : 'false'); });
+        if (!b.offsetWidth) return;
+        rxSegPill.style.width = b.offsetWidth + 'px'; rxSegPill.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+        requestAnimationFrame(function () { rxSegPill.classList.remove('sem-anim'); });
+      }
+      if (window.ResizeObserver) new ResizeObserver(function () { rxSegPill.classList.add('sem-anim'); rxSegSync(); }).observe(rxSeg);
+      rxSegSync();
+
+      function rxEmitir(itens, resto) {                    // depois da confirmação no componente (o talão e o que falta ele já barrou)
         // o paciente, o rascunho e as orientações são os da hora do clique: trocou de paciente no meio, a receita sai
         // com o nome deste, e a oferta de atualizar as medicações em uso não vai para o outro
         var a = rxAberta, p = patient, ori = rxOrient, c = ctx;
@@ -11155,7 +11202,8 @@
         rxPersist().then(function () {
           if (!a.d) throw new Error('sem rascunho');
           // avulsa com a evolução já salva: o rascunho feito antes dela (sem consulta) sai ligado a ela
-          return api('POST', '/prontuario/receitas/' + a.d.id + '/emitir', { patient_id: p.id, itens: itens, orientacoes: ori,
+          // resto: a outra aba (Simples | Controlada), que não sai agora e fica num rascunho novo desta consulta
+          return api('POST', '/prontuario/receitas/' + a.d.id + '/emitir', { patient_id: p.id, itens: itens, resto: resto || [], orientacoes: ori,
                                                                              note_id: (c && !c.event_id && c.note_id) || null });
         }).then(function (res) {
           if (res.status === 409 && res.j.faltam) { diz('Para emitir, complete seus dados de médico (' + res.j.faltam.join(', ') + ').', true); return; }
@@ -11268,7 +11316,7 @@
           if (rxHas(x)) return;
           var y = Object.assign({}, x, { origem: 'anterior', fonte: '', ia: '', _av: null });
           if (y.continuo) { var q = Receita.quantidade(y.posologia); if (q) { y.quantidade = q.texto; y._qauto = y._qcalc = true; } }   // como o Renovar
-          rxItems.push(y);
+          rxItems.push(rx.naAba(y));                       // entra na aba aberta (Simples | Controlada)
         });
         rxChanged(); toast(lista.length === 1 ? lista[0].nome + ' na receita de hoje' : 'Itens na receita de hoje');
         if ($('prMain').getAttribute('data-tab') !== 'prescricoes') { setTab('prescricoes'); $('prView').scrollTop = 0; }   // a receita de hoje à vista
@@ -11393,7 +11441,7 @@
       }
       // mudança feita daqui (atualizar as em uso): as sugestões continuam valendo, sem gerar de novo
       function sgAceita() { if (sg && sg.st === 'pronto') sgKey = sgChaveAtual(); }
-      function sgPoe(it) { rxItems = rxItems.filter(function (x) { return !rxSame(x, it); }); rxItems.push(rxFrom(it)); }
+      function sgPoe(it) { rxItems = rxItems.filter(function (x) { return !rxSame(x, it); }); rxItems.push(rx.naAba(rxFrom(it))); }
       function rxMesmo(linha, nome) {                      // "Losartana 50 mg 12/12h" é a Losartana; "Insulina regular 10 UI" não é a NPH
         var k = function (t) {                             // sem a marca e sem o sal: "Glifage (cloridrato de metformina)" → metformina
           var s = norm(t), p = s.match(/\(([^)]+)\)/);

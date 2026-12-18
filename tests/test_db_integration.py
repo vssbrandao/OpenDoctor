@@ -244,6 +244,12 @@ def test_receitas_rascunho_emitida_cancelada(novo_usuario):
     assert [(x["tipo"], x["status"]) for x in out] == [("simples", "emitida"), ("especial", "emitida")] and out[0]["id"] == r["id"]
     assert [x["orientacoes"] for x in out] == ["Beber água", "Beber água"]              # vai em cada receita emitida
     assert db.emit_receita(ana, r["id"], [("simples", [])]) is None                     # emitida não emite de novo
+    r2 = db.create_receita(ana, p["id"], [{"nome": "Losartana"}, {"nome": "Dipirona"}])   # Simples | Controlada: a outra aba fica
+    db.emit_receita(ana, r2["id"], [("especial", [{"nome": "Losartana", "controlada": True}])], "Repouso", None, [{"nome": "Dipirona"}])
+    fica = [x for x in db.list_receitas(ana, p["id"]) if x["status"] == "rascunho"]
+    assert [(x["itens"], x["orientacoes"]) for x in fica] == [([{"nome": "Dipirona"}], "Repouso")]
+    assert db.get_receita(ana, r2["id"])["itens"][0]["controlada"] is True
+    db.delete_receita(ana, fica[0]["id"])
     assert db.update_receita(ana, r["id"], []) is None and db.delete_receita(ana, r["id"]) is None
     assert db.cancel_receita(beto, out[1]["id"], "x") is None
     c = db.cancel_receita(ana, out[1]["id"], "Dose errada")

@@ -196,6 +196,12 @@ def test_exemplo_tem_uma_receita_por_consulta():
     assert [x["nome"] for x in exemplo.receita_itens(len(exemplo.RECEITAS) - 1)] == [l.split(" ")[0] for l in exemplo.MEDICATIONS.split("\n")]
 
 
+def test_o_item_guarda_controlada_so_quando_verdadeiro():
+    assert pr.item_limpo({"nome": "Losartana", "controlada": True})["controlada"] is True
+    for v in (False, "true", 1, None):
+        assert "controlada" not in pr.item_limpo({"nome": "Losartana", "controlada": v})
+
+
 def test_o_item_guarda_a_forma():
     assert pr.item_limpo({"nome": "Amoxicilina", "dose": "500 mg", "forma": "cápsula"})["forma"] == "cápsula"
     assert pr.item_limpo({"nome": "Amoxicilina"})["forma"] == ""

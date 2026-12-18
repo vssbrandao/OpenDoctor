@@ -2753,7 +2753,9 @@ async def prontuario_receitas_busca(request: Request):
 async def prontuario_receita_emite(rid: str, request: Request):
     """Emite o rascunho (com os itens mandados, conferidos de novo aqui). Exige o patient_id da receita, e nome, CRM e
     UF do médico. O que pede Notificação de Receita (talão) não sai pelo app. Controle especial e antimicrobiano viram
-    receitas próprias. note_id: a evolução avulsa já escrita, para o rascunho feito antes dela (sem consulta)."""
+    receitas próprias. note_id: a evolução avulsa já escrita, para o rascunho feito antes dela (sem consulta).
+    resto (18/12): os itens da outra aba (Simples | Controlada), que não saem agora e continuam num rascunho novo da
+    mesma consulta, na mesma transação."""
     u, err = _auth_or_401(request)
     if err:
         return err
@@ -2770,10 +2772,11 @@ async def prontuario_receita_emite(rid: str, request: Request):
         n = await run_in_threadpool(db.get_note, u["id"], int(nid)) if str(nid).isdigit() else None
         if not n or n.get("patient_id") != r["patient_id"]:
             return JSONResponse({"error": "evolução inválida"}, status_code=400)
-    erro = prescricao.erro_itens(b.get("itens"))
+    erro = prescricao.erro_itens(b.get("itens")) or prescricao.erro_itens(b.get("resto"))
     if erro:
         return JSONResponse({"error": erro}, status_code=400)
     itens = prescricao.itens_limpos(b["itens"]) if isinstance(b.get("itens"), list) else r["itens"]
+    resto = prescricao.itens_limpos(b["resto"]) if isinstance(b.get("resto"), list) else []
     if not itens:
         return JSONResponse({"error": "receita sem itens"}, status_code=400)
     faltam = _faltam_medico(await run_in_threadpool(db.get_medico, u["id"]))
@@ -2786,7 +2789,7 @@ async def prontuario_receita_emite(rid: str, request: Request):
         return JSONResponse({"error": "exige Notificação de Receita (talão)", "talao": talao}, status_code=409)
     ori = prescricao.orientacoes_limpas(b["orientacoes"]) if "orientacoes" in b else None
     out = await run_in_threadpool(db.emit_receita, u["id"], r["id"], prescricao.grupos(itens, conf), ori,
-                                  int(nid) if nid is not None else None)
+                                  int(nid) if nid is not None else None, resto)
     if not out:
         return JSONResponse({"error": "receita já emitida"}, status_code=409)
     await run_in_threadpool(db.log_access, u["id"], "receita_emitida", p["id"], out[0]["note_id"])

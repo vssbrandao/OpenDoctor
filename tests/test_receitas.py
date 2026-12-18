@@ -81,6 +81,32 @@ def test_emitir_separa_por_tipo_e_trava(cli):
     assert cli.post(f"/prontuario/receitas/{rx['id']}/emitir", json={"patient_id": 7}).status_code == 409
 
 
+def test_controlada_escolhida_pelo_medico_e_so_a_aba_aberta_sai(cli):
+    """Simples | Controlada (18/12): o que o médico pôs na Controlada sai na de controle especial, mesmo fora da Portaria
+    344; o controlado reconhecido sem a marca também (a lei); o talão continua recusado. O resto (a outra aba) não sai:
+    fica num rascunho novo da mesma consulta, com as mesmas orientações."""
+    rx = nova(cli)
+    dip = {"nome": "Dipirona", "dose": "500 mg", "posologia": "1 comprimido se dor", "quantidade": "10 comprimidos"}
+    out = cli.post(f"/prontuario/receitas/{rx['id']}/emitir", json={
+        "patient_id": 7, "itens": [dict(LOS, controlada=True), {"nome": "Sertralina", "dose": "50 mg"}], "resto": [dip],
+        "orientacoes": "Beber água."}).json()["receitas"]
+    assert [(x["tipo"], [i["nome"] for i in x["itens"]]) for x in out] == [("especial", ["Losartana", "Sertralina"])]
+    assert out[0]["itens"][0]["controlada"] is True and "controlada" not in out[0]["itens"][1]
+    fica = [x for x in cli.get("/prontuario/receitas?patient_id=7").json()["receitas"] if x["status"] == "rascunho"]
+    assert [(x["note_id"], x["orientacoes"], [i["nome"] for i in x["itens"]]) for x in fica] == [(70, "Beber água.", ["Dipirona"])]
+    # talão marcado como controlada continua fora; o resto grande demais é recusado, não cortado
+    r = cli.post(f"/prontuario/receitas/{nova(cli)['id']}/emitir", json={"patient_id": 7, "itens": [{"nome": "Clonazepam", "dose": "2 mg", "controlada": True}]})
+    assert r.status_code == 409 and r.json()["talao"]
+    r = cli.post(f"/prontuario/receitas/{nova(cli)['id']}/emitir", json={"patient_id": 7, "resto": [dict(LOS, posologia="x" * 501)]})
+    assert r.status_code == 400
+
+
+def test_conferir_diz_o_tipo_com_a_escolha_do_medico(cli):
+    av = cli.post("/prontuario/receitas/conferir", json={"patient_id": 7, "itens": [
+        dict(LOS, controlada=True), {"nome": "Sertralina"}, {"nome": "Azitromicina", "controlada": False}]}).json()["avisos"]
+    assert [(a["tipo"], a["controle"]) for a in av] == [("especial", False), ("especial", True), ("antimicrobiano", False)]
+
+
 def test_receita_avulsa_feita_antes_da_evolucao_sai_ligada_a_ela(cli):
     """Prontuário avulso: o rascunho feito antes de a evolução existir (sem consulta) sai na evolução já escrita, com as
     receitas separadas. A consulta que a receita já tem fica; evolução de outro paciente não serve."""

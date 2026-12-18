@@ -13,7 +13,8 @@ A aba Prescrição do prontuário (seletor de cima) tem três partes (fases 1, 2
 - **Ciclo:** `rascunho` → `emitida` (não muda mais) → `cancelada`, com o motivo e a hora.
 - **Tipos:** `simples`, `especial` (controle especial) e `antimicrobiano`.
 - **Item:** remédio, dose, posologia, quantidade, via, uso contínuo, origem (`ia`, `uso`, `manual`, `anterior`,
-  `gravacao`), fonte e versão do prompt e do modelo, quando vem da IA. O servidor limpa cada item com
+  `gravacao`), fonte e versão do prompt e do modelo, quando vem da IA, e `controlada: true` quando o médico o pôs na
+  aba Controlada (só gravado quando verdadeiro; no `itens` jsonb, sem coluna nova). O servidor limpa cada item com
   `prescricao.item_limpo`.
 - **Consulta:** o rascunho é desta consulta (`event_id` da agenda ou `note_id` da evolução). Sem consulta, ou numa
   avulsa ainda não salva, fica sem os dois, e é a renovação sem consulta. Na avulsa, a receita feita antes da evolução
@@ -70,6 +71,8 @@ A aba Prescrição do prontuário (seletor de cima) tem três partes (fases 1, 2
   - exige nome, CRM e UF do médico;
   - recusa o que pede Notificação de Receita (talão);
   - separa controle especial e antimicrobiano em receitas próprias, emitidas juntas;
+  - `resto` (Simples | Controlada, 18/12): os itens da outra aba, que não saem agora. Ficam num rascunho novo da mesma
+    consulta, com as mesmas orientações, na mesma transação (`db.emit_receita`);
   - entra no registro de acessos.
 - `POST /prontuario/receitas/{id}/cancelar`: só emitida, com motivo; entra no registro de acessos.
 - `GET` e `PATCH /me/medico`: dados do médico e o papel da receita, A4 ou A5 (`web/opendoctor-configuracoes.html`).
@@ -82,13 +85,27 @@ A aba Prescrição do prontuário (seletor de cima) tem três partes (fases 1, 2
 - **Controle especial** (`app/data/controlados.tsv`, Portaria 344):
   - **C1, C5 e o adendo A2** (tramadol, codeína): receituário de controle especial em 2 vias, com comprador e
     fornecedor;
-  - **A, B e C2:** só avisam; precisam do talão e não saem pelo app.
+  - **A, B e C2:** só avisam; precisam do talão e não saem pelo app, nem marcados como Controlada.
+  - **Escolha do médico (18/12):** o item com `controlada` é `especial` mesmo fora da lista (o `tipo` de `conferir`;
+    `controle` diz se a Portaria o põe em controle especial). A marca só promove: o controlado reconhecido sem ela
+    continua saindo na de controle especial. Um antimicrobiano posto na Controlada sai na de controle especial.
 - **Antimicrobiano** (`app/data/antimicrobianos.tsv`, RDC 471/2021): 2 vias, válida por 10 dias.
 
 ### Tela: o componente Receita (`Receita(raiz, op)` em `web/opendoctor-agenda.html`)
 É o centro da aba. Tem poucas funções: busca, posologia, quantidade, avisos, tirar com Desfazer, emitir e imprimir e
 uso contínuo. Desde 15/11/2026 o visual segue a pasta da Sana (medida no navegador) e, para a barra de baixo, o Figma
 Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
+- **Simples | Controlada** (18/12, decisão do usuário): o controle no meio da barra do nome do paciente (`.rx-seg`, o
+  desenho do Transcrição | SOAP | Anotações: trilho #F7F8F8 de 42, pílula branca), só na receita. Abre na Simples (e
+  volta a ela ao trocar de paciente). O médico escolhe a aba:
+  - a lista mostra só os itens da aba; o remédio novo (busca, Renovar, Adicionar da IA, "Usar nesta consulta") entra
+    na aba aberta; o que já está na outra aba leva até ela;
+  - o que está na Controlada sai na receita de controle especial (2 vias, comprador e fornecedor), mesmo que o app não
+    o reconheça;
+  - o controlado que o app reconhece e ficou na Simples fica nela, com o aviso âmbar "passe para Controlada"; no papel
+    sai na de controle especial de qualquer jeito;
+  - o antimicrobiano fica na Simples na tela e sai na receita própria de 2 vias;
+  - **Emitir** emite só a aba aberta; a outra fica no rascunho (`resto` no emitir).
 - **Alergias do cadastro**, como os botões da Sana (vermelho com o ícone de aviso quando há).
 - **Receita | Sugestões** (pílulas de 36; a escolhida com fundo 5%), ao lado o estado do rascunho ("rascunho salvo") e,
   à direita, o **Emitir receita** preto. Embaixo, a linha de 5%.
@@ -266,6 +283,8 @@ continua no servidor, mas a tela não a usa mais.
 ## Pendências
 - **Médico revisor:** `controlados.tsv`, `antimicrobianos.tsv`, `ajuste_renal.tsv` e o prompt. É sugestão de conduta,
   perto da RDC 657/2022 da Anvisa.
+- **Médico revisor e advogado:** a Controlada imprime "Receituário de controle especial" para o que o médico escolher,
+  mesmo fora da Portaria 344 (decisão do usuário, 18/12).
 - **Advogado:** modelo de receita, assinatura digital (ICP-Brasil), RIPD e Política, incluindo o envio do perfil à IA.
 - **Produção:** as migrações 0014 (receitas) e 0015 (papel da receita) vão para produção só com o ok do usuário; no
   banco de testes já foram aplicadas.

@@ -281,6 +281,29 @@ const cenarios = [
     certo(f.length === 2 && f[0].startsWith('Receituário de controle especial') && id === 2, 'folhas: ' + f.join('|'));
     return '2 vias de controle especial';
   }],
+  ['Simples | Controlada: o médico escolhe a aba; a lista mostra só ela, o Emitir emite só ela e a outra fica no rascunho', async () => {
+    await abre(false);
+    const seg = await ev(`(() => { const r = document.querySelector('.rx-seg').getBoundingClientRect(); return [document.querySelector('.rx-seg .on').textContent, r.height, getComputedStyle(document.querySelector('.rx-seg')).display]; })()`);
+    certo(seg.join() === 'Simples,42,flex', 'abre na Simples: ' + seg);
+    await item('omeprazol 20', '1 cápsula em jejum', '30 cápsulas');
+    await ev(`document.getElementById('rxSeg-controlada').click()`);
+    await ate(`[...document.querySelectorAll('#rxBody .rx-row')].filter((l) => l.getClientRects().length).length === 0`, 3000, 'a Controlada começa vazia');
+    await item('losartana 50', '1 comprimido de 12/12 h', '60 comprimidos'); await salvo();
+    certo(await ev(`document.querySelector('#rxBody .rx-row:not([hidden]) .rx-n').textContent.startsWith('Losartana')`), 'na Controlada só a losartana');
+    await ate(`document.querySelector('.rxc-resumo').textContent === 'Sai 1 receita de controle especial (2 vias)'`, 6000, 'losartana sai na de controle especial');
+    await emite(); await ate(`window.__folhas !== null`, 8000, 'folhas');
+    const f = await ev(`window.__folhas`), id = await ev(n('#rxPrint .rx-id'));
+    certo(f.length === 2 && f.every((x) => x.startsWith('Receituário de controle especial')) && id === 2, 'folhas: ' + f.join('|'));
+    const api = await daApi();
+    certo(api.some((r) => r[0] === 'especial' && r[1] === 'emitida' && r[2].startsWith('Losartana')) &&
+          api.some((r) => r[1] === 'rascunho' && r[2].startsWith('Omeprazol')), 'o omeprazol ficou no rascunho: ' + JSON.stringify(api.map((r) => r.slice(0, 3))));
+    await ev(`document.getElementById('rxSeg-simples').click()`);
+    await ate(`[...document.querySelectorAll('#rxBody .rx-row')].filter((l) => l.getClientRects().length).map((l) => l.querySelector('.rx-n').textContent).join().startsWith('Omeprazol')`, 6000, 'o omeprazol continua na Simples');
+    // o controlado que o app reconhece, posto na Simples, fica nela com o aviso âmbar
+    await item('sertralina 50', '1 comprimido pela manhã', '30 comprimidos');
+    await ate(`[...document.querySelectorAll('.rxc-avisos .rn-w.dose')].some((a) => a.textContent.includes('passe para Controlada'))`, 6000, 'aviso de controle especial na Simples');
+    return 'Simples | Controlada';
+  }],
   ['histórico de receitas em uma lista só: a data embaixo do remédio, sem o cabeçalho de cada receita, sem Cancelar e sem 2ª via', async () => {
     await abre(); await ate(n('#rhList .rh-item') + ' > 0', 5000, 'histórico');
     const h = await ev(`(() => { const L = document.getElementById('rhList'), itens = [...L.querySelectorAll('.rh-item')];

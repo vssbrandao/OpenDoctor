@@ -252,7 +252,10 @@ def item_limpo(it):
         return None
     return {**{k: _txt(it.get(k), n) for k, n in LIMITE.items()}, "via": it.get("via") if it.get("via") in VIAS else "",
             "continuo": bool(it.get("continuo")), "origem": it.get("origem") if it.get("origem") in ORIGENS else "manual",
-            "fonte": _txt(it.get("fonte"), 240), "ia": _txt(it.get("ia"), 60)}
+            "fonte": _txt(it.get("fonte"), 240), "ia": _txt(it.get("ia"), 60),
+            # 18/12 (decisão do usuário): o médico pôs o remédio na aba Controlada; sai na receita de controle especial
+            # mesmo fora da Portaria 344. Só guardado quando verdadeiro (os itens antigos ficam iguais)
+            **({"controlada": True} if it.get("controlada") is True else {})}
 
 
 def itens_limpos(itens):
@@ -283,7 +286,9 @@ def orientacoes_limpas(t):
 def conferir(itens, alergias, tfg_=None):
     """Avisos de cada item: alergia (família e marca), dose fora da faixa usual, função renal, remédio repetido, nome
     fora da lista conhecida e o tipo de receita: simples, controle especial (2 vias) ou antimicrobiano (2 vias); o que
-    pede Notificação de Receita (talão) vem em "talao" e não é emitido pelo app."""
+    pede Notificação de Receita (talão) vem em "talao" e não é emitido pelo app. O item que o médico pôs na Controlada
+    ("controlada") é de controle especial mesmo fora da lista; "controle" diz se a Portaria 344 o põe em controle especial
+    (a tela avisa quando ele está na Simples: no papel ele sai na de controle especial de qualquer jeito)."""
     out = []
     for i, it in enumerate(itens):
         nome = it["nome"]
@@ -295,7 +300,8 @@ def conferir(itens, alergias, tfg_=None):
         out.append({"alergias": scribe.allergy_hits(nome, alergias), "faixa": list(odd[1]) if odd else None,
                     "renal": aviso_renal(nome, tfg_), "repetido": rep,
                     "nome": "" if st == "ok" else (f"Seria {sug}?" if sug else "Remédio fora da lista conhecida: confira o nome."),
-                    "tipo": "especial" if ctl and ctl[1] == "especial" else "antimicrobiano" if anti else "simples",
+                    "tipo": "especial" if it.get("controlada") or (ctl and ctl[1] == "especial") else "antimicrobiano" if anti else "simples",
+                    "controle": bool(ctl and ctl[1] == "especial"),
                     "lista": ctl[0] if ctl else "", "talao": TALAO.get(ctl[1], "") if ctl else ""})
     return out
 

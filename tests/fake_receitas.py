@@ -90,7 +90,7 @@ class FakeReceitas:
             return None
         return self.rx.pop(receita_id)["patient_id"]
 
-    def emit_receita(self, user_id, receita_id, grupos, orientacoes=None, note_id=None):
+    def emit_receita(self, user_id, receita_id, grupos, orientacoes=None, note_id=None, resto=None):
         r = self.rx.get(receita_id)
         if not r or r["user_id"] != user_id or r["status"] != "rascunho":
             return None
@@ -104,6 +104,9 @@ class FakeReceitas:
         for tipo, itens in grupos[1:]:
             out.append(self._pub(self._nova(user_id, r["patient_id"], itens, tipo, r["note_id"], r["event_id"], "emitida", agora,
                                             r["orientacoes"])))
+        if resto:                                                   # a outra aba fica num rascunho novo (18/12)
+            self._nova(user_id, r["patient_id"], [dict(i) for i in resto], "simples", r["note_id"], r["event_id"], "rascunho", None,
+                       r["orientacoes"])
         return out
 
     def rx_link_orphans(self, user_id, patient_id, receita_ids, note_id):   # (a evolução vem do salvar: é deste paciente)
