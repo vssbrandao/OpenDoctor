@@ -1378,6 +1378,7 @@
       box-shadow:0 10px 32px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);font-family:var(--disp)}
     .cs-pop::before{content:'';position:absolute;top:-7px;left:var(--cx,40px);width:16px;height:16px;margin-left:-8px;border-radius:3px;
       background:#fff;transform:rotate(45deg);box-shadow:-3px -3px 6px rgba(0,0,0,.04)}
+    .cs-pop.acima::before{top:auto;bottom:-7px;box-shadow:3px 3px 6px rgba(0,0,0,.06)}   /* acima do player do pé: a seta embaixo */
     .cs-pop-h{display:flex;align-items:baseline;gap:16px}
     .cs-pop-t{flex:1;min-width:0;font-weight:500;font-size:16px;line-height:24px;color:#071216}
     .cs-pop-tm{flex:none;font-weight:400;font-size:14px;line-height:20px;color:#5D5D5D}
@@ -1856,6 +1857,13 @@
     @media print{
       #rpMsgs,.pr-ask{display:none!important}         /* 17/12: a conversa com o assistente não sai no prontuário impresso */
       body.rxp > *{display:none!important}
+      body.cs-imprime > *{display:none!important}   /* o Baixar da Nova consulta: só a transcrição (18/12) */
+      body.cs-imprime > #csPrint{display:block!important;padding:14mm;font-family:var(--disp),Helvetica,Arial,sans-serif;color:#000}
+      #csPrint h1{margin:0;font-size:24px;line-height:28px;font-weight:700}
+      #csPrint .cs-pr-sub{margin:2mm 0 8mm;color:#444;font-size:13px}
+      #csPrint .cs-pr-fala{display:grid;grid-template-columns:16mm 1fr;gap:4mm;margin:0 0 4mm;break-inside:avoid}
+      #csPrint .cs-pr-h{color:#666;font-size:13px;line-height:22px}
+      #csPrint .cs-pr-fala p{margin:0;font-size:15px;line-height:22px}
       body.rxp > #rxPrint{display:block!important;font-family:var(--disp),Helvetica,Arial,sans-serif;color:#000}
       .rx-folha{break-after:page;page-break-after:always}
       .rx-folha:last-child{break-after:auto;page-break-after:auto}
@@ -2532,9 +2540,9 @@
     .pn-ncpop .nc-op.on{background:rgba(10,18,23,.05)}
     #pnModoM .nc-op-ico{width:20px;height:20px;color:#071216}       /* Presencial / Telemedicina: SF Semibold 15, como a sidebar */
     /* o coração do Presencial com 14 de altura, a do ícone do Paciente (o svg tem 0,5 de folga de cada lado: 14 × 17,3 / 16,3) */
-    #pnModoM [data-modo=presencial] .nc-op-ico svg,#pnModoI svg[viewBox^="-0.5 -0.5 18.67"]{width:auto;height:16.98px}   /* 16 de desenho: contorno, parece do tamanho do Paciente (cheio, 14) */
+    #pnModoM [data-modo=presencial] .nc-op-ico svg,#pnModoI svg[viewBox^="0 0 21.38"]{width:16.65px;height:11px}   /* SF "person.2.fill" (18/12, escolha do usuário entre 8): a altura do desenho das pessoas igual à do Paciente */
     /* o vídeo da Telemedicina na mesma escala do coração (16 / 16,3), na lista e no botão */
-    #pnModoM [data-modo=telemedicina] .nc-op-ico svg,#pnModoI svg[viewBox^="-0.5 -0.5 19.52"]{width:19.16px;height:13.14px}
+    #pnModoM [data-modo=telemedicina] .nc-op-ico svg,#pnModoI svg[viewBox^="-0.5 -0.5 19.52"]{width:16.04px;height:11px}   /* menor (18/12, pedido do usuário): a câmera do tamanho das pessoas */
     .pn-ncpop .nc-op-ico svg[viewBox="0 0 13 14"]{width:13px;height:14px}
     .stage.nova-cs .pn-top #pnBtnT{max-width:200px;overflow:hidden;text-overflow:ellipsis}
     .pn-dd .rc-devmenu{top:auto;bottom:calc(100% + 6px);left:0;right:auto}   /* a lista dos microfones abre para cima */
@@ -2694,6 +2702,41 @@
     /* Transcrição | SOAP | Anotações na Nova consulta (17/12): o mesmo controle do Chat | Consulta da home — no topo, a 12,
        no meio da área ao lado da sidebar, 42 de altura, trilho #F7F8F8 e a pílula branca que desliza até a aba */
     .cs-nav{display:none}
+    .rx-ics.cs-esq{display:none}
+    .rx-ics.cs-esq.on{display:flex;position:fixed;top:12px;left:calc(var(--navw, 0px) + 16px);z-index:60}
+    .cs-esq .cs-pac-dd{display:flex}
+    .cs-esq .cs-pac-dd .pn-pop{top:calc(100% + 8px);bottom:auto;left:-4px;right:auto}   /* a busca do paciente abre embaixo do ícone */
+    #csPac svg{width:13px;height:14px}
+    button.rx-ic#csPac{width:auto;gap:8px;padding:0 14px;font:500 14px/19.6px var(--disp);white-space:nowrap}   /* o ícone e "Paciente" ou o primeiro nome, na letra do Transcrição | SOAP e no cinza do X (18/12) */
+    #csPac .cs-pac-t{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+    button.rx-ic#csPac.tem{color:#000}
+    .rx-ics.cs-dir.on{left:auto;right:16px}
+    /* a fila da direita: Presencial | Baixar (18/12) */
+    .cs-dir-w{display:none}
+    .cs-dir-w.on{display:flex;align-items:center;gap:8px;position:fixed;top:12px;right:16px;z-index:60}
+    .cs-dir-w .rx-ics.cs-dir.on{position:static}
+    /* o player no pé, embaixo do Assinar, na largura do texto, por cima dele (fundo branco) */
+    .cs-flut > #csPlay{align-self:stretch;pointer-events:auto}
+    .cs-flut > .cs-flut-pe:not(:empty) + #csPlay{margin-top:16px}   /* 24 do Assinar ao player (8 do gap + 16), 18/12 */
+    .cs-dir .cs-modo-dd{display:flex;position:static}
+    .cs-dir .cs-modo-dd .pn-pop{top:calc(100% + 8px);bottom:auto;left:auto;right:0}   /* Presencial | Telemedicina abre embaixo, alinhada à direita da pílula */
+    button.rx-ic#csModo{width:auto;gap:8px;padding:0 14px;color:#000;font:500 14px/19.6px var(--disp);white-space:nowrap}   /* sempre há uma escolhida: em preto, como o paciente escolhido */
+    #csModo .cs-modo-i{display:flex;align-items:center}
+    #csModo .cs-modo-i svg{width:auto;height:11px}
+    body:has(#csDir.on) .stage.nova-cs .pn-box .pn-dd:has(#pnModo){display:none!important}
+    #csPrint{display:none}
+    /* janela mais estreita: degraus, um de cada vez, até nada encostar (csTopoCabe, 18/12) — o Transcrição | SOAP | Anotações
+       com 24 dos lados (era 48); o Presencial só com o ícone; o Paciente só com o ícone; o segmento com 16;
+       por fim o segmento sai do centro e fica no meio do espaço entre as pílulas. O nome continua no rótulo */
+    html.cs-ap1 .cs-nav.on button{padding:0 24px}
+    html.cs-ap3 #csModo .cs-modo-t{display:none}
+    html.cs-ap3 button.rx-ic#csModo{padding:0 12px}
+    html.cs-ap4 #csPac .cs-pac-t{display:none}
+    html.cs-ap4 button.rx-ic#csPac{padding:0 12px}
+    html.cs-ap5 .cs-nav.on button{padding:0 16px}
+    /* com a pílula no canto, o botão Paciente sai do painel da gravação (e o lugar dele também) */
+    body:has(#csEsq.on) .stage.nova-cs .pn-box .pn-dd:has(#pnBtn){display:none!important}
+    body:has(#csEsq.on) .cs-bar.meet .cs-slot-pac{display:none!important}
     .cs-nav.on{display:flex;position:fixed;top:12px;left:calc(var(--navw, 0px) + (100vw - var(--navw, 0px)) / 2);transform:translateX(-50%);
       height:42px;border-radius:24px;background:#F7F8F8;z-index:60}
     /* 48 de cada lado do texto e a largura da palavra, como o Pending | Waiting do Aurelia (de onde vieram os 149 e 145 do Chat | Consulta) */
@@ -3276,7 +3319,7 @@
               <button type="button" class="pn-ob" id="pnModo" aria-haspopup="menu" aria-expanded="false" aria-controls="pnModoM"><span class="pn-modo-i" id="pnModoI" aria-hidden="true"></span><span id="pnModoT">Presencial</span><svg class="chev" aria-hidden="true" width="16" height="16" viewBox="-4.07 -7.04 21.73 21.73" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.789 7.641C6.984 7.641 7.180 7.562 7.312 7.414L13.359 1.219C13.492 1.086 13.570 0.914 13.570 0.719C13.570 0.312 13.266 0.000 12.859 0.000C12.664 0.000 12.484 0.078 12.352 0.203L6.367 6.320L7.203 6.320L1.219 0.203C1.094 0.078 0.914 0.000 0.711 0.000C0.305 0.000 0.000 0.312 0.000 0.719C0.000 0.914 0.078 1.086 0.211 1.227L6.258 7.414C6.406 7.562 6.586 7.641 6.789 7.641Z" fill="currentColor"/></svg></button>
               <!-- como o seletor de paciente (20/11): ícone, nome e o ✓ na escolhida -->
               <div class="pn-pop nc-menu pn-ncpop pn-menu" id="pnModoM" role="menu" hidden>
-              <button type="button" class="nc-op" role="menuitemradio" data-modo="presencial"><span class="nc-op-ico"><svg aria-hidden="true" width="18.67" height="17.30" viewBox="-0.5 -0.5 18.67 17.30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.470 5.330C11.470 5.535 11.638 5.681 11.851 5.681L14.194 5.681L12.949 9.014C12.751 9.527 13.301 9.812 13.638 9.402L17.542 4.583C17.622 4.488 17.666 4.370 17.666 4.268C17.666 4.063 17.505 3.916 17.292 3.916L14.941 3.916L16.194 0.584C16.392 0.071 15.842 -0.215 15.498 0.196L11.602 5.015C11.514 5.110 11.470 5.227 11.470 5.330ZM12.195 10.098C11.125 11.709 9.587 13.108 7.625 14.419C7.566 14.463 7.522 14.485 7.500 14.485C7.471 14.485 7.427 14.463 7.368 14.419C4.270 12.361 1.707 9.556 1.707 7.058C1.707 5.271 2.893 4.063 4.490 4.063C5.771 4.063 6.475 4.817 6.936 5.498C7.141 5.791 7.288 5.901 7.500 5.901C7.705 5.901 7.837 5.784 8.057 5.498C8.540 4.832 9.229 4.063 10.503 4.063C10.649 4.063 10.796 4.070 10.928 4.092L12.107 2.649C11.653 2.488 11.162 2.400 10.657 2.400C9.236 2.400 8.145 3.037 7.500 3.990C6.848 3.045 5.757 2.400 4.336 2.400C1.919 2.400 0.000 4.304 0.000 7.073C0.000 10.208 2.637 13.313 6.702 15.950C6.973 16.126 7.288 16.294 7.500 16.294C7.705 16.294 8.020 16.126 8.291 15.950C10.767 14.361 12.905 12.449 13.989 10.413C13.367 10.896 12.539 10.640 12.195 10.098Z" fill="currentColor"/></svg></span><span class="nc-op-tx">Presencial</span><span class="nc-ok"></span></button>
+              <button type="button" class="nc-op" role="menuitemradio" data-modo="presencial"><span class="nc-op-ico"><svg aria-hidden="true" width="21.38" height="14.13" viewBox="0 0 21.38 14.13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.781 6.859C16.484 6.859 17.930 5.336 17.930 3.383C17.930 1.461 16.477 0.000 14.781 0.000C13.086 0.000 11.633 1.492 11.633 3.398C11.633 5.336 13.078 6.859 14.781 6.859ZM5.750 7.031C7.234 7.031 8.492 5.703 8.492 4.008C8.492 2.336 7.227 1.062 5.750 1.062C4.273 1.062 3.008 2.359 3.008 4.023C3.008 5.703 4.266 7.031 5.750 7.031ZM1.445 14.125L7.297 14.125C6.469 12.930 7.383 10.562 9.141 9.188C8.281 8.633 7.156 8.219 5.750 8.219C2.258 8.219 0.000 10.797 0.000 12.914C0.000 13.688 0.391 14.125 1.445 14.125ZM9.906 14.117L19.648 14.117C20.930 14.117 21.375 13.734 21.375 13.016C21.375 11.008 18.828 8.242 14.773 8.242C10.727 8.242 8.180 11.008 8.180 13.016C8.180 13.734 8.625 14.117 9.906 14.117Z" fill="currentColor"/></svg></span><span class="nc-op-tx">Presencial</span><span class="nc-ok"></span></button>
               <button type="button" class="nc-op" role="menuitemradio" data-modo="telemedicina"><span class="nc-op-ico"><svg aria-hidden="true" width="19.52" height="13.39" viewBox="-0.5 -0.5 19.52 13.39" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.040 12.385L10.635 12.385C12.568 12.385 13.667 11.301 13.667 9.419L13.667 8.621L16.223 10.789C16.597 11.104 16.970 11.316 17.351 11.316C18.040 11.316 18.516 10.825 18.516 10.078L18.516 2.373C18.516 1.626 18.040 1.135 17.351 1.135C16.970 1.135 16.597 1.348 16.223 1.663L13.667 3.831L13.667 2.974C13.667 1.091 12.568 0.000 10.635 0.000L3.040 0.000C1.157 0.000 0.000 1.091 0.000 2.974L0.000 9.500C0.000 11.375 1.099 12.385 3.040 12.385ZM3.303 10.928C2.190 10.928 1.560 10.327 1.560 9.185L1.560 3.208C1.560 2.036 2.190 1.458 3.303 1.458L10.364 1.458C11.477 1.458 12.107 2.065 12.107 3.208L12.107 9.185C12.107 10.327 11.462 10.928 10.364 10.928ZM16.772 9.456L13.667 6.929L13.667 5.522L16.772 2.996C16.831 2.952 16.875 2.922 16.934 2.922C17.014 2.922 17.051 2.981 17.051 3.069L17.051 9.382C17.051 9.470 17.014 9.529 16.934 9.529C16.875 9.529 16.831 9.492 16.772 9.456Z" fill="currentColor"/></svg></span><span class="nc-op-tx">Telemedicina</span><span class="nc-ok"></span></button>
               </div>
               </div>
@@ -7115,10 +7158,38 @@
         mo.observe($('prMain'), { attributes: true, attributeFilter: ['class'] });
         mo.observe($('prRec'), { childList: true, subtree: true });
       })();
+      window.addEventListener('resize', function () { csNavSync(); });   // a pílula do segmento acompanha a largura dos botões
+      // os degraus da barra de cima da consulta (18/12): fica no primeiro em que X | Paciente, o segmento e Presencial | Baixar
+      // cabem com 12 entre eles
+      function csTopoCabe(on) {
+        // as classes vão no <html>: as do <body> são observadas (csNavSync de novo) e a conta não pararia
+        var b = document.documentElement, cls = ['cs-ap1', 'cs-ap3', 'cs-ap4', 'cs-ap5'];
+        cls.forEach(function (c) { b.classList.remove(c); }); csNav.style.removeProperty('left');
+        if (!on || !$('csEsq') || !$('csDirW')) return;
+        var cabe = function () {
+          var e = $('csEsq').getBoundingClientRect(), n = csNav.getBoundingClientRect(), d = $('csDirW').getBoundingClientRect();
+          return e.right + 12 <= n.left && n.right + 12 <= d.left;
+        };
+        for (var i = 0; i < cls.length && !cabe(); i++) b.classList.add(cls[i]);
+        if (cabe()) return;
+        var e = $('csEsq').getBoundingClientRect(), d = $('csDirW').getBoundingClientRect();   // o meio do espaço que sobra
+        csNav.style.left = ((e.right + d.left) / 2) + 'px';
+      }
       function csNavSync() {
         if (!csNav) return;                                // chamado antes de o controle existir
         var on = stage.classList.contains('nova-cs') && $('prMain').classList.contains('consulta') && $('pnPend').hidden &&
                  !document.body.classList.contains('cs-auto') && !$('prRec').querySelector('.cs-bar.vn');   // a tela parada (o Gravar): o Chat | Consulta (17/12)
+        var esq = $('csEsq');                              // a pílula X | Paciente: só depois de começar a gravar, com este controle (18/12)
+        if (esq) esq.classList.toggle('on', on);
+        if ($('csDir')) $('csDir').classList.toggle('on', on);   // e a da direita (Presencial | Baixar)
+        // com as pílulas (18/12, pedido do usuário): o player desce para o pé, embaixo do Assinar / Adicionar adendo (que fica
+        // em cima dele). Sem elas, volta ao alto do cartão
+        var dw = $('csDirW'), pl = $('csPlay');
+        if (dw) {
+          dw.classList.toggle('on', on);
+          if (on && pl.parentNode !== $('csFlut')) $('csFlut').appendChild(pl);
+          else if (!on && pl.parentNode !== $('csCard')) $('csCard').insertBefore(pl, $('csCard').firstChild);
+        }
         var era = csNav.classList.contains('on'), pill = csNav.querySelector('.seg-pill');
         csNav.classList.toggle('on', on);
         [].forEach.call(csNav.querySelectorAll('button'), function (b) {
@@ -7126,6 +7197,7 @@
           b.classList.toggle('on', sel); b.setAttribute('aria-selected', sel ? 'true' : 'false');
           if (t === 'soap') b.classList.toggle('dot', $('csSeg').children[1].classList.contains('dot'));
         });
+        csTopoCabe(on);
         if (!on) return;
         if (!era) pill.classList.add('sem-anim');           // ao aparecer, a pílula já no lugar; depois desliza
         var b = csNav.querySelector('button.on'); if (b) { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
@@ -7564,9 +7636,12 @@
       function csPosPop() {                                // embaixo do player, dentro do cartão, com a seta apontando o marcador
         var box = $('csPop'), p = $('csPlay'); if (!box || !csPop || !p._grupoDe) return;
         var mk = (p._botoes || [])[p._grupoDe[csPop.i]]; if (!mk) return;
+        // o player no pé (Nova consulta com as pílulas, 18/12): o card abre acima dele, com a seta embaixo, no cartão
+        var pe = p.parentNode === $('csFlut'); if (box.parentNode !== $('csCard')) $('csCard').appendChild(box);
+        box.classList.toggle('acima', pe);
         var card = $('csCard').getBoundingClientRect(), pr = p.getBoundingClientRect(), mr = mk.getBoundingClientRect();
         var w = box.offsetWidth, cx = mr.left + mr.width / 2 - card.left, left = Math.max(8, Math.min(card.width - w - 8, cx - 44));
-        box.style.left = left + 'px'; box.style.top = (pr.bottom - card.top + 12) + 'px';
+        box.style.left = left + 'px'; box.style.top = (pe ? pr.top - card.top - 12 - box.offsetHeight : pr.bottom - card.top + 12) + 'px';
         box.style.setProperty('--cx', Math.max(24, Math.min(w - 24, cx - left)) + 'px');
       }
       window.addEventListener('resize', csPosPop);
@@ -11348,6 +11423,78 @@
       // o Expandir; o frasco saiu (18/12, pedido do usuário)
       var rxBtFecha = rxIcBt('rxFecha', '<svg aria-hidden="true" width="10.59" height="10.59" viewBox="0 0 10.59 10.59" fill="none"><path d="M1.483 10.336L5.296 6.531L9.101 10.336C9.429 10.664 9.999 10.672 10.335 10.336C10.671 10.000 10.663 9.430 10.335 9.102L6.530 5.289L10.335 1.484C10.663 1.156 10.671 0.586 10.335 0.250C9.999 -0.086 9.429 -0.078 9.101 0.250L5.296 4.055L1.483 0.242C1.155 -0.078 0.585 -0.086 0.249 0.250C-0.087 0.586 -0.079 1.156 0.249 1.484L4.054 5.289L0.249 9.102C-0.079 9.430 -0.087 10.000 0.249 10.336C0.585 10.672 1.155 10.664 1.483 10.336Z" fill="currentColor"/></svg>', 'Fechar', function () { $('prBack').click(); });
       rxTopoE.appendChild(rxIcs([rxBtFecha, rxBtCheia])); rxTopoE.appendChild(rxSeg);
+      // a mesma pílula à esquerda da Nova consulta, no canto de cima (18/12, pedido do usuário): o X fecha a consulta como sair
+      // pelo menu (a gravação pausa e continua quando o médico volta); o ícone de paciente abre a busca do paciente embaixo dele
+      // (a janelinha #pnPop muda para cá; o botão Paciente sai do painel da gravação). O nome do escolhido vai na dica
+      (function () {
+        var x = rxIcBt('csFecha', rxBtFecha.innerHTML, 'Fechar', function () { $('prBack').click(); });
+        var ico = $('pnBtn').querySelector('svg:not(.chev)').outerHTML.replace('fill="#071216"', 'fill="currentColor"');
+        var pac = rxIcBt('csPac', ico + '<span class="cs-pac-t">Paciente</span>', 'Paciente', function () { if (window.__pnToggle) window.__pnToggle(); });
+        pac.setAttribute('aria-haspopup', 'dialog'); pac.setAttribute('aria-expanded', 'false'); pac.setAttribute('aria-controls', 'pnPop');
+        var dd = el('div', 'pn-dd cs-pac-dd'); dd.appendChild(pac); dd.appendChild($('pnPop'));
+        var g = rxIcs([x, dd]); g.classList.add('cs-esq'); g.id = 'csEsq';
+        document.body.appendChild(g);
+        function sync() {
+          var t = $('pnBtnT'), nome = t && t.textContent.trim() && t.textContent.trim() !== 'Paciente' ? 'Paciente: ' + t.textContent.trim() : 'Paciente';
+          pac.disabled = !!$('pnBtn').disabled;
+          var pt = t && t.textContent.trim() || 'Paciente', pe = pac.querySelector('.cs-pac-t'); if (pe.textContent !== pt) pe.textContent = pt;   // "Paciente"; escolhido, o primeiro nome
+          pac.classList.toggle('tem', nome !== 'Paciente');   // escolhido: o ícone e o nome em preto
+          pac.setAttribute('aria-expanded', $('pnPop').hidden ? 'false' : 'true');
+          pac.removeAttribute('title'); pac.setAttribute('aria-label', nome);   // o nome já está escrito: sem a dica
+        }
+        new MutationObserver(sync).observe($('pnBtn'), { attributes: true, attributeFilter: ['disabled'], childList: true, characterData: true, subtree: true });
+        new MutationObserver(sync).observe($('pnPop'), { attributes: true, attributeFilter: ['hidden'] });
+        sync();
+        if (typeof csNavSync === 'function') csNavSync();
+      })();
+      // a pílula da direita da Nova consulta, ao gravar (18/12, pedido do usuário): Presencial (o ícone e a modalidade; abre a
+      // lista Presencial | Telemedicina embaixo, a #pnModoM muda para cá e o botão do painel sai) e Baixar (a transcrição até
+      // agora, em PDF pelo navegador: só as falas com o tempo; o arquivo "Transcrição dd-mm-aaaa", sem o paciente)
+      (function () {
+        var modo = rxIcBt('csModo', '<span class="cs-modo-i" aria-hidden="true"></span><span class="cs-modo-t">Presencial</span>', 'Presencial',
+          function () { $('pnModo').click(); });
+        modo.setAttribute('aria-haspopup', 'menu'); modo.setAttribute('aria-expanded', 'false'); modo.setAttribute('aria-controls', 'pnModoM');
+        var dd = el('div', 'pn-dd cs-modo-dd'); dd.appendChild(modo); dd.appendChild($('pnModoM'));
+        var baixa = rxIcBt('csBaixar', RXT.down, 'Baixar a transcrição', function () { csBaixa(); });
+        var g = rxIcs([dd, baixa]); g.classList.add('cs-esq', 'cs-dir'); g.id = 'csDir';
+        // a fila da direita (18/12), que o csNavSync liga e desliga
+        var w = el('div', 'cs-dir-w'); w.id = 'csDirW'; w.appendChild(g);
+        document.body.appendChild(w);
+        // mudou o que está nas pílulas (o nome do paciente, a modalidade): os degraus da barra de novo
+        var refaz = function () { if (typeof csNavSync === 'function') csNavSync(); };
+        [w, $('csEsq')].forEach(function (x) { if (x) new MutationObserver(refaz).observe(x, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }); });
+        function sync() {
+          var t = $('pnModoT') ? $('pnModoT').textContent.trim() : 'Presencial';
+          // só escreve o que mudou: a gravação mexe no painel a cada segundo, e cada escrita refaria os degraus da barra
+          var mt = modo.querySelector('.cs-modo-t'), mi = modo.querySelector('.cs-modo-i'), ih = $('pnModoI') ? $('pnModoI').innerHTML : '';
+          if (mt.textContent !== t) mt.textContent = t; modo.setAttribute('aria-label', 'Modalidade: ' + t);
+          if (mi.innerHTML !== ih) mi.innerHTML = ih;
+          modo.setAttribute('aria-expanded', $('pnModoM').hidden ? 'false' : 'true');
+        }
+        new MutationObserver(sync).observe($('pnModo'), { childList: true, characterData: true, subtree: true });
+        new MutationObserver(sync).observe($('pnModoM'), { attributes: true, attributeFilter: ['hidden'] });
+        new MutationObserver(sync).observe($('prRec'), { childList: true, subtree: true });
+        sync();
+        var pr = el('div', ''); pr.id = 'csPrint'; document.body.appendChild(pr);
+        function csBaixa() {
+          var falas = [].slice.call(document.querySelectorAll('#rcTx .rc-u'));   // sempre ativo (18/12): sem fala ainda, a folha diz isso
+          var d = new Date(), dd2 = function (n) { return (n < 10 ? '0' : '') + n; };
+          var dia = dd2(d.getDate()) + '/' + dd2(d.getMonth() + 1) + '/' + d.getFullYear();
+          pr.innerHTML = '';
+          pr.appendChild(el('h1', '', 'Transcrição da consulta'));
+          pr.appendChild(el('p', 'cs-pr-sub', dia + ' · ' + modo.querySelector('.cs-modo-t').textContent + ' · transcrição automática (IA), ainda não revisada'));
+          if (!falas.length) pr.appendChild(el('p', '', 'Ainda não há falas transcritas.'));
+          falas.forEach(function (u) {
+            var h = u.querySelector('.rc-h'), t = u.querySelector('.rc-t'), f = el('div', 'cs-pr-fala');
+            f.appendChild(el('span', 'cs-pr-h', h ? h.textContent : '')); f.appendChild(el('p', '', t ? t.textContent : ''));
+            pr.appendChild(f);
+          });
+          var tit = document.title; document.title = 'Transcrição ' + dia.replace(/\//g, '-');
+          document.body.classList.add('cs-imprime');
+          window.print();
+          document.body.classList.remove('cs-imprime'); document.title = tit; pr.innerHTML = '';
+        }
+      })();
       // o Histórico fica no Resumo › Prescrições; de lá, "Voltar à receita" traz de volta (a barra Prontuário | Prescrição saiu)
       var rxVolta = el('button', 'pr-ghost rx-volta', 'Voltar à receita'); rxVolta.type = 'button'; rxVolta.id = 'rxVolta'; rxVolta.hidden = true;
       rxVolta.addEventListener('click', function () { rxVolta.hidden = true; setTab('prescricoes'); $('prView').scrollTop = 0; });
@@ -11778,7 +11925,7 @@
         window.print(); prPrintFim();
       });
       window.addEventListener('beforeprint', function () {
-        if (prPrint || document.body.classList.contains('rxp') || !isOpen()) return;
+        if (prPrint || document.body.classList.contains('rxp') || document.body.classList.contains('cs-imprime') || !isOpen()) return;
         prPrepara();
       });
       window.addEventListener('afterprint', prPrintFim);
@@ -11948,6 +12095,7 @@
         $('pnIn').focus(); pnMostra();
       }
       $('pnBtn').addEventListener('click', function () { if ($('pnPop').hidden) pnAbre(); else pnFecha(); });
+      window.__pnToggle = function () { if ($('pnPop').hidden) pnAbre(); else pnFecha(); };   // o ícone de paciente da pílula de cima (18/12)
       // Presencial | Telemedicina (o que cada uma muda vem depois): por enquanto só a escolha, guardada na consulta (ctx)
       var MODOS = { presencial: 'Presencial', telemedicina: 'Telemedicina' };
       function pnModoFecha() { $('pnModoM').hidden = true; $('pnModo').setAttribute('aria-expanded', 'false'); }
@@ -11968,7 +12116,7 @@
       [].forEach.call($('pnModoM').querySelectorAll('[data-modo]'), function (b) {
         b.addEventListener('click', function () {
           if (ctx) { ctx.modalidade = b.getAttribute('data-modo'); persistCtx(); }
-          pnModoPoe(); pnModoFecha(); $('pnModo').focus();
+          pnModoPoe(); pnModoFecha(); ($('pnModo').getClientRects().length || !$('csModo') ? $('pnModo') : $('csModo')).focus();
         });
       });
       document.addEventListener('mousedown', function (e) {   // clique fora fecha as duas
@@ -12094,7 +12242,7 @@
         window.__novoPacienteDaConsulta(raw.split(/\s+/).filter(Boolean).join(' '), function (p) {
           PN.at = 0;                                       // a lista do campo volta a ser lida com ele
           if (ctx === my && isOpen()) pnEscolhe(p);
-        }, function (semFoco) { if (!semFoco && ctx === my && isOpen()) $('pnBtn').focus(); });
+        }, function (semFoco) { if (!semFoco && ctx === my && isOpen()) ($('pnBtn').getClientRects().length || !$('csPac') ? $('pnBtn') : $('csPac')).focus(); });
       }
       $('pnIn').addEventListener('focus', pnMostra);
       $('pnIn').addEventListener('input', pnMostra);

@@ -130,7 +130,7 @@ async function novaConsulta(naMesmaPagina) {
 }
 // "Selecionar paciente" (o botão do canto, 19/11): abre a busca embaixo dele
 async function abreBusca() {
-  if (await ev(`document.getElementById('pnPop').hidden`)) await clica('#pnBtn');
+  if (await ev(`document.getElementById('pnPop').hidden`)) await clica('#pnBtn, #csPac');   // 18/12: na Nova consulta, o ícone da pílula de cima
   await ate(`!document.getElementById('pnPop').hidden && document.activeElement === document.getElementById('pnIn')`, 5000, 'a busca do paciente aberta');
 }
 // a busca do paciente: digita, espera o paciente na lista e escolhe
