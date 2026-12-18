@@ -2694,9 +2694,9 @@
     /* Simples | Controlada (18/12): no meio da barra do nome, só na receita; o desenho do .cs-nav, a 12 do topo como ele e o Chat | Consulta */
     .center:has(#prMain[data-tab=prescricoes]) .pr-titulo{visibility:hidden}   /* na receita, sem o nome do paciente no topo (18/12) */
     /* a barra de cima da receita (Figma Concept 1472:6908, 18/12): à esquerda Expandir | exames e o Simples | Controle; à
-       direita Histórico | Imprimir | Baixar e o Prescrever preto. 16 do topo, 41 da esquerda, 16 da direita; botões de 42 */
+       direita Histórico | Imprimir | Baixar e o Prescrever preto. 16 do topo e 16 de cada lado (o Figma tinha 41 à esquerda; 18/12, pedido do usuário); botões de 42 */
     .rx-topo{display:none}
-    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:41px;right:16px;
+    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:16px;right:16px;
       align-items:center;justify-content:space-between;gap:8px}
     .rx-tg{display:flex;flex:none;align-items:center;gap:8px}
     .rx-ics{display:flex;align-items:center;gap:16px;height:42px;box-sizing:border-box;padding:0 16px;border-radius:24px;background:#F3F3F3}
