@@ -2705,6 +2705,15 @@
     button.rx-ic{cursor:pointer}
     button.rx-ic:hover:not(:disabled),button.rx-ic[aria-pressed=true]{color:#000}
     button.rx-ic:disabled{opacity:.4;cursor:default}
+    /* o hover de dentro (18/12, como o X do protótipo Aurelia: .grp button:hover): uma pílula interna 6% mais escura, 4 de folga
+       em cima e embaixo dentro da pílula de 42 (34 de alto, 36 de largo), em .15s; o tamanho dos botões não muda */
+    button.rx-ic{position:relative}
+    button.rx-ic::before{content:'';position:absolute;inset:-5px -8px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
+    button.rx-ic:hover:not(:disabled)::before{background:rgba(10,18,23,.06)}
+    button.rx-ic > svg{position:relative}
+    .rx-topo.mini button.rx-ic::before{inset:-5px -5px}
+    .rx-seg button:not(.on)::before{content:'';position:absolute;z-index:-1;inset:4px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
+    .rx-seg button:not(.on):hover::before{background:rgba(10,18,23,.06)}
     button.rx-ic:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
     .rx-ic svg{display:block;flex:none}
     .rx-div{flex:none;width:1px;height:16px;margin:0 -.5px;background:#D4D4D5}   /* o traço não ocupa largura (linha de 0 no Figma) */
@@ -2738,7 +2747,7 @@
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
-    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button{transition:none}}
+    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,.rx-seg button::before,button.rx-ic::before{transition:none}}
     /* na receita do paciente, o assistente fica à esquerda (entre o menu e a receita), com o traço do lado direito (18/12) */
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .center{order:2}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{order:1;box-shadow:inset -1px 0 0 var(--sb-border)}
@@ -2770,7 +2779,8 @@
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .rx-menu-bt{display:flex;align-items:center;justify-content:center;position:absolute;top:19px;left:15px;z-index:20;
       width:36px;height:36px;box-sizing:border-box;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer}
     .rx-menu-bt svg{width:20px;height:20px;flex:none;visibility:visible}
-    .rx-menu-bt:hover{background:rgba(0,0,0,.04)}
+    .rx-menu-bt{transition:background .15s;border-radius:1000px!important}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .rx-menu-bt:hover{background:rgba(10,18,23,.06)}   /* com o mesmo prefixo da regra de cima (o fundo transparente dela vencia) */
     .rx-menu-bt:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     .rx-acoes{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right:not(:has(> #rpMsgs.on)) > .rx-acoes{display:grid;grid-template-columns:244fr 233fr;gap:8px;position:absolute;left:24px;right:24px;
