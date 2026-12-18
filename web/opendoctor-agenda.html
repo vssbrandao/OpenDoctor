@@ -11336,20 +11336,20 @@
       document.querySelector('.right').appendChild(rxAcoes);
       var rxMenuBt = el('button', 'rx-menu-bt'); rxMenuBt.type = 'button'; rxMenuBt.setAttribute('aria-label', 'Abrir menu'); rxMenuBt.title = 'Abrir menu';
       rxMenuBt.innerHTML = $('navToggle').querySelector('svg').outerHTML;   // o mesmo ícone do botão do menu lateral
-      // aberto pelo ícone, o menu vem sempre inteiro (com os nomes), mesmo se estiver recolhido nas outras telas; ao fechar, volta
-      // como estava (sem mexer na preferência guardada)
+      // aberto pelo ícone, o menu vem sempre recolhido (só os ícones), mesmo se estiver inteiro nas outras telas; ao fechar,
+      // volta como estava (sem mexer na preferência guardada)
       var rxMenuRecolhido = false;
       rxMenuBt.addEventListener('click', function () {
         var st = document.querySelector('.stage'), nv = document.querySelector('.nav');
         rxMenuRecolhido = !!nv && nv.classList.contains('collapsed');
-        if (rxMenuRecolhido) { nv.classList.remove('collapsed'); st.classList.remove('nav-mini'); }
+        if (nv && !rxMenuRecolhido) { nv.classList.add('collapsed'); st.classList.add('nav-mini'); }
         st.classList.add('rx-menu');
       });
       // por cima: um clique fora do menu (ou Esc) o fecha
       function rxMenuFecha(foco) {
         var st = document.querySelector('.stage'), nv = document.querySelector('.nav'); if (!st.classList.contains('rx-menu')) return;
         st.classList.remove('rx-menu');
-        if (rxMenuRecolhido && nv) { nv.classList.add('collapsed'); st.classList.add('nav-mini'); } rxMenuRecolhido = false;
+        if (!rxMenuRecolhido && nv) { nv.classList.remove('collapsed'); st.classList.remove('nav-mini'); } rxMenuRecolhido = false;
         if (foco) rxMenuBt.focus();
       }
       // um item do menu leva a outra tela: fecha o modo por cima (e o menu volta a ficar como estava)
