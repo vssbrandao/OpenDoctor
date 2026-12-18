@@ -11336,9 +11336,24 @@
       document.querySelector('.right').appendChild(rxAcoes);
       var rxMenuBt = el('button', 'rx-menu-bt'); rxMenuBt.type = 'button'; rxMenuBt.setAttribute('aria-label', 'Abrir menu'); rxMenuBt.title = 'Abrir menu';
       rxMenuBt.innerHTML = $('navToggle').querySelector('svg').outerHTML;   // o mesmo ícone do botão do menu lateral
-      rxMenuBt.addEventListener('click', function () { document.querySelector('.stage').classList.add('rx-menu'); });
+      // aberto pelo ícone, o menu vem sempre inteiro (com os nomes), mesmo se estiver recolhido nas outras telas; ao fechar, volta
+      // como estava (sem mexer na preferência guardada)
+      var rxMenuRecolhido = false;
+      rxMenuBt.addEventListener('click', function () {
+        var st = document.querySelector('.stage'), nv = document.querySelector('.nav');
+        rxMenuRecolhido = !!nv && nv.classList.contains('collapsed');
+        if (rxMenuRecolhido) { nv.classList.remove('collapsed'); st.classList.remove('nav-mini'); }
+        st.classList.add('rx-menu');
+      });
       // por cima: um clique fora do menu (ou Esc) o fecha
-      function rxMenuFecha(foco) { var st = document.querySelector('.stage'); if (!st.classList.contains('rx-menu')) return; st.classList.remove('rx-menu'); if (foco) rxMenuBt.focus(); }
+      function rxMenuFecha(foco) {
+        var st = document.querySelector('.stage'), nv = document.querySelector('.nav'); if (!st.classList.contains('rx-menu')) return;
+        st.classList.remove('rx-menu');
+        if (rxMenuRecolhido && nv) { nv.classList.add('collapsed'); st.classList.add('nav-mini'); } rxMenuRecolhido = false;
+        if (foco) rxMenuBt.focus();
+      }
+      // um item do menu leva a outra tela: fecha o modo por cima (e o menu volta a ficar como estava)
+      document.querySelector('.nav').addEventListener('click', function (e) { if (e.target.closest('.item, [data-href]')) setTimeout(function () { rxMenuFecha(false); }, 0); });
       document.addEventListener('pointerdown', function (e) {
         if (!document.querySelector('.stage').classList.contains('rx-menu') || $('prMain').getAttribute('data-tab') !== 'prescricoes') return;
         if (e.target.closest('.nav') || e.target.closest('.rx-menu-bt')) return;
@@ -11352,7 +11367,7 @@
       $('navToggle').addEventListener('click', function (e) {
         var st = document.querySelector('.stage');
         if (!st.classList.contains('rx-menu') || $('prMain').getAttribute('data-tab') !== 'prescricoes' || !st.classList.contains('prontuario')) return;
-        e.stopImmediatePropagation(); st.classList.remove('rx-menu'); rxMenuBt.focus();
+        e.stopImmediatePropagation(); rxMenuFecha(true);
       }, true);
       // as receitas da última emissão (as de uma vez saem juntas: simples, controle especial, antimicrobiano), de novo no
       // papel como 2ª via. Baixar: a mesma folha, com o nome do arquivo "Receita dd-mm-aaaa" (Salvar como PDF do navegador)
