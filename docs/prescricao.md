@@ -104,8 +104,10 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   Prescrições), Imprimir e Baixar (a última emissão, de novo no papel como 2ª via; o Baixar é a mesma folha com o nome
   "Receita dd-mm-aaaa" para o Salvar como PDF do navegador; apagados sem receita emitida) e o **Prescrever** preto
   (#071216), que é o antigo Emitir receita (`#rxEmit`). Ícones: SF Symbols Medium por `scripts/sf_symbols.swift`.
-  Coluna mais estreita: degraus `estreita`, `mini` (sem o frasco, pílulas mais justas) e `mini2` (sem Histórico |
-  Imprimir | Baixar), o primeiro em que os dois grupos cabem (`rxTopoSync`). Do Histórico, "Voltar à receita" (`#rxVolta`)
+  Depois do Prescrever, o X (`#rxFecha`) fecha a receita como o voltar do prontuário. Coluna mais estreita: degraus
+  `estreita` e `mini` (pílulas mais justas); nenhum ícone some (18/12): se ainda não cabe, o assistente ao lado cede o que
+  falta (`--rx-falta`, até 300 de largura) e só abaixo disso (tela muito estreita) o `mini2` tira Histórico | Imprimir |
+  Baixar (`rxTopoSync`). Do Histórico, "Voltar à receita" (`#rxVolta`)
   traz de volta. O rascunho da outra aba volta na resposta do emitir (`rascunho`) e a página o liga à evolução avulsa
   quando ela é salva, como as emitidas.
 - **Simples | Controle** (18/12, decisão do usuário; no código, a aba `controlada`). Abre na Simples (e volta a ela ao

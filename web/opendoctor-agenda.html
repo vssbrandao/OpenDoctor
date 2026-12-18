@@ -2737,7 +2737,9 @@
     .rx-topo.mini .rx-ics{gap:10px;padding:0 12px}
     .rx-topo.mini .rx-seg button{padding:0 12px}
     .rx-topo.mini #rxEmit{padding:0 16px}
-    .rx-topo.mini .rx-div:has(+ .rx-vial),.rx-topo.mini .rx-vial{display:none}
+    /* nenhum ícone some (18/12, pedido do usuário): se nem o mini cabe, o assistente ao lado estreita (--rx-falta, até 300);
+       só se nem assim couber (tela muito estreita) os ícones da direita saem, para a barra nunca se sobrepor */
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{min-width:max(300px, calc(520px - var(--rx-falta, 0px)));max-width:calc(720px - var(--rx-falta, 0px))}
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
@@ -2748,7 +2750,7 @@
     /* versão (18/12, Figma Concept 790:4775): o assistente da receita como um painel cinza #F5F5F5 de 533, sem o cabeçalho;
        embaixo, os atalhos (Calcular dose pediátrica, Estimar eGFR: cartões brancos de 138, canto 24) e o campo num cartão
        branco (canto 24, 24 em cima e 27 embaixo), o campo #F3F3F3 de 56 (canto 28) com o + e o enviar cinza #C5C6C7 */
-    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{flex:none;width:533px;min-width:0;max-width:none;background:#F5F5F5;box-shadow:none}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{flex:none;width:max(300px, calc(533px - var(--rx-falta, 0px)));min-width:0;max-width:none;background:#F5F5F5;box-shadow:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-head{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right::before{content:'';position:absolute;left:24px;right:24px;bottom:24px;height:calc(var(--bi-h, 56px) + 51px);
       border-radius:24px;background:#fff;box-shadow:0 2px 21px rgba(0,0,0,.02);pointer-events:none}
@@ -11347,12 +11349,15 @@
         rxBtImp.disabled = rxBtPdf.disabled = nada;
         // os degraus: o Figma; estreita (16 da esquerda, 24 nos textos); mini; mini2. Fica no primeiro em que os dois grupos cabem
         var w = rxTopo.clientWidth; if (!w) return;
-        rxTopo.classList.remove('estreita', 'mini', 'mini2');
-        ['estreita', 'mini', 'mini2'].some(function (c) {
-          if (rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 <= rxTopo.clientWidth) return true;
-          if (c === 'mini2') rxTopo.classList.add('mini');
-          rxTopo.classList.add(c); return false;
-        });
+        var st = document.querySelector('.stage'), cabe = function () { return rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 <= rxTopo.clientWidth; };
+        rxTopo.classList.remove('estreita', 'mini', 'mini2'); st.style.removeProperty('--rx-falta');
+        if (cabe()) return;
+        rxTopo.classList.add('estreita'); if (cabe()) return;
+        rxTopo.classList.add('mini'); if (cabe()) return;
+        // nenhum ícone some: o assistente cede o que falta (o CSS segura em 300); a conta parte do tamanho sem ceder, então não oscila
+        var falta = Math.ceil(rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 - rxTopo.clientWidth);
+        st.style.setProperty('--rx-falta', Math.min(falta, 420) + 'px');
+        if (!cabe()) rxTopo.classList.add('mini2');
       }
       if (window.ResizeObserver) new ResizeObserver(rxTopoSync).observe($('prBarra'));
       function rxSegSync() {
