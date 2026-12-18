@@ -328,7 +328,7 @@
       display:flex;align-items:center;justify-content:center}
     .rx-sec .fz-mais svg{width:16px;height:16px;overflow:visible}
     .rx-sec .fz-lupa{flex:none;display:flex;align-items:center;margin-left:14px;color:#444746}   /* a cor do + do assistente (#biPlus) */
-    .rx-sec .fz-lupa svg{width:13.5px;height:13.62px}   /* o SF no tamanho exportado */
+    .rx-sec .fz-lupa svg{width:17.36px;height:17.51px}   /* o SF de 18 (o de 14 ficava pequeno; 18/12, pedido do usuário) */
     .rx-sec .fz-in{padding:0 10px;font-family:var(--disp);font-weight:400;font-size:16px;line-height:24px;color:#071216;caret-color:#0B57D0}   /* igual ao "Ask medical questions" (.bi-input) */
     .rx-sec .fz-in::placeholder{color:var(--ink2);opacity:1}
     .rx-sec .fz-pan{top:auto;bottom:72px}
@@ -2699,6 +2699,15 @@
     .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:16px;right:16px;
       align-items:center;justify-content:space-between;gap:8px}
     .rx-tg{display:flex;flex:none;align-items:center;gap:8px}
+    /* o grupo da esquerda pode encolher só pelo nome do paciente (reticências); o resto mantém o tamanho */
+    .rx-topo > .rx-tg:first-child{flex:0 1 auto;min-width:0}
+    .rx-tg > .rx-ics,.rx-tg > .rx-seg{flex:none}
+    /* o nome como o cabeçalho do Aurelia (.d-t): 16 depois do segmento, nome 500 14/19.6 #0A1217 e a idade 400 a 60% embaixo */
+    .rx-nome{flex:0 1 auto;min-width:0;margin-left:8px;display:flex;flex-direction:column;font-family:var(--disp);font-size:14px;line-height:19.6px;letter-spacing:.128px;color:#0A1217}
+    .rx-nome b,.rx-nome span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rx-nome b{font-weight:500}
+    .rx-nome span{font-weight:400;color:rgba(10,18,23,.6)}
+    .rx-nome span[hidden],.rx-topo.sem-nome .rx-nome{display:none}
     .rx-ics{display:flex;align-items:center;gap:16px;height:42px;box-sizing:border-box;padding:0 16px;border-radius:24px;background:#F3F3F3}
     .rx-ic{display:flex;align-items:center;justify-content:center;width:20px;height:24px;padding:0;border:0;border-radius:6px;background:none;
       color:#666C6F;flex:none}
@@ -6805,6 +6814,8 @@
         $('prName').textContent = name; $('prAvatar').textContent = initials(name);
         $('prTitulo').textContent = name;                 // a barra de cima (18/12)
         var p = patient || {};
+        var rxN = document.getElementById('rxNome');      // na receita, depois do Simples | Controle
+        if (rxN) { rxN.firstChild.textContent = name; rxN.lastChild.textContent = p.birth_date ? age(p.birth_date) : ''; rxN.lastChild.hidden = !p.birth_date; rxN.title = name; }
         $('prSub').textContent = p.birth_date ? age(p.birth_date) : ''; $('prSub').hidden = !p.birth_date;   // só a idade embaixo do nome
         var miss = patient && !p.birth_date;               // sem nascimento não dá para diferenciar homônimos
         $('prEditBtn').textContent = miss ? 'Completar cadastro' : 'Editar cadastro';
@@ -11300,6 +11311,10 @@
       // o Expandir; o frasco saiu (18/12, pedido do usuário)
       var rxBtFecha = rxIcBt('rxFecha', '<svg aria-hidden="true" width="10.59" height="10.59" viewBox="0 0 10.59 10.59" fill="none"><path d="M1.483 10.336L5.296 6.531L9.101 10.336C9.429 10.664 9.999 10.672 10.335 10.336C10.671 10.000 10.663 9.430 10.335 9.102L6.530 5.289L10.335 1.484C10.663 1.156 10.671 0.586 10.335 0.250C9.999 -0.086 9.429 -0.078 9.101 0.250L5.296 4.055L1.483 0.242C1.155 -0.078 0.585 -0.086 0.249 0.250C-0.087 0.586 -0.079 1.156 0.249 1.484L4.054 5.289L0.249 9.102C-0.079 9.430 -0.087 10.000 0.249 10.336C0.585 10.672 1.155 10.664 1.483 10.336Z" fill="currentColor"/></svg>', 'Fechar', function () { $('prBack').click(); });
       rxTopoE.appendChild(rxIcs([rxBtFecha, rxBtCheia])); rxTopoE.appendChild(rxSeg);
+      // o paciente depois do segmento, como o cabeçalho do Aurelia (.d-t: o nome 500 e, embaixo, a idade a 60%); preenchido no renderHeader
+      var rxNome = el('div', 'rx-nome'); rxNome.id = 'rxNome';
+      rxNome.appendChild(el('b', null, '')); rxNome.appendChild(el('span', null, ''));
+      rxTopoE.appendChild(rxNome);
       // o Histórico fica no Resumo › Prescrições; de lá, "Voltar à receita" traz de volta (a barra Prontuário | Prescrição saiu)
       var rxVolta = el('button', 'pr-ghost rx-volta', 'Voltar à receita'); rxVolta.type = 'button'; rxVolta.id = 'rxVolta'; rxVolta.hidden = true;
       rxVolta.addEventListener('click', function () { rxVolta.hidden = true; setTab('prescricoes'); $('prView').scrollTop = 0; });
@@ -11351,15 +11366,23 @@
         rxBtImp.disabled = rxBtPdf.disabled = nada;
         // os degraus: o Figma; estreita (16 da esquerda, 24 nos textos); mini; mini2. Fica no primeiro em que os dois grupos cabem
         var w = rxTopo.clientWidth; if (!w) return;
-        var st = document.querySelector('.stage'), cabe = function () { return rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 <= rxTopo.clientWidth; };
-        rxTopo.classList.remove('estreita', 'mini', 'mini2'); st.style.removeProperty('--rx-falta');
+        // a conta usa o tamanho próprio de cada peça (o grupo da esquerda encolhe pelo nome): a pílula, o segmento e, do nome do
+        // paciente, até 120 (o resto dele sai com reticências)
+        var st = document.querySelector('.stage');
+        var precisa = function () {
+          var nome = Math.max(rxNome.firstChild.scrollWidth, rxNome.lastChild.hidden ? 0 : rxNome.lastChild.scrollWidth);
+          return rxTopoE.firstChild.offsetWidth + 8 + rxSeg.offsetWidth + (nome ? 16 + Math.min(nome, 120) : 0) + 8 + rxTopoD.offsetWidth;
+        };
+        var cabe = function () { return precisa() <= rxTopo.clientWidth; };
+        rxTopo.classList.remove('estreita', 'mini', 'mini2', 'sem-nome'); st.style.removeProperty('--rx-falta');
         if (cabe()) return;
         rxTopo.classList.add('estreita'); if (cabe()) return;
         rxTopo.classList.add('mini'); if (cabe()) return;
         // nenhum ícone some: o assistente cede o que falta (o CSS segura em 300); a conta parte do tamanho sem ceder, então não oscila
-        var falta = Math.ceil(rxTopoE.offsetWidth + rxTopoD.offsetWidth + 8 - rxTopo.clientWidth);
+        var falta = Math.ceil(precisa() - rxTopo.clientWidth);
         st.style.setProperty('--rx-falta', Math.min(falta, 420) + 'px');
         if (!cabe()) rxTopo.classList.add('mini2');
+        rxTopo.classList.toggle('sem-nome', !cabe());     // tela muito estreita: antes sobrepor, o nome sai
       }
       if (window.ResizeObserver) new ResizeObserver(rxTopoSync).observe($('prBarra'));
       function rxSegSync() {
