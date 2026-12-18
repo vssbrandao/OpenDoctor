@@ -5754,6 +5754,8 @@
           } else if (ev === 'insufficient') {
             started = true; insufficient = true;
             bodyEl.className = 'ai-body'; bodyEl.textContent = JSON.parse(data).text;
+            // a barra (útil/não útil, ouvir, copiar) também no fim da resposta sem base ou fora do escopo; só age no navegador
+            if (!wrap.querySelector('.ai-actions')) addActions(wrap, function () { return bodyEl.textContent; });
           } else if (ev === 'failed') {
             if (!fullText) devolveAnexos();                  // falhou antes de a resposta começar: os anexos voltam
             started = true;
