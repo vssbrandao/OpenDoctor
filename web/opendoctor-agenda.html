@@ -2699,6 +2699,11 @@
     .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:16px;right:16px;
       align-items:center;justify-content:space-between;gap:8px}
     .rx-tg{display:flex;flex:none;align-items:center;gap:8px}
+    /* o X de fechar depois do Prescrever: círculo cinza de 42, como as pílulas, com o xmark do SF (Medium, 16) */
+    .rx-fecha{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;
+      background:#F3F3F3;color:#666C6F;cursor:pointer}
+    .rx-fecha:hover{color:#000}
+    .rx-fecha:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
     .rx-ics{display:flex;align-items:center;gap:16px;height:42px;box-sizing:border-box;padding:0 16px;border-radius:24px;background:#F3F3F3}
     .rx-ic{display:flex;align-items:center;justify-content:center;width:20px;height:24px;padding:0;border:0;border-radius:6px;background:none;
       color:#666C6F;flex:none}
@@ -11294,6 +11299,11 @@
       var rxBtImp = rxIcBt('rxImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
       var rxBtPdf = rxIcBt('rxPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
       rxTopoD.appendChild(rxIcs([rxBtHist, rxBtImp, rxBtPdf])); rxTopoD.appendChild(rx.botaoEmitir);
+      // o X depois do Prescrever (18/12, pedido do usuário): fecha a receita como o "voltar" do prontuário (Agenda, Pacientes ou Prescrições)
+      var rxBtFecha = el('button', 'rx-fecha'); rxBtFecha.type = 'button'; rxBtFecha.id = 'rxFecha';
+      rxBtFecha.innerHTML = '<svg aria-hidden="true" width="10.59" height="10.59" viewBox="0 0 10.59 10.59" fill="none"><path d="M1.483 10.336L5.296 6.531L9.101 10.336C9.429 10.664 9.999 10.672 10.335 10.336C10.671 10.000 10.663 9.430 10.335 9.102L6.530 5.289L10.335 1.484C10.663 1.156 10.671 0.586 10.335 0.250C9.999 -0.086 9.429 -0.078 9.101 0.250L5.296 4.055L1.483 0.242C1.155 -0.078 0.585 -0.086 0.249 0.250C-0.087 0.586 -0.079 1.156 0.249 1.484L4.054 5.289L0.249 9.102C-0.079 9.430 -0.087 10.000 0.249 10.336C0.585 10.672 1.155 10.664 1.483 10.336Z" fill="currentColor"/></svg>'; rxBtFecha.setAttribute('aria-label', 'Fechar'); rxBtFecha.title = 'Fechar';
+      rxBtFecha.addEventListener('click', function () { $('prBack').click(); });
+      rxTopoD.appendChild(rxBtFecha);
       rxTopo.appendChild(rxTopoE); rxTopo.appendChild(rxTopoD);
       $('prBarra').appendChild(rxTopo);
       // versão (Figma 790:4775): os ícones do campo do Figma (só no assistente da receita, pelo CSS) e os atalhos
