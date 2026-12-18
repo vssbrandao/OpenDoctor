@@ -2390,6 +2390,13 @@
     /* na bolha da pergunta: os mesmos cartões, sem o x; sem texto, só os cartões (sem o fundo da bolha) */
     .msg-anexos{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
     .msg-user .msg-anexos + .msg-txt{margin-top:12px}
+    /* pergunta longa: até 12 linhas, com reticências, e "Mostrar mais" dentro do balão (como o ChatGPT, medido 18/12:
+       botão 16/24 na cor do texto, 6 abaixo, seta 16 a 4 do texto) */
+    .msg-user .msg-txt.corta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;line-clamp:12;overflow:hidden}
+    .msg-user .msg-mais{display:flex;align-items:center;gap:4px;margin:6px 0 0;padding:0;border:0;background:none;
+      font:inherit;font-size:16px;line-height:24px;color:inherit;cursor:pointer}
+    .msg-user .msg-mais svg{width:16px;height:16px;flex:none}
+    .msg-user .msg-mais[aria-expanded=true] svg{transform:rotate(180deg)}
     .msg-user.so-anexo{background:none!important;padding:0!important}   /* vence o padding das bolhas do New chat */
     /* o paciente da conversa embaixo do campo do New chat, como o "Create" da Sana (pedido do usuário, 16/11; o "Todos" do
        alto e o "Convidar" saíram): sem fundo, o ícone cinza e o texto 14, a 8 do campo e alinhado ao + (acompanha o campo
@@ -5686,6 +5693,31 @@
         }));
       }
       // a bolha da pergunta: os cartões (sem o x) em cima e o texto embaixo; sem texto, só os cartões
+      // pergunta com mais de 12 linhas: corta com reticências e põe "Mostrar mais" (abre e fecha); confere de novo quando a
+      // largura do balão muda (assistente expandido, janela) e só depois de o balão aparecer na tela
+      var SETA_MAIS = '<svg width="20" height="21" viewBox="0 0 20 21" fill="none" aria-hidden="true"><path d="M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z" fill="currentColor" stroke="currentColor" stroke-width="0.6"/></svg>';
+      function cortaPergunta(el, tx) {
+        var bt = null;
+        tx.classList.add('corta');
+        function confere() {
+          if (!tx.getClientRects().length) return;
+          if (bt && bt.getAttribute('aria-expanded') === 'true') return;            // aberta: fica como o médico deixou
+          var passa = tx.scrollHeight > tx.clientHeight + 1;
+          if (passa && !bt) {
+            bt = document.createElement('button'); bt.type = 'button'; bt.className = 'msg-mais'; bt.setAttribute('aria-expanded', 'false');
+            bt.innerHTML = '<span>Mostrar mais</span>' + SETA_MAIS;
+            bt.addEventListener('click', function () {
+              var abre = bt.getAttribute('aria-expanded') !== 'true';
+              bt.setAttribute('aria-expanded', abre ? 'true' : 'false');
+              tx.classList.toggle('corta', !abre);
+              bt.firstChild.textContent = abre ? 'Mostrar menos' : 'Mostrar mais';
+            });
+            el.appendChild(bt);
+          } else if (!passa && bt) { bt.remove(); bt = null; }
+        }
+        if (window.ResizeObserver) new ResizeObserver(confere).observe(tx);
+        requestAnimationFrame(confere);
+      }
       function bolhaUser(text, anexos) {
         var el = addMsg('msg-user', '');
         if (anexos && anexos.length) {
@@ -5693,7 +5725,7 @@
           anexos.forEach(function (a) { fila.appendChild(cartaoAnexo(a, null)); if (a.url) urlsBolha.push(a.url); });
           el.appendChild(fila);
         }
-        if (text) { var tx = document.createElement('div'); tx.className = 'msg-txt'; tx.textContent = text; el.appendChild(tx); }
+        if (text) { var tx = document.createElement('div'); tx.className = 'msg-txt'; tx.textContent = text; el.appendChild(tx); cortaPergunta(el, tx); }
         else if (anexos && anexos.length) el.classList.add('so-anexo');
         msgs.scrollTop = msgs.scrollHeight;
         return el;
