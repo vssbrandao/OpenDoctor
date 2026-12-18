@@ -100,7 +100,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
 - **A barra de cima** (18/12, Figma Concept 1472:6908; `.rx-topo` na barra do nome, que na receita fica sem o nome):
   16 do topo, 41 da esquerda e 16 da direita, botões de 42 (com o menu e o assistente abertos, 16 da esquerda e 24 de
   cada lado do texto). À esquerda, a pílula #F3F3F3 com o X (`#rxFecha`: fecha a receita como o voltar do prontuário)
-  e o Expandir (esconde o assistente; de novo, ele volta) — o frasco dos exames saiu (18/12) —, e o **Simples | Controle**, seguido do paciente como o cabeçalho do Aurelia (`#rxNome`: o nome e, embaixo, a idade; com reticências se faltar espaço — a conta da barra guarda até 120 para ele). À direita, Histórico (Resumo ›
+  e o Expandir (esconde o assistente; de novo, ele volta) — o frasco dos exames saiu (18/12) —, e o **Simples | Controle**. À direita, Histórico (Resumo ›
   Prescrições), Imprimir e Baixar (a última emissão, de novo no papel como 2ª via; o Baixar é a mesma folha com o nome
   "Receita dd-mm-aaaa" para o Salvar como PDF do navegador; apagados sem receita emitida) e o **Prescrever** preto
   (#071216), que é o antigo Emitir receita (`#rxEmit`). Ícones: SF Symbols Medium por `scripts/sf_symbols.swift`.
