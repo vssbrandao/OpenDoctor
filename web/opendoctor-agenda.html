@@ -2765,7 +2765,10 @@
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .bi-plus svg{width:18px;height:18px}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .bi-send,.stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .big-input.multi .bi-send{order:0;margin-left:0;width:60px;height:48px;background:#D3E3FD}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .big-input.tem-anexo .bi-anexos{flex:none;padding:16px 16px 0;margin:0}
-    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-msgs{bottom:calc(var(--bi-h, 148px) + 48px)}
+    /* 18/12: a coluna do assistente na receita também é o .pr, e o `.pr > #rpMsgs` (conversa no pé do prontuário) tirava as
+       margens e a rolagem: aqui a conversa segue a grade do campo e dos atalhos (28 de cada lado) e rola acima do campo */
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-msgs{position:absolute;left:0;right:0;top:0;bottom:calc(var(--bi-h, 148px) + 48px);padding:76px 28px 24px;overflow-y:auto;overflow-x:hidden}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-msgs .msg-user{background:#fff}   /* o balão da pergunta branco sobre o cinza do painel */
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .stage.prontuario.rx-aperto:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right:not(.novo){display:none!important}
     .rx-volta{margin:0 0 12px}
