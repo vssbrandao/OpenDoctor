@@ -2692,19 +2692,44 @@
     .cs-nav .seg-pill.sem-anim{transition:none}
     @media (prefers-reduced-motion:reduce){.cs-nav .seg-pill,.cs-nav button{transition:none}}
     /* Simples | Controlada (18/12): no meio da barra do nome, só na receita; o desenho do .cs-nav, a 12 do topo como ele e o Chat | Consulta */
-    .rx-seg{display:none}
     .center:has(#prMain[data-tab=prescricoes]) .pr-titulo{visibility:hidden}   /* na receita, sem o nome do paciente no topo (18/12) */
-    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-seg{display:flex;position:absolute;top:12px;left:50%;transform:translateX(-50%);
-      height:42px;border-radius:24px;background:#F7F8F8}
-    .rx-seg button{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 48px;border:1px solid transparent;
+    /* a barra de cima da receita (Figma Concept 1472:6908, 18/12): à esquerda Expandir | exames e o Simples | Controle; à
+       direita Histórico | Imprimir | Baixar e o Prescrever preto. 16 do topo, 41 da esquerda, 16 da direita; botões de 42 */
+    .rx-topo{display:none}
+    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo{display:flex;position:absolute;top:16px;left:41px;right:16px;
+      align-items:center;justify-content:space-between;gap:8px}
+    .rx-tg{display:flex;align-items:center;gap:8px;min-width:0}
+    .rx-ics{display:flex;align-items:center;gap:16px;height:42px;box-sizing:border-box;padding:0 16px;border-radius:24px;background:#F3F3F3}
+    .rx-ic{display:flex;align-items:center;justify-content:center;width:20px;height:24px;padding:0;border:0;border-radius:6px;background:none;
+      color:#666C6F;flex:none}
+    button.rx-ic{cursor:pointer}
+    button.rx-ic:hover:not(:disabled),button.rx-ic[aria-pressed=true]{color:#000}
+    button.rx-ic:disabled{opacity:.4;cursor:default}
+    button.rx-ic:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
+    .rx-ic svg{display:block;flex:none}
+    .rx-div{flex:none;width:1px;height:16px;margin:0 -.5px;background:#D4D4D5}   /* o traço não ocupa largura (linha de 0 no Figma) */
+    .rx-seg{position:relative;display:flex;height:42px;border-radius:24px;background:#F3F3F3}
+    .rx-seg button{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:1px solid transparent;
       border-radius:24px;background:none;cursor:pointer;font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#666C6F;
       white-space:nowrap;transition:color .2s cubic-bezier(.2,.8,.2,1)}
+    .rx-seg button + button{padding:0 42px 0 25px}   /* o Controle: 25 depois do Simples e 42 até a ponta (255 o trilho, como no Figma) */
     .rx-seg button:hover,.rx-seg button.on{color:#000}
     .rx-seg button:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     .rx-seg .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;
       background:#fff;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
     .rx-seg .seg-pill.sem-anim{transition:none}
+    .rx-topo #rxEmit{flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:0;border-radius:24px;background:#071216;cursor:pointer;
+      font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#fff;white-space:nowrap}
+    .rx-topo #rxEmit:hover:not(:disabled){background:#000}
+    .rx-topo #rxEmit:disabled,.rx-topo #rxEmit.vazio{opacity:.4;cursor:default}
+    .rx-topo #rxEmit:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
+    /* a coluna do meio estreita (menu e assistente abertos): os mesmos botões, 24 de cada lado do texto e 16 da esquerda */
+    .center:has(#prMain[data-tab=prescricoes]) .pr-barra .rx-topo.estreita{left:16px}
+    .rx-topo.estreita .rx-seg button{padding:0 24px}
+    .rx-topo.estreita #rxEmit{padding:0 24px}
     @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button{transition:none}}
+    /* Expandir: sem o assistente na receita; o assistente volta no mesmo botão */
+    .stage.prontuario.rx-cheia:has(#prMain[data-tab=prescricoes]) .right:not(.novo){display:none!important}
     .cs-notas{display:block;box-sizing:border-box;width:100%;min-height:320px;padding:0;border:0;outline:0;resize:none;background:none;
       font-family:var(--disp);font-size:16px;line-height:24px;color:#36373A;field-sizing:content}
     .cs-notas::placeholder{color:#9AA0A6}
@@ -10650,7 +10675,7 @@
         var resumo = el('span', 'rxc-resumo'), bEmite = el('button', 'rxc-bt esc'), conf = el('div', 'rxc-conf'), sync = el('div', 'rx-sync'), sr = el('div', 'rxc-sr');
         var bloco1 = el('div', 'rxc-card'), bloco2 = el('div', 'rxc-card');
         st.id = 'rxSt'; L.id = 'rxBody'; nova.id = 'rxNew'; msg.id = 'rxMsg'; sync.id = 'rxSync'; bEmite.id = 'rxEmit'; bEmite.type = 'button';
-        bEmite.innerHTML = '<span class="pr-ini-in">Emitir receita</span>';   // teste (14/12): igual ao Gravar (moldura branca, pílula preta)
+        bEmite.className = ''; bEmite.textContent = 'Prescrever';   // 18/12: o Prescrever preto da barra de cima (a página o põe lá); emite a aba aberta
         msg.setAttribute('role', 'status'); sr.setAttribute('aria-live', 'polite'); L.setAttribute('aria-label', 'Remédios da receita');
         ori.rows = 1; ori.maxLength = 1000; ori.placeholder = 'Orientações ao paciente, se houver (ex.: beber bastante água).'; ori.setAttribute('aria-label', 'Orientações ao paciente');
         msg.hidden = conf.hidden = pe.hidden = sync.hidden = true;
@@ -10764,7 +10789,7 @@
           ori.readOnly = !can; altura(ori);
           desenhaAvisos(); desenhaLinhas(can); desenhaAlergias(can); montaBarra(can);
           sugVazio.hidden = !linhas1.hidden;
-          pe.hidden = !can || !cheios().length || !conf.hidden;
+          pe.hidden = true; bEmite.classList.toggle('vazio', !can || !cheios().length);   // o Emitir saiu de baixo: é o Prescrever de cima
           resumo.textContent = resumoTxt();
           if (novo) { var nv = nos.get(novo); novo = null; if (nv && !calma) { nv.li.classList.remove('novo'); void nv.li.offsetWidth; nv.li.classList.add('novo'); } }
           if (foco) {
@@ -11082,7 +11107,7 @@
           conf.hidden = false; pe.hidden = true; ok.focus();
         }
         function resto() { return todos().filter(function (x) { return abaDe(x) !== aba; }); }   // a outra aba: fica no rascunho
-        function fechaConf() { conf.hidden = true; pe.hidden = !op.pode() || !cheios().length; if (!pe.hidden) bEmite.focus(); }
+        function fechaConf() { conf.hidden = true; if (op.pode() && cheios().length) bEmite.focus(); }
         bEmite.addEventListener('click', pedeEmitir);
         conf.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); fechaConf(); } });
         raiz.addEventListener('keydown', function (e) {
@@ -11096,6 +11121,7 @@
           limpa: function () { if (barra) barra.limpa(); conf.hidden = true; foco = novo = confirmaSug = null; },
           zera: function () { if (aba !== 'simples') poeAba('simples'); },
           aba: function (v) { if (v && v !== aba) poeAba(v); return aba; },
+          botaoEmitir: bEmite,
           naAba: naAba,
           fechaMenu: function () {},
           emitindo: function (sim) {
@@ -11177,12 +11203,60 @@
       // o Simples | Controlada no topo da receita (18/12), na barra do nome, com o desenho do Transcrição | SOAP | Anotações
       var rxSeg = el('div', 'rx-seg'), rxSegPill = el('span', 'seg-pill sem-anim'), rxSegB = {};
       rxSeg.setAttribute('role', 'tablist'); rxSeg.setAttribute('aria-label', 'Tipo de receita'); rxSeg.appendChild(rxSegPill);
-      [['simples', 'Simples'], ['controlada', 'Controlada']].forEach(function (p) {
+      [['simples', 'Simples'], ['controlada', 'Controle']].forEach(function (p) {
         var b = el('button', null, p[1]); b.type = 'button'; b.id = 'rxSeg-' + p[0]; b.setAttribute('role', 'tab');
         b.addEventListener('click', function () { rx.aba(p[0]); });
         rxSeg.appendChild(b); rxSegB[p[0]] = b;
       });
-      $('prBarra').appendChild(rxSeg);
+      // a barra de cima da receita (Figma 1472:6908): Expandir | exames, Simples | Controle ... Histórico | Imprimir | Baixar, Prescrever
+      var RXT = { expand: '<svg aria-hidden="true" width="20.87" height="14.44" viewBox="0 0 20.87 14.44" fill="none"><path d="M1.204 0.017C0.440 0.017 0.017 0.473 0.017 1.204L0.000 5.063C0.000 5.495 0.307 5.819 0.730 5.819C1.162 5.819 1.461 5.470 1.444 5.072L1.428 3.984L1.287 2.274L3.113 4.200L4.507 5.611C4.657 5.769 4.839 5.844 5.039 5.852C5.487 5.844 5.844 5.512 5.844 5.063C5.844 4.856 5.761 4.665 5.611 4.507L4.217 3.113L2.291 1.295L3.984 1.428L5.072 1.453C5.495 1.461 5.827 1.154 5.819 0.722C5.827 0.307 5.520 0.000 5.072 0.000ZM18.386 6.425L20.013 6.425L20.013 3.279C20.013 1.901 19.000 0.921 17.506 0.921L8.027 0.921L8.027 2.482L17.249 2.482C17.955 2.482 18.386 2.938 18.386 3.586ZM12.841 13.580L12.841 12.020L3.619 12.020C2.914 12.020 2.490 11.563 2.490 10.924L2.490 8.292L0.855 8.292L0.855 11.223C0.855 12.609 1.868 13.580 3.362 13.580ZM15.796 14.435L19.665 14.427C20.428 14.418 20.852 13.962 20.852 13.231L20.868 9.372C20.868 8.948 20.561 8.616 20.138 8.616C19.706 8.616 19.407 8.965 19.416 9.363L19.440 10.451L19.582 12.161L17.755 10.235L16.361 8.824C16.211 8.666 16.029 8.591 15.830 8.583C15.381 8.591 15.024 8.923 15.024 9.372C15.024 9.579 15.107 9.770 15.257 9.928L16.651 11.322L18.569 13.140L16.884 13.007L15.796 12.982C15.373 12.974 15.041 13.281 15.041 13.713C15.041 14.128 15.340 14.435 15.796 14.435Z" fill="currentColor"/></svg>',
+                  vial: '<svg aria-hidden="true" width="10.3" height="17.85" viewBox="0 0 10.3 17.85" fill="none"><path d="M0.000 15.330C0.000 16.846 0.989 17.842 2.476 17.842L7.815 17.842C9.302 17.842 10.291 16.846 10.291 15.330L10.291 7.068C10.291 5.574 9.331 4.585 7.881 4.556L7.881 3.596C8.577 3.501 8.979 3.003 8.979 2.227L8.979 1.384C8.979 0.520 8.481 0.000 7.632 0.000L2.659 0.000C1.809 0.000 1.304 0.520 1.304 1.384L1.304 2.227C1.304 3.003 1.714 3.501 2.410 3.596L2.410 4.556C0.952 4.585 0.000 5.574 0.000 7.068ZM2.556 2.124L2.556 1.479C2.556 1.318 2.651 1.208 2.827 1.208L7.493 1.208C7.661 1.208 7.764 1.318 7.764 1.479L7.764 2.124C7.764 2.292 7.661 2.395 7.493 2.395L2.827 2.395C2.651 2.395 2.556 2.292 2.556 2.124ZM3.582 4.556L3.582 3.611L6.709 3.611L6.709 4.556ZM1.326 15.315L1.326 7.083C1.326 6.357 1.794 5.889 2.534 5.889L7.749 5.889C8.489 5.889 8.965 6.357 8.965 7.083L8.965 15.315C8.965 16.047 8.489 16.523 7.749 16.523L2.534 16.523C1.794 16.523 1.326 16.047 1.326 15.315ZM2.439 11.675C2.439 12.004 2.659 12.224 2.981 12.224L4.124 12.224L4.124 13.352C4.124 13.682 4.336 13.901 4.666 13.901L5.618 13.901C5.947 13.901 6.167 13.682 6.167 13.352L6.167 12.224L7.302 12.224C7.625 12.224 7.852 12.004 7.852 11.675L7.852 10.723C7.852 10.393 7.625 10.181 7.302 10.181L6.167 10.181L6.167 9.045C6.167 8.716 5.947 8.496 5.618 8.496L4.666 8.496C4.336 8.496 4.124 8.716 4.124 9.045L4.124 10.181L2.981 10.181C2.659 10.181 2.439 10.393 2.439 10.723Z" fill="currentColor"/></svg>',
+                  hist: '<svg aria-hidden="true" width="18.72" height="17.15" viewBox="0 0 18.72 17.15" fill="none"><path d="M0.616 6.906C-0.007 6.906 -0.165 7.371 0.176 7.836L2.102 10.517C2.367 10.891 2.782 10.882 3.048 10.517L4.974 7.828C5.306 7.371 5.148 6.906 4.534 6.906L3.463 6.906C4.210 3.901 6.916 1.685 10.145 1.685C13.947 1.685 17.026 4.765 17.026 8.575C17.026 12.385 13.947 15.456 10.145 15.456C7.912 15.456 5.961 14.402 4.708 12.758C4.376 12.376 3.895 12.252 3.488 12.542C3.106 12.808 3.023 13.364 3.388 13.804C4.965 15.854 7.406 17.149 10.145 17.149C14.876 17.149 18.720 13.306 18.720 8.575C18.720 3.843 14.876 0.000 10.145 0.000C5.978 0.000 2.517 2.963 1.736 6.906ZM10.145 3.752C9.755 3.752 9.439 4.067 9.439 4.458L9.439 9.073C9.439 9.280 9.498 9.455 9.639 9.646L11.623 12.252C11.921 12.642 12.336 12.700 12.693 12.451C13.017 12.227 13.050 11.795 12.785 11.430L10.851 8.807L10.851 4.458C10.851 4.067 10.535 3.752 10.145 3.752Z" fill="currentColor"/></svg>',
+                  print: '<svg aria-hidden="true" width="18.98" height="18.23" viewBox="0 0 18.98 18.23" fill="none"><path d="M2.606 15.680L3.461 15.680L3.461 16.469C3.461 17.689 4.042 18.229 5.221 18.229L13.754 18.229C14.925 18.229 15.514 17.689 15.514 16.469L15.514 15.680L16.369 15.680C18.062 15.680 18.976 14.800 18.976 13.107L18.976 5.470C18.976 3.777 18.062 2.897 16.369 2.897L15.605 2.897L15.605 2.449C15.605 0.772 14.767 0.000 13.148 0.000L5.827 0.000C4.275 0.000 3.362 0.772 3.362 2.449L3.362 2.897L2.606 2.897C0.979 2.897 0.000 3.777 0.000 5.470L0.000 13.107C0.000 14.800 0.913 15.680 2.606 15.680ZM4.881 2.341C4.881 1.710 5.205 1.403 5.819 1.403L13.148 1.403C13.771 1.403 14.086 1.710 14.086 2.341L14.086 2.897L4.881 2.897ZM13.754 8.168L5.221 8.168C4.084 8.168 3.461 8.708 3.461 9.928L3.461 14.211L2.598 14.211C1.917 14.211 1.561 13.854 1.561 13.173L1.561 5.412C1.561 4.731 1.917 4.366 2.598 4.366L16.369 4.366C17.050 4.366 17.415 4.731 17.415 5.412L17.415 13.173C17.415 13.854 17.050 14.211 16.369 14.211L15.514 14.211L15.514 9.928C15.514 8.708 14.925 8.168 13.754 8.168ZM13.439 6.300C13.439 6.881 13.920 7.330 14.485 7.330C15.041 7.330 15.514 6.873 15.514 6.300C15.514 5.744 15.041 5.263 14.485 5.263C13.920 5.263 13.439 5.744 13.439 6.300ZM6.541 12.136C6.192 12.136 5.943 11.870 5.943 11.538C5.943 11.206 6.192 10.957 6.541 10.957L12.451 10.957C12.792 10.957 13.041 11.206 13.041 11.538C13.041 11.870 12.792 12.136 12.451 12.136ZM6.541 15.448C6.192 15.448 5.943 15.199 5.943 14.867C5.943 14.535 6.192 14.269 6.541 14.269L12.451 14.269C12.792 14.269 13.041 14.535 13.041 14.867C13.041 15.199 12.792 15.448 12.451 15.448Z" fill="currentColor"/></svg>',
+                  down: '<svg aria-hidden="true" width="15" height="17.93" viewBox="0 0 15 17.93" fill="none"><path d="M4.648 8.259C4.275 8.259 3.968 8.542 3.968 8.923C3.968 9.123 4.051 9.272 4.192 9.413L6.923 12.044C7.122 12.235 7.296 12.302 7.504 12.302C7.703 12.302 7.886 12.235 8.085 12.044L10.808 9.413C10.949 9.272 11.032 9.123 11.032 8.923C11.032 8.542 10.716 8.259 10.343 8.259C10.152 8.259 9.961 8.342 9.828 8.492L8.641 9.753L8.201 10.293L8.268 9.048L8.268 0.747C8.268 0.340 7.919 0.000 7.504 0.000C7.081 0.000 6.732 0.340 6.732 0.747L6.732 9.048L6.807 10.293L6.358 9.753L5.171 8.492C5.039 8.342 4.839 8.259 4.648 8.259ZM3.561 17.921L11.438 17.921C13.721 17.921 15.000 16.643 15.000 14.360L15.000 7.960C15.000 5.678 13.721 4.399 11.438 4.399L9.828 4.399L9.828 6.026L11.397 6.026C12.659 6.026 13.373 6.740 13.373 8.002L13.373 14.319C13.373 15.581 12.659 16.294 11.397 16.294L3.603 16.294C2.341 16.294 1.627 15.581 1.627 14.319L1.627 8.002C1.627 6.740 2.341 6.026 3.603 6.026L5.163 6.026L5.163 4.399L3.561 4.399C1.270 4.399 0.000 5.678 0.000 7.960L0.000 14.360C0.000 16.643 1.270 17.921 3.561 17.921Z" fill="currentColor"/></svg>' };   // SF Symbols Medium (scripts/sf_symbols.swift), 17 pt; o frasco 15 pt
+      function rxIcBt(id, ic, rotulo, fn) {
+        var b = el('button', 'rx-ic'); b.type = 'button'; b.id = id; b.innerHTML = ic; b.setAttribute('aria-label', rotulo); b.title = rotulo;
+        b.addEventListener('click', fn); return b;
+      }
+      function rxIcs(lista) {                              // a pílula cinza com os ícones separados por um traço de 16
+        var g = el('div', 'rx-ics');
+        lista.forEach(function (n, i) { if (i) g.appendChild(el('span', 'rx-div')); g.appendChild(n); });
+        return g;
+      }
+      var rxTopo = el('div', 'rx-topo'), rxTopoE = el('div', 'rx-tg'), rxTopoD = el('div', 'rx-tg');
+      var rxBtCheia = rxIcBt('rxCheia', RXT.expand, 'Esconder o assistente', function () {
+        var on = !document.querySelector('.stage').classList.contains('rx-cheia'); document.querySelector('.stage').classList.toggle('rx-cheia', on);
+        rxBtCheia.setAttribute('aria-pressed', on ? 'true' : 'false');
+        rxBtCheia.title = on ? 'Mostrar o assistente' : 'Esconder o assistente'; rxBtCheia.setAttribute('aria-label', rxBtCheia.title);
+      });
+      rxBtCheia.setAttribute('aria-pressed', 'false');
+      var rxVial = el('span', 'rx-ic'); rxVial.innerHTML = RXT.vial; rxVial.setAttribute('aria-hidden', 'true');   // só o desenho por enquanto (pedido do usuário)
+      rxTopoE.appendChild(rxIcs([rxBtCheia, rxVial])); rxTopoE.appendChild(rxSeg);
+      var rxBtHist = rxIcBt('rxHist', RXT.hist, 'Histórico de receitas', function () { setTab('geral'); ovcSet('med', true); $('prView').scrollTop = 0; });
+      var rxBtImp = rxIcBt('rxImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
+      var rxBtPdf = rxIcBt('rxPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
+      rxTopoD.appendChild(rxIcs([rxBtHist, rxBtImp, rxBtPdf])); rxTopoD.appendChild(rx.botaoEmitir);
+      rxTopo.appendChild(rxTopoE); rxTopo.appendChild(rxTopoD);
+      $('prBarra').appendChild(rxTopo);
+      // as receitas da última emissão (as de uma vez saem juntas: simples, controle especial, antimicrobiano), de novo no
+      // papel como 2ª via. Baixar: a mesma folha, com o nome do arquivo "Receita dd-mm-aaaa" (Salvar como PDF do navegador)
+      function rxUltimas() {
+        var em = rxs.filter(function (r) { return r.status === 'emitida' && r.emitida_em; });
+        if (!em.length) return [];
+        var t = em.map(function (r) { return r.emitida_em; }).sort().pop();
+        return em.filter(function (r) { return r.emitida_em === t; });
+      }
+      function rxUltima(pdf) {
+        var l = rxUltimas(); if (!l.length) return;
+        rxArquivo = pdf ? 'Receita ' + rxDia(l[0].emitida_em).replace(/\//g, '-') : '';   // o nome que o Salvar como PDF propõe (sem o paciente)
+        rxImprimir(l, true, patient); rxArquivo = '';
+      }
+      function rxTopoSync() {
+        var nada = !rxOk || !rxUltimas().length;
+        rxBtImp.disabled = rxBtPdf.disabled = nada;
+        rxTopo.classList.toggle('estreita', $('prBarra').clientWidth > 0 && $('prBarra').clientWidth < 760);
+      }
+      if (window.ResizeObserver) new ResizeObserver(rxTopoSync).observe($('prBarra'));
       function rxSegSync() {
         var a = rx.aba(), b = rxSegB[a];
         Object.keys(rxSegB).forEach(function (k) { rxSegB[k].classList.toggle('on', k === a); rxSegB[k].setAttribute('aria-selected', k === a ? 'true' : 'false'); });
@@ -11284,6 +11358,7 @@
         pe.appendChild(med); pe.appendChild(dt); f.appendChild(pe);
         return f;
       }
+      var rxArquivo = '';
       function rxImprimir(lista, segunda, p) {             // p: o paciente da receita (sem ele, o aberto)
         p = p || patient;
         if (!p || !lista.length) return;
@@ -11296,7 +11371,7 @@
         if (segunda) api('POST', '/prontuario/audit', { action: 'export', patient_id: p.id }).catch(function () {});
         // só a folha vai para o papel enquanto body.rxp estiver ligado. O Safari não espera a impressão no window.print():
         // desligar logo depois imprimiria o prontuário inteiro. Desliga quando a impressão termina.
-        if (!document.body.classList.contains('rxp')) { rxTitle = document.title; document.title = 'Receita'; document.body.classList.add('rxp'); }
+        if (!document.body.classList.contains('rxp')) { rxTitle = document.title; document.title = rxArquivo || 'Receita'; document.body.classList.add('rxp'); }
         window.print();
       }
       var rxTitle = '';
@@ -11368,6 +11443,7 @@
         });
       }
       function renderRh() {
+        if (typeof rxTopoSync === 'function') rxTopoSync();   // Imprimir e Baixar só com receita emitida
         var todas = rxs.filter(function (r) { return r !== rxDraft && (r.status !== 'rascunho' || r.itens.length); });
         var L = $('rhList'); L.innerHTML = '';
         $('rhBox').hidden = !patient;                     // sempre à vista: sem receita, diz que ainda não há (sem título, contagem e busca)

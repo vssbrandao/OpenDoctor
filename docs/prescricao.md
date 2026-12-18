@@ -95,9 +95,15 @@ A aba Prescrição do prontuário (seletor de cima) tem três partes (fases 1, 2
 É o centro da aba. Tem poucas funções: busca, posologia, quantidade, avisos, tirar com Desfazer, emitir e imprimir e
 uso contínuo. Desde 15/11/2026 o visual segue a pasta da Sana (medida no navegador) e, para a barra de baixo, o Figma
 Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
-- **Simples | Controlada** (18/12, decisão do usuário): o controle no meio da barra do nome do paciente (`.rx-seg`, o
-  desenho do Transcrição | SOAP | Anotações: trilho #F7F8F8 de 42, pílula branca), só na receita. Abre na Simples (e
-  volta a ela ao trocar de paciente). O médico escolhe a aba:
+- **A barra de cima** (18/12, Figma Concept 1472:6908; `.rx-topo` na barra do nome, que na receita fica sem o nome):
+  16 do topo, 41 da esquerda e 16 da direita, botões de 42 (com o menu e o assistente abertos, 16 da esquerda e 24 de
+  cada lado do texto). À esquerda, a pílula #F3F3F3 com Expandir (esconde o assistente; de novo, ele volta) e o frasco
+  dos exames (só o desenho, sem ação por enquanto), e o **Simples | Controle**. À direita, Histórico (Resumo ›
+  Prescrições), Imprimir e Baixar (a última emissão, de novo no papel como 2ª via; o Baixar é a mesma folha com o nome
+  "Receita dd-mm-aaaa" para o Salvar como PDF do navegador; apagados sem receita emitida) e o **Prescrever** preto
+  (#071216), que é o antigo Emitir receita (`#rxEmit`). Ícones: SF Symbols Medium por `scripts/sf_symbols.swift`.
+- **Simples | Controle** (18/12, decisão do usuário; no código, a aba `controlada`). Abre na Simples (e volta a ela ao
+  trocar de paciente). O médico escolhe a aba:
   - a lista mostra só os itens da aba; o remédio novo (busca, Renovar, Adicionar da IA, "Usar nesta consulta") entra
     na aba aberta; o que já está na outra aba leva até ela;
   - o que está na Controlada sai na receita de controle especial (2 vias, comprador e fornecedor), mesmo que o app não
@@ -105,7 +111,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   - o controlado que o app reconhece e ficou na Simples fica nela, com o aviso âmbar "passe para Controlada"; no papel
     sai na de controle especial de qualquer jeito;
   - o antimicrobiano fica na Simples na tela e sai na receita própria de 2 vias;
-  - **Emitir** emite só a aba aberta; a outra fica no rascunho (`resto` no emitir).
+  - **Prescrever** emite só a aba aberta; a outra fica no rascunho (`resto` no emitir).
 - **Alergias do cadastro**, como os botões da Sana (vermelho com o ícone de aviso quando há).
 - **Receita | Sugestões** (pílulas de 36; a escolhida com fundo 5%), ao lado o estado do rascunho ("rascunho salvo") e,
   à direita, o **Emitir receita** preto. Embaixo, a linha de 5%.

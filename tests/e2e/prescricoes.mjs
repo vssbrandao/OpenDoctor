@@ -285,6 +285,8 @@ const cenarios = [
     await abre(false);
     const seg = await ev(`(() => { const r = document.querySelector('.rx-seg').getBoundingClientRect(); return [document.querySelector('.rx-seg .on').textContent, r.height, getComputedStyle(document.querySelector('.rx-seg')).display]; })()`);
     certo(seg.join() === 'Simples,42,flex', 'abre na Simples: ' + seg);
+    // a barra de cima (Figma 1472:6908): o Prescrever preto emite; Imprimir e Baixar só com receita emitida
+    certo(await ev(`document.querySelector('.rx-topo #rxEmit').textContent === 'Prescrever' && document.getElementById('rxImp').disabled && document.getElementById('rxPdf').disabled`), 'Prescrever no topo; sem emitida, Imprimir e Baixar apagados');
     await item('omeprazol 20', '1 cápsula em jejum', '30 cápsulas');
     await ev(`document.getElementById('rxSeg-controlada').click()`);
     await ate(`[...document.querySelectorAll('#rxBody .rx-row')].filter((l) => l.getClientRects().length).length === 0`, 3000, 'a Controlada começa vazia');
@@ -294,6 +296,7 @@ const cenarios = [
     await emite(); await ate(`window.__folhas !== null`, 8000, 'folhas');
     const f = await ev(`window.__folhas`), id = await ev(n('#rxPrint .rx-id'));
     certo(f.length === 2 && f.every((x) => x.startsWith('Receituário de controle especial')) && id === 2, 'folhas: ' + f.join('|'));
+    await ate(`!document.getElementById('rxImp').disabled && !document.getElementById('rxPdf').disabled`, 6000, 'Imprimir e Baixar com a receita emitida');
     const api = await daApi();
     certo(api.some((r) => r[0] === 'especial' && r[1] === 'emitida' && r[2].startsWith('Losartana')) &&
           api.some((r) => r[1] === 'rascunho' && r[2].startsWith('Omeprazol')), 'o omeprazol ficou no rascunho: ' + JSON.stringify(api.map((r) => r.slice(0, 3))));
