@@ -2761,6 +2761,14 @@
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .bi-send svg.v2 path{fill:#fff}
     .bi-plus svg.v2,.bi-send svg.v2{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-msgs{bottom:calc(var(--bi-h, 56px) + 51px + 24px + 24px)}
+    /* nesta versão, na receita o menu lateral some: fica só o ícone do painel (20, #8B8B8B) a 8 do canto, por cima do
+       assistente; ele abre o menu, e o botão do próprio menu o fecha de novo */
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .nav{display:none}
+    .rx-menu-bt{display:none}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]):not(.rx-menu) > .rx-menu-bt{display:flex;align-items:center;justify-content:center;position:absolute;top:8px;left:8px;z-index:20;
+      width:36px;height:36px;box-sizing:border-box;padding:8px 4px 8px 4px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+    .rx-menu-bt:hover{background:rgba(0,0,0,.04)}
+    .rx-menu-bt:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     .rx-acoes{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right:not(:has(> #rpMsgs.on)) > .rx-acoes{display:grid;grid-template-columns:244fr 233fr;gap:8px;position:absolute;left:24px;right:24px;
       bottom:calc(24px + var(--bi-h, 56px) + 51px + 8px)}
@@ -11300,6 +11308,16 @@
         rxAcoes.appendChild(b);
       });
       document.querySelector('.right').appendChild(rxAcoes);
+      var rxMenuBt = el('button', 'rx-menu-bt'); rxMenuBt.type = 'button'; rxMenuBt.setAttribute('aria-label', 'Abrir menu'); rxMenuBt.title = 'Abrir menu';
+      rxMenuBt.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M15 2C17.2091 2 19 3.79086 19 6V13C19 15.2091 17.2091 17 15 17H6C3.79086 17 2 15.2091 2 13V6C2 3.79086 3.79086 2 6 2H15ZM6 3.5C4.61929 3.5 3.5 4.61929 3.5 6V13C3.5 14.3807 4.61929 15.5 6 15.5H15C16.3807 15.5 17.5 14.3807 17.5 13V6C17.5 4.61929 16.3807 3.5 15 3.5H6ZM7.75 6C8.16421 6 8.5 6.33579 8.5 6.75V12.25C8.5 12.6642 8.16421 13 7.75 13C7.33579 13 7 12.6642 7 12.25V6.75C7 6.33579 7.33579 6 7.75 6Z" fill="#8B8B8B"/></svg>';
+      rxMenuBt.addEventListener('click', function () { document.querySelector('.stage').classList.add('rx-menu'); });
+      document.querySelector('.stage').appendChild(rxMenuBt);
+      // com o menu aberto pelo ícone, o botão do menu o esconde de novo (na receita); fora dela, o de sempre
+      $('navToggle').addEventListener('click', function (e) {
+        var st = document.querySelector('.stage');
+        if (!st.classList.contains('rx-menu') || $('prMain').getAttribute('data-tab') !== 'prescricoes' || !st.classList.contains('prontuario')) return;
+        e.stopImmediatePropagation(); st.classList.remove('rx-menu'); rxMenuBt.focus();
+      }, true);
       // as receitas da última emissão (as de uma vez saem juntas: simples, controle especial, antimicrobiano), de novo no
       // papel como 2ª via. Baixar: a mesma folha, com o nome do arquivo "Receita dd-mm-aaaa" (Salvar como PDF do navegador)
       function rxUltimas() {
