@@ -106,8 +106,8 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   (#071216), que é o antigo Emitir receita (`#rxEmit`). Ícones: SF Symbols Medium por `scripts/sf_symbols.swift`.
   Coluna mais estreita: degraus
   `estreita` e `mini` (pílulas mais justas); nenhum ícone some (18/12): se ainda não cabe, o assistente ao lado cede o que
-  falta (`--rx-falta`, até 300 de largura) e só abaixo disso (tela muito estreita) o `mini2` tira Histórico | Imprimir |
-  Baixar (`rxTopoSync`). Do Histórico, "Voltar à receita" (`#rxVolta`)
+  falta (`--rx-falta`, até 300 de largura); se nem assim, o assistente sai da tela (`rx-aperto` no `.stage`, volta sozinho
+  com espaço) e só numa janela de celular o `mini2` tira Histórico | Imprimir | Baixar (`rxTopoSync`). Do Histórico, "Voltar à receita" (`#rxVolta`)
   traz de volta. O rascunho da outra aba volta na resposta do emitir (`rascunho`) e a página o liga à evolução avulsa
   quando ela é salva, como as emitidas.
 - **Simples | Controle** (18/12, decisão do usuário; no código, a aba `controlada`). Abre na Simples (e volta a ela ao

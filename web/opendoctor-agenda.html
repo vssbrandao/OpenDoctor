@@ -381,10 +381,10 @@
     .rxp-lista{margin:0 -12px}
     .rxp-lista .rxc-lista{margin:0;counter-reset:none}
     .rxp-lista .rxc-med{display:flex;align-items:center;gap:16px;min-height:68px;box-sizing:border-box;padding:10px 12px;border-radius:14px;transition:background .1s}
-    .rxp-lista .rxc-med + .rxc-med{margin-top:0}
+    .rxp-lista .rxc-med + .rxc-med{margin-top:8px}   /* 18/12: o fundo fica sempre, então 8 entre um remédio e outro */
     .rxp-lista .rxc-med::before{content:none}
-    .rxp-lista .rxc-med:hover,.rxp-lista .rxc-med:focus-within{background:rgba(10,18,23,.04)}
-    .rxp-lista .rxc-med:hover .rxp-ic,.rxp-lista .rxc-med:focus-within .rxp-ic{background:none}
+    .rxp-lista .rxc-med{background:rgba(10,18,23,.04)}   /* o fundo de cada remédio fixo (18/12, pedido do usuário; antes só no mouse) */
+    .rxp-lista .rxc-med .rxp-ic{background:none}
     .rxp-lista .rxp-ic .rxc-chip-ic{color:inherit}
     .rxp-lista .rxp-ic .rxc-chip-ic svg{width:16px;height:16px}
     .rxp-lista .rxc-med:has(.rxc-chip.al) .rxp-ic{background:#FDF3F3;color:#C0151D}
@@ -2760,6 +2760,7 @@
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right .big-input.tem-anexo .bi-anexos{flex:none;padding:16px 16px 0;margin:0}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-msgs{bottom:calc(var(--bi-h, 148px) + 48px)}
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
+    .stage.prontuario.rx-aperto:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right:not(.novo){display:none!important}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
     @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,button.rx-ic{transition:none}}
@@ -11350,18 +11351,21 @@
         var nada = !rxOk || !rxUltimas().length;
         rxBtImp.disabled = rxBtPdf.disabled = nada;
         // os degraus: o Figma; estreita (16 da esquerda, 24 nos textos); mini; mini2. Fica no primeiro em que os dois grupos cabem
-        var w = rxTopo.clientWidth; if (!w) return;
+        if (!rxTopo.getClientRects().length) return;     // fora da receita (a coluna estreitíssima, com largura 0, ainda conta)
         var st = document.querySelector('.stage');
         var precisa = function () { return rxTopoE.offsetWidth + 8 + rxTopoD.offsetWidth; };
         var cabe = function () { return precisa() <= rxTopo.clientWidth; };
-        rxTopo.classList.remove('estreita', 'mini', 'mini2'); st.style.removeProperty('--rx-falta');
+        rxTopo.classList.remove('estreita', 'mini', 'mini2'); st.style.removeProperty('--rx-falta'); st.classList.remove('rx-aperto');
         if (cabe()) return;
         rxTopo.classList.add('estreita'); if (cabe()) return;
         rxTopo.classList.add('mini'); if (cabe()) return;
         // nenhum ícone some: o assistente cede o que falta (o CSS segura em 300); a conta parte do tamanho sem ceder, então não oscila
         var falta = Math.ceil(precisa() - rxTopo.clientWidth);
         st.style.setProperty('--rx-falta', Math.min(falta, 420) + 'px');
-        if (!cabe()) rxTopo.classList.add('mini2');
+        if (cabe()) return;
+        // nem com o assistente em 300: ele sai da tela (volta sozinho quando houver espaço) e a barra fica inteira
+        st.style.removeProperty('--rx-falta'); st.classList.add('rx-aperto'); if (cabe()) return;
+        rxTopo.classList.add('mini2');                     // só numa janela estreitíssima (celular fica para depois)
       }
       if (window.ResizeObserver) new ResizeObserver(rxTopoSync).observe($('prBarra'));
       function rxSegSync() {
