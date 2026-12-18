@@ -2743,7 +2743,7 @@
     .rx-topo.mini #rxEmit{padding:0 16px}
     /* nenhum ícone some (18/12, pedido do usuário): se nem o mini cabe, o assistente ao lado estreita (--rx-falta, até 300);
        só se nem assim couber (tela muito estreita) os ícones da direita saem, para a barra nunca se sobrepor */
-    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{min-width:max(300px, calc(520px - var(--rx-falta, 0px)));max-width:calc(720px - var(--rx-falta, 0px))}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{flex:none;width:max(300px, calc(500px - var(--rx-falta, 0px)));min-width:0;max-width:none}   /* 500, como o assistente do Aurelia (.work 500) */
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
@@ -2751,10 +2751,10 @@
     /* na receita do paciente, o assistente fica à esquerda (entre o menu e a receita), com o traço do lado direito (18/12) */
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .center{order:2}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{order:1;box-shadow:inset -1px 0 0 var(--sb-border)}
-    /* versão (18/12, Figma Concept 790:4775): o assistente da receita como um painel cinza #F5F5F5 de 533, sem o cabeçalho;
+    /* versão (18/12, Figma Concept 790:4775): o assistente da receita como um painel cinza #F5F5F5 de 500 (o Figma tinha 533; 18/12: a largura do Aurelia), sem o cabeçalho;
        embaixo, os atalhos (Calcular dose pediátrica, Estimar eGFR: cartões brancos de 138, canto 24) e o campo num cartão
        branco (canto 24, 24 em cima e 27 embaixo), o campo #F3F3F3 de 56 (canto 28) com o + e o enviar cinza #C5C6C7 */
-    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{flex:none;width:max(300px, calc(533px - var(--rx-falta, 0px)));min-width:0;max-width:none;background:#F5F5F5;box-shadow:none}
+    .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{flex:none;width:max(300px, calc(500px - var(--rx-falta, 0px)));min-width:0;max-width:none;background:#F5F5F5;box-shadow:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right > .rp-head{display:none}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right::before{content:'';position:absolute;left:24px;right:24px;bottom:24px;height:calc(var(--bi-h, 56px) + 51px);
       border-radius:24px;background:#fff;box-shadow:0 2px 21px rgba(0,0,0,.02);pointer-events:none}
