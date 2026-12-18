@@ -2714,8 +2714,12 @@
     button.rx-ic:focus-visible{outline-offset:-2px}
     .rx-topo.mini .rx-ics{padding:0 4px;gap:2px}
     .rx-topo.mini button.rx-ic{width:36px}
-    .rx-seg button:not(.on)::before{content:'';position:absolute;z-index:-1;inset:4px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
-    .rx-seg button:not(.on):hover::before{background:rgba(10,18,23,.06)}
+    /* Simples | Controle e o Prescrever: a mesma pílula interna, 4 de folga (no selecionado, por cima do branco; no Prescrever,
+       clara sobre o preto) */
+    .rx-seg button::before,.rx-topo #rxEmit::before{content:'';position:absolute;z-index:-1;inset:4px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
+    .rx-seg button:hover::before{background:rgba(10,18,23,.06)}
+    .rx-topo #rxEmit{position:relative;isolation:isolate}
+    .rx-topo #rxEmit:hover:not(:disabled)::before{background:rgba(255,255,255,.14)}
     button.rx-ic:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
     .rx-ic svg{display:block;flex:none}
     .rx-div{flex:none;width:1px;height:16px;margin:0 -.5px;background:#D4D4D5}   /* o traço não ocupa largura (linha de 0 no Figma) */
@@ -2731,7 +2735,6 @@
     .rx-seg .seg-pill.sem-anim{transition:none}
     .rx-topo #rxEmit{flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:0;border-radius:24px;background:#071216;cursor:pointer;
       font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#fff;white-space:nowrap}
-    .rx-topo #rxEmit:hover:not(:disabled){background:#000}
     .rx-topo #rxEmit:disabled{opacity:.4;cursor:default}   /* só enquanto emite; vazio continua preto, como no Figma */
     .rx-topo #rxEmit:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
     /* a coluna do meio estreita (menu e assistente abertos): os mesmos botões, 24 de cada lado do texto e 16 da esquerda */
@@ -2748,7 +2751,7 @@
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
-    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,.rx-seg button::before,button.rx-ic{transition:none}}
+    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,.rx-seg button::before,button.rx-ic,.rx-topo #rxEmit::before{transition:none}}
     /* na receita do paciente, o assistente fica à esquerda (entre o menu e a receita), com o traço do lado direito (18/12) */
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .center{order:2}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{order:1;box-shadow:inset -1px 0 0 var(--sb-border)}
