@@ -2705,13 +2705,15 @@
     button.rx-ic{cursor:pointer}
     button.rx-ic:hover:not(:disabled),button.rx-ic[aria-pressed=true]{color:#000}
     button.rx-ic:disabled{opacity:.4;cursor:default}
-    /* o hover de dentro (18/12, como o X do protótipo Aurelia: .grp button:hover): uma pílula interna 6% mais escura, 4 de folga
-       em cima e embaixo dentro da pílula de 42 (34 de alto, 36 de largo), em .15s; o tamanho dos botões não muda */
-    button.rx-ic{position:relative}
-    button.rx-ic::before{content:'';position:absolute;inset:-5px -8px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
-    button.rx-ic:hover:not(:disabled)::before{background:rgba(10,18,23,.06)}
-    button.rx-ic > svg{position:relative}
-    .rx-topo.mini button.rx-ic::before{inset:-5px -5px}
+    /* o hover de dentro (18/12, a geometria do protótipo Aurelia: .grp padding 0 4, botões 36x28 com fundo 6% no hover): o
+       botão é a área inteira, 4 de folga para a borda da pílula em cima, embaixo e nas pontas, e 4 até o traço; o desenho
+       continua a 16 da ponta e 16 do traço (4 + 12 de cada lado do ícone de 20) */
+    .rx-ics{padding:0 4px;gap:4px}
+    button.rx-ic{width:44px;height:34px;border-radius:1000px;transition:background .15s}
+    button.rx-ic:hover:not(:disabled){background:rgba(10,18,23,.06)}
+    button.rx-ic:focus-visible{outline-offset:-2px}
+    .rx-topo.mini .rx-ics{padding:0 4px;gap:2px}
+    .rx-topo.mini button.rx-ic{width:36px}
     .rx-seg button:not(.on)::before{content:'';position:absolute;z-index:-1;inset:4px;border-radius:1000px;background:transparent;transition:background .15s;pointer-events:none}
     .rx-seg button:not(.on):hover::before{background:rgba(10,18,23,.06)}
     button.rx-ic:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
@@ -2738,7 +2740,6 @@
     .rx-topo.estreita #rxEmit{padding:0 24px}
     /* ainda mais estreita (janela pequena com o menu e o assistente): pílulas mais justas e sem o frasco (que não tem ação);
        no último degrau, sem Histórico | Imprimir | Baixar (o histórico continua no Resumo). Nunca um grupo por cima do outro */
-    .rx-topo.mini .rx-ics{gap:10px;padding:0 12px}
     .rx-topo.mini .rx-seg button{padding:0 12px}
     .rx-topo.mini #rxEmit{padding:0 16px}
     /* nenhum ícone some (18/12, pedido do usuário): se nem o mini cabe, o assistente ao lado estreita (--rx-falta, até 300);
@@ -2747,7 +2748,7 @@
     .rx-topo.mini2 .rx-tg + .rx-tg > .rx-ics{display:none}
     .rx-volta{margin:0 0 12px}
     .rx-volta[hidden]{display:none}
-    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,.rx-seg button::before,button.rx-ic::before{transition:none}}
+    @media (prefers-reduced-motion:reduce){.rx-seg .seg-pill,.rx-seg button,.rx-seg button::before,button.rx-ic{transition:none}}
     /* na receita do paciente, o assistente fica à esquerda (entre o menu e a receita), com o traço do lado direito (18/12) */
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .center{order:2}
     .stage.prontuario:not(.expanded):has(#prMain[data-tab=prescricoes]) > .right{order:1;box-shadow:inset -1px 0 0 var(--sb-border)}
