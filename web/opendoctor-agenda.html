@@ -1972,6 +1972,19 @@
       min-height:52px;padding:8px 8px 8px 24px;background:#fff}
     .pt-title{margin:0;font-family:var(--disp);font-weight:700;font-size:14px;line-height:20px;color:#071216}
     .pt-head .hd-actions{margin-left:auto}           /* o + e a lupa no alto, como no calendário */
+    /* 18/12 (pedido do usuário): no prontuário, o nome sai do cabeçalho e vai para a barra de cima, igual à de Pacientes
+       (mesma altura, 24 da esquerda, 14 bold); o conteúdo passa por baixo dela ao rolar. Na Nova consulta, na consulta aberta,
+       no chat em tela cheia e sem paciente, não há barra; no impresso, o nome continua no cabeçalho */
+    .pr-barra{display:none}
+    .stage.prontuario:not(.nova-cs):not(.expanded) .center:not(:has(#prMain.sem-pac)) .pr-barra{display:flex;position:absolute;top:0;left:0;right:0;z-index:6}
+    .pr-barra{box-sizing:border-box;align-items:center;gap:8px;min-height:52px;padding:8px 8px 8px 24px;background:#fff}   /* as medidas de .pt-head (classe própria: a de Pacientes continua a única .pt-head) */
+    .pr-titulo{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--disp);font-weight:700;font-size:14px;line-height:20px;color:#071216}
+    .center:has(#prTabs > button[data-tab=tx]:not([hidden])) .pr-barra{display:none!important}   /* na consulta, o Transcrição | SOAP | Anotações no topo (o nome já não aparecia) */
+    /* sem o prontuário na tela (os avisos de #prMsg: sessão expirada, nome repetido, sem contexto), sem barra: o aviso fica à vista */
+    .center:has(#prMain[hidden]) .pr-barra{display:none!important}
+    /* a Nova consulta (sem a barra) continua com o nome no cabeçalho, como antes */
+    @media screen{ .stage:not(.nova-cs) #prMain > .pr-head .pr-name{display:none} .stage:not(.nova-cs) .pr #prMain > .pr-head{margin:47.5px 0 0} }   /* as abas do painel na altura da 1ª linha da lista de Pacientes */
+    @media print{ .pr-barra{display:none!important} }
     .pt-err{margin-top:16px;font-family:var(--disp);font-weight:400;font-size:14px;line-height:20px;color:#D93025}
     .pt-err[hidden]{display:none}
     .pt-empty{padding:24px 0;font-family:var(--disp);font-weight:400;font-size:14px;line-height:20px;color:#6E6E6E}
@@ -3163,6 +3176,8 @@
       <!-- "Iniciar consulta" flutuando no prontuário, a 24 da base (pedido do usuário, 16/11): por enquanto só o botão; a
            gravação é ligada quando a Transcrição ganhar o lugar novo -->
       <button class="pr-iniciar" id="prIniciar" type="button"><span class="pr-ini-in"><svg aria-hidden="true" width="17.54" height="19.39" viewBox="0 0 17.54 19.39" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.189 19.389C7.699 19.389 8.095 18.993 8.095 18.492L8.095 0.905C8.095 0.404 7.699 0.000 7.189 0.000C6.688 0.000 6.293 0.404 6.293 0.905L6.293 18.492C6.293 18.993 6.688 19.389 7.189 19.389ZM13.482 17.473C13.992 17.473 14.388 17.077 14.388 16.567L14.388 2.830C14.388 2.320 13.992 1.916 13.482 1.916C12.981 1.916 12.586 2.320 12.586 2.830L12.586 16.567C12.586 17.077 12.981 17.473 13.482 17.473ZM4.043 16.189C4.553 16.189 4.948 15.794 4.948 15.293L4.948 4.104C4.948 3.604 4.553 3.190 4.043 3.190C3.542 3.190 3.146 3.604 3.146 4.104L3.146 15.293C3.146 15.794 3.542 16.189 4.043 16.189ZM10.336 14.933C10.846 14.933 11.241 14.537 11.241 14.036L11.241 5.361C11.241 4.860 10.846 4.456 10.336 4.456C9.835 4.456 9.439 4.860 9.439 5.361L9.439 14.036C9.439 14.537 9.835 14.933 10.336 14.933ZM16.629 13.307C17.139 13.307 17.534 12.911 17.534 12.410L17.534 6.987C17.534 6.486 17.139 6.073 16.629 6.073C16.128 6.073 15.732 6.486 15.732 6.987L15.732 12.410C15.732 12.911 16.128 13.307 16.629 13.307ZM0.896 12.428C1.406 12.428 1.802 12.023 1.802 11.522L1.802 7.866C1.802 7.365 1.406 6.952 0.896 6.952C0.396 6.952 0.000 7.365 0.000 7.866L0.000 11.522C0.000 12.023 0.396 12.428 0.896 12.428Z" fill="currentColor"/></svg><span>Transcrever</span></span></button>
+      <!-- 18/12 (pedido do usuário): o nome do paciente na barra de cima, igual ao título da tela Pacientes (as medidas de .pt-head/.pt-title) -->
+      <div class="pr-barra" id="prBarra"><h1 class="pr-titulo" id="prTitulo"></h1></div>
       <div class="pr-view" id="prView">
         <div class="pr">
           <!-- navegação do prontuário (Figma Concept 1067:45507): fica no topo ao rolar; volta à agenda pelo menu lateral -->
@@ -6684,6 +6699,7 @@
       function renderHeader() {
         var name = patient ? patient.name : (ctx && ctx.patient) || '';
         $('prName').textContent = name; $('prAvatar').textContent = initials(name);
+        $('prTitulo').textContent = name;                 // a barra de cima (18/12)
         var p = patient || {};
         $('prSub').textContent = p.birth_date ? age(p.birth_date) : ''; $('prSub').hidden = !p.birth_date;   // só a idade embaixo do nome
         var miss = patient && !p.birth_date;               // sem nascimento não dá para diferenciar homônimos
