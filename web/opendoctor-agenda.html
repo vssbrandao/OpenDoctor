@@ -3484,6 +3484,8 @@
       pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
     .ovc-seg .seg-pill.sem-anim{transition:none}
     @media (prefers-reduced-motion:reduce){.ovc-seg .seg-pill,.ovc-seg .ovc-tab{transition:none}}
+    /* 19/12 (pedido do usuário): as Evoluções embaixo da Análise, na mesma aba: uma linha entre as duas, 32 de cada lado */
+    #ovComp #ovcP-ana:not([hidden]) + #ovcP-evo:not([hidden]){margin-top:32px;border-top:1px solid rgba(0,0,0,.08)}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -3649,7 +3651,7 @@
                 <div class="ovc-tabs" id="ovcTabs" role="tablist" aria-label="Resumo do paciente">
                   <button type="button" role="tab" class="ovc-tab on" data-ct="sum" id="ovcT-sum" aria-controls="ovcP-sum" aria-selected="true">Resumo</button>
                   <button type="button" role="tab" class="ovc-tab" data-ct="ana" id="ovcT-ana" aria-controls="ovcP-ana" aria-selected="false" tabindex="-1">Análise</button>
-                  <button type="button" role="tab" class="ovc-tab" data-ct="evo" id="ovcT-evo" aria-controls="ovcP-evo" aria-selected="false" tabindex="-1">Evoluções</button>
+                  <!-- 19/12 (pedido do usuário): Análise e Evoluções numa aba só; as Evoluções vêm depois da Análise, na mesma página -->
                   <button type="button" role="tab" class="ovc-tab" data-ct="cs" id="ovcT-cs" aria-controls="ovcP-cs" aria-selected="false" tabindex="-1">Consultas</button>
                   <button type="button" role="tab" class="ovc-tab" data-ct="med" id="ovcT-med" aria-controls="ovcP-med" aria-selected="false" tabindex="-1">Prescrições</button>
                 </div>
@@ -3755,7 +3757,7 @@
                 </div>
                 </div>
                 </div>
-                <div class="ovc-panel" role="tabpanel" id="ovcP-evo" data-cp="evo" aria-labelledby="ovcT-evo" hidden>
+                <div class="ovc-panel" role="tabpanel" id="ovcP-evo" data-cp="evo" aria-labelledby="ovcT-ana" hidden>
                   <div class="ovc-ptitle">Evoluções</div>
                   <!-- resumo das evoluções, no desenho dos pontos: calculado aqui, a partir do prontuário -->
                   <div class="ovc-res" id="evoRes" hidden>
@@ -9981,13 +9983,14 @@
       // ----- as abas do painel (setas, Home e End trocam de aba, como em qualquer lista de abas) -----
       var ovcTabs = [].slice.call(document.querySelectorAll('#ovcTabs .ovc-tab'));
       function ovcSet(t, focus) {
+        if (t === 'evo') t = 'ana';                       // 19/12: as Evoluções ficam na aba Análise, embaixo dela
         ovcTabs.forEach(function (b) {
           var on = b.getAttribute('data-ct') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
           if (on && focus) b.focus();
           if (on) ovcShow(b);
         });
-        [].forEach.call(document.querySelectorAll('#ovComp .ovc-panel'), function (p) { p.hidden = p.getAttribute('data-cp') !== t; });
-        if (t === 'evo' && anaVisible()) renderCs();     // sinais e exames por consulta: o gráfico na largura da aba, a coluna mais recente à vista
+        [].forEach.call(document.querySelectorAll('#ovComp .ovc-panel'), function (p) { var c = p.getAttribute('data-cp'); p.hidden = !(c === t || (t === 'ana' && c === 'evo')); });
+        if (t === 'ana' && anaVisible()) renderCs();     // sinais e exames por consulta: o gráfico na largura da aba, a coluna mais recente à vista
         if (t === 'ana' && anaVisible() && ov.metric && ov.S) drawChart();   // o gráfico dos sinais na largura da aba
       }
       // a aba escolhida inteira à vista (sem mexer na rolagem da página) e as setas só quando há mais abas daquele lado

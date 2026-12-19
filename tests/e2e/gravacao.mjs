@@ -568,7 +568,7 @@ const cenarios = [
       semHistorico: !document.querySelector('.pr-panel[data-panel=consultas]') && !document.querySelector('#prTabs [data-tab=consultas]'),
       dx: ${lista('#ovDx')}, linha: (() => { const x = document.querySelector('#ovDx .ov-dxrow').getBoundingClientRect(); return Math.round(x.height); })(),
       acessos: !document.getElementById('prAccess') && !document.getElementById('prAccessList') }))()`);   // o registro de acessos saiu da tela (o servidor continua registrando)
-    if (p.abas !== 'Resumo*,Análise,Evoluções,Consultas,Prescrições' || p.visiveis !== 'sum' || !p.semHistorico || !p.acessos
+    if (p.abas !== 'Resumo*,Análise,Consultas,Prescrições' || p.visiveis !== 'sum' || !p.semHistorico || !p.acessos
         || !p.dx.length || !p.dx.every((x) => /^[^|]+\|[A-Z]\d{2}(\.\d+)? · Última vez em \d/.test(x)) || p.linha < 60) throw new Error('painel: ' + JSON.stringify(p));
     // alinhado: os nomes, o texto dos pontos, o cartão e os títulos começam na mesma borda; o bloco dos pontos e as linhas vão até a mesma borda direita
     const al = await ev(`(() => { const P = document.getElementById('ovcP-sum'), b = P.getBoundingClientRect(), x = (e) => Math.round(e.getBoundingClientRect().left - b.left), r = (e) => Math.round(b.right - e.getBoundingClientRect().right);
@@ -583,8 +583,8 @@ const cenarios = [
     // todas as abas); no Resumo clínico a linha fica logo abaixo do parágrafo, e o cartão começa 32 px depois dela
     const esp = await ev(`(() => { const R = (x) => x.getBoundingClientRect(), era = document.querySelector('#ovcTabs .ovc-tab[aria-selected=true]').dataset.ct, o = {};
       for (const [t, id, ult] of [['sum', 'ovcPersp', 'ovcPP'], ['ana', 'anaRes', 'gqWhy'], ['evo', 'evoRes', 'evoResP']]) {
-        document.querySelector('#ovcTabs [data-ct=' + t + ']').click();
-        const b = document.getElementById(id), u = document.getElementById(ult), barra = R(document.getElementById('ovComp')).top;   // 19/12: as abas foram para o topo (segmented control); 32 do começo do painel
+        document.querySelector('#ovcTabs [data-ct=' + (t === 'evo' ? 'ana' : t) + ']').click();   // 19/12: as Evoluções ficam na aba Análise
+        const b = document.getElementById(id), u = document.getElementById(ult), barra = t === 'evo' ? R(document.getElementById('ovcP-evo')).top + 1 : R(document.getElementById('ovComp')).top;   // 19/12: as abas foram para o topo (segmented control); 32 do começo do painel
         const lb = t === 'ana' ? document.getElementById('hxExames') : b, lu = t === 'ana' ? lb.querySelector('.ex-gb') : u;   // na Análise a linha fica embaixo do Anexar exame
         const linha = t === 'sum' ? R(u).bottom : R(lb).bottom, fimU = t === 'sum' ? R(u).bottom - parseFloat(getComputedStyle(u).paddingBottom) - parseFloat(getComputedStyle(u).borderBottomWidth) : R(lu).bottom;
         o[t] = [Math.round(R(b.querySelector('.ovc-ptt')).top - barra), Math.round(linha - fimU - 1)];
@@ -645,7 +645,9 @@ const cenarios = [
       gap: Math.round(document.getElementById('ovAnaSec').getBoundingClientRect().top - hx.getBoundingClientRect().bottom) }; })()`);
     if (!so.semAba || !so.anexar || !so.antes || so.gap !== 32) throw new Error('os exames na Análise, antes do gráfico: ' + JSON.stringify(so));
     // Evoluções: os sinais e exames por consulta (o gráfico de barras na largura da aba e a tabela), que saíram da Análise
-    if (await aba('evo') !== 'evo') throw new Error('a aba Evoluções não abriu sozinha');
+    // 19/12 (pedido do usuário): sem aba própria, as Evoluções aparecem embaixo da Análise, na mesma página
+    const anaEvo = await aba('ana');
+    if (anaEvo !== 'ana,evo' || await ev(`!!document.querySelector('#ovcTabs [data-ct=evo]')`)) throw new Error('Análise e Evoluções na mesma aba: ' + anaEvo);
     // no alto, o resumo das evoluções (como o parágrafo dos pontos), calculado aqui
     const er = await ev(`(() => ({ vis: document.getElementById('evoRes').getClientRects().length > 0, t: document.querySelector('#evoRes .ovc-ptt').textContent,
       p: document.getElementById('evoResP').textContent, antes: !!(document.getElementById('evoRes').compareDocumentPosition(document.getElementById('csSinais')) & Node.DOCUMENT_POSITION_FOLLOWING) }))()`);
