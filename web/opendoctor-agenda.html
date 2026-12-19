@@ -3270,6 +3270,99 @@
       font-size:14px;line-height:21px;color:rgb(10,18,23);text-decoration:none}
     .cfg-menu-op:last-child{margin-bottom:0}
     .cfg-menu-op:hover,.cfg-menu-op:focus-visible{background:rgba(10,18,23,.05);outline:0}
+    /* ===== 19/12 (pedido do usuário): todas as abas do prontuário (Resumo, Análise, Evoluções, Consultas, Prescrições) com a
+       formatação da resposta do assistente (.msg-ai): a fonte do sistema; texto 16/26 400 #0D0D0D; títulos 16/26 600 (o maior, 18/28);
+       negrito 600; listas com 32 de recuo; tabelas 14/20, células 8 8 8 0 e a linha rgba(0,0,0,.05); o que é só informação de apoio
+       (datas, unidades, vazios) em 14/20 ou cinza #5D5D5D, o cinza da resposta. Botões, pílulas, a barra das abas e os gráficos
+       ficam como estão. Fica no fim do estilo e com #ovComp na frente: ganha das regras de cada aba ===== */
+    #ovComp{--gpt:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif}
+    #ovComp .ovc-panel{font-family:var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    /* Resumo: Pontos positivos e de atenção */
+    #ovComp #ovcPersp .ovc-ph{min-height:28px;font-family:var(--gpt);color:#0D0D0D}
+    #ovComp #ovcPersp .ovc-ptt{font:600 18px/28px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcPP{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcPan .gpan-ch{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-sum .gpan-col ul{gap:0;padding-left:32px}
+    #ovComp #ovcP-sum .gpan-col li{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D;padding-left:4px}
+    #ovComp #ovcP-sum .gpan-col li::marker{color:#0D0D0D}
+    #ovComp #ovcP-sum .gpan-col li b{font-weight:600;color:#0D0D0D;text-decoration-color:#8F8F8F}
+    /* Resumo: Diagnósticos, Medicações em uso, Alergias */
+    #ovComp #ovcP-sum .ovc-st{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-sum .ov-dxrow{font-family:var(--gpt)}
+    #ovComp #ovcP-sum .ov-dxdesc b{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-sum .ov-dxdesc small{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #ovcP-sum .ov-sumrow.none .ov-dxdesc b{color:#5D5D5D}
+    #ovComp .ovc-panel .ov-link{font-family:var(--gpt)}
+    /* Análise e Evoluções: o resumo do alto (Resumo da análise / das evoluções) */
+    #ovComp .ovc-res .ovc-ph{min-height:26px;font-family:var(--gpt);color:#0D0D0D}
+    #ovComp .ovc-res .ovc-ptt,#ovComp #hxExames .ovc-ptt{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #anaResP,#ovComp #evoResP{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    /* Análise: Exames */
+    #ovComp #ovFiles .gx-row{font-family:var(--gpt)}
+    #ovComp #ovFiles .gx-tx a{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D;text-decoration:underline dotted #8F8F8F}
+    #ovComp #ovFiles .gx-tx small{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #ovFiles > .ov-nmsg,#ovComp #ovLabEmpty{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovFiles .ov-nmsg b,#ovComp #ovLabEmpty b{font-weight:600;color:#0D0D0D}
+    #ovComp #ovFiles .ov-nmsg .pr-link{font:inherit;color:inherit;text-decoration:underline dotted #8F8F8F}
+    /* Análise: o valor do gráfico, o cartão de um momento e o vazio */
+    #ovComp #ovWhen{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovVal{font:600 18px/28px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovUnit{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #ovDelta{font:400 16px/26px var(--gpt);letter-spacing:normal}
+    #ovComp #ovDelta:not(.up):not(.down){color:#5D5D5D}
+    #ovComp #ovDelta small{font:400 16px/26px var(--gpt);color:#5D5D5D}
+    #ovComp #ovPlotMsg{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #gqMomC,#ovComp #ovcP-cs .hc-pop{font-family:var(--gpt)}
+    #ovComp #gqMomC .cs-pop-t,#ovComp #ovcP-cs .hc-pop .cs-pop-t{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #gqMomC .cs-pop-x,#ovComp #ovcP-cs .hc-pop .cs-pop-x{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #gqMomC .cs-pop-tm,#ovComp #gqMomC .cs-pop-pg span,#ovComp #ovcP-cs .hc-pop .cs-pop-tm,#ovComp #ovcP-cs .hc-pop .cs-pop-pg span{font-family:var(--gpt);color:#5D5D5D}
+    #ovComp #ovEmpty{gap:8px}
+    #ovComp #ovEmpty .ov-empty-t{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovEmpty .ov-empty-s{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovEmpty .ov-empty-s b{font-weight:600;color:#0D0D0D}
+    /* Análise e Evoluções: as tabelas (sinais vitais e exames), como a tabela da resposta */
+    #ovComp .ovc-panel .gf-table{font-family:var(--gpt);font-size:14px;line-height:20px;letter-spacing:normal;border-collapse:collapse}
+    #ovComp .ovc-panel .gf-table th,#ovComp .ovc-panel .gf-table td{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#0D0D0D;
+      height:auto;padding:8px 8px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid rgba(0,0,0,.05)}
+    #ovComp .ovc-panel .gf-table th:first-child,#ovComp .ovc-panel .gf-table td:first-child{padding-right:24px}   /* o respiro da coluna fixa */
+    #ovComp .ovc-panel .gf-table thead th{font-weight:600}
+    #ovComp .ovc-panel .gf-table td small{font:400 14px/20px var(--gpt);color:#5D5D5D}
+    #ovComp .ovc-panel .gf-table tbody tr:last-child td{border-bottom:0}
+    #ovComp .ovc-panel .gf-table td.ok{color:#046E00;font-weight:600}
+    #ovComp .ovc-panel .gf-table td.up{color:#046E00}
+    #ovComp .ovc-panel .gf-table td.bad{color:#C0151D;font-weight:600}
+    #ovComp .ovc-panel .gf-table td.down{color:#C0151D}
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{font:600 16px/26px var(--gpt);padding:16px 0 8px;border-bottom:0}
+    #ovComp .ovc-panel .gf-table td.pr-empty{font:400 16px/26px var(--gpt);color:#5D5D5D;white-space:normal;border-bottom:0}
+    /* Consultas e Prescrições: as listas em linhas, como a tabela da resposta */
+    #ovComp #ovcP-cs .pr-trow,#ovComp #ovcP-med .pr-trow{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#0D0D0D;border-bottom-color:rgba(0,0,0,.05)}
+    #ovComp #ovcP-cs .pr-trow,#ovComp #ovcP-med .pr-trow,#ovComp #ovcP-med .pr-trow.th{padding-top:8px;padding-bottom:8px}   /* a célula da tabela da resposta: 8 em cima e embaixo */
+    #ovComp #ovcP-cs .pr-item.hc.in-cs + .pr-trow{border-top-color:rgba(0,0,0,.05)}
+    #ovComp #ovcP-cs .pr-tdate,#ovComp #ovcP-med .pr-tdate,#ovComp #ovcP-cs .pr-tcell,#ovComp #ovcP-med .pr-tcell{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .pr-tdate small,#ovComp #ovcP-med .pr-tdate small{font:400 14px/20px var(--gpt);color:#5D5D5D;margin-top:0}
+    #ovComp #ovcP-cs .pr-tmuted,#ovComp #ovcP-cs .pr-tloc{color:#5D5D5D}
+    #ovComp #ovcP-med .pr-trow.th > span{font:600 14px/20px var(--gpt);color:#0D0D0D}
+    #ovComp #ovcP-cs .pr-tgroup,#ovComp #ovcP-med .pr-tgroup{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .pr-empty,#ovComp #ovcP-med .pr-empty{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #ovcP-cs .pr-empty a,#ovComp #ovcP-med .pr-empty a{color:inherit;text-decoration:underline dotted #8F8F8F}
+    /* Consultas: o cartão aberto de uma consulta (resumo, destaques, a evolução, a transcrição) */
+    #ovComp #ovcP-cs .pr-item.hc{font-family:var(--gpt);color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-t{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-t small{font:400 14px/20px var(--gpt);color:#5D5D5D}
+    #ovComp #ovcP-cs .hc-sump,#ovComp #ovcP-cs .hc-prev,#ovComp #ovcP-cs .hc-p{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-sumt,#ovComp #ovcP-cs .hc-trl{font-weight:600;font-size:16px;line-height:26px;color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-hlh,#ovComp #ovcP-cs .hc-sp{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-sp.add{color:#B06000}
+    #ovComp #ovcP-cs .hc-hl ul{padding-left:32px}
+    #ovComp #ovcP-cs .hc-hl li{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D;margin:0;padding-left:4px}
+    #ovComp #ovcP-cs .hc-hl li::marker{color:#0D0D0D}
+    #ovComp #ovcP-cs .hc-ia{font:400 14px/20px var(--gpt);letter-spacing:normal;color:#5D5D5D}
+    #ovComp #ovcP-cs .rc-h{font:600 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .rc-h small{font-size:16px;font-weight:400;color:#0D0D0D}
+    #ovComp #ovcP-cs .rc-t{font:400 16px/26px var(--gpt);letter-spacing:normal;color:#0D0D0D}
+    #ovComp #ovcP-cs .rc-tx.pb .rc-t{color:#80868B}
+    #ovComp #ovcP-cs .rc-tx.pb .rc-u.on .rc-t{color:#0D0D0D}
+    #ovComp #ovcP-cs .rc-tx.pb .rc-u.on .rc-h{color:#0B57D0}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
