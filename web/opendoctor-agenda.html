@@ -3363,6 +3363,127 @@
     #ovComp #ovcP-cs .rc-tx.pb .rc-t{color:#80868B}
     #ovComp #ovcP-cs .rc-tx.pb .rc-u.on .rc-t{color:#0D0D0D}
     #ovComp #ovcP-cs .rc-tx.pb .rc-u.on .rc-h{color:#0B57D0}
+    /* ===== 19/12 (pedido do usuário: "melhore os espaçamentos, tabelas estão bem ruins"; "aumenta a fonte das abas"): um ritmo só
+       em todas as abas — 32 da barra de abas ao primeiro título; título → texto 8, título → lista ou tabela 12; seção → seção 32 de
+       cada lado da linha; tabelas com linhas de uma altura só (a unidade ao lado do nome, em cinza), 10 em cima e embaixo e 16 entre
+       as colunas ===== */
+    #ovComp #ovcTabs .ovc-tab{font-size:16px;line-height:24px}
+    /* Resumo */
+    #ovComp #ovcP-sum #ovcPersp{padding:32px 0 32px;gap:8px}
+    #ovComp #ovcP-sum #ovcPan{gap:32px}
+    #ovComp #ovcP-sum #ovcPP{margin:0;padding:0 0 32px}
+    #ovComp #ovcP-sum .gpan-cols{gap:32px}
+    #ovComp #ovcP-sum .gpan-col{gap:0}
+    #ovComp #ovcP-sum #ovcPan .gpan-ch{padding:0 0 8px}
+    #ovComp #ovcP-sum .gpan-col ul{gap:4px}
+    #ovComp #ovcP-sum .ovc-st{padding:32px 0 4px}
+    #ovComp #ovcP-sum .ov-dxrow{padding:12px 0}
+    #ovComp #ovcP-sum #ovcActs{margin-top:16px}
+    /* Análise e Evoluções: o resumo do alto, os exames, o gráfico */
+    #ovComp .ovc-panel .ovc-res{padding:32px 0 32px;gap:8px}
+    #ovComp .ovc-panel #anaResP,#ovComp .ovc-panel #evoResP{margin:0}
+    #ovComp #ovcP-ana #gqWhy{margin-top:16px}
+    #ovComp #ovcP-ana #hxExames{margin-top:0;padding-bottom:32px}
+    #ovComp #ovcP-ana #hxExames .ov-hrow{padding:32px 0 8px}
+    #ovComp #ovcP-ana #hxExames .ex-gb{margin-top:16px}
+    #ovComp #ovcP-ana #hxExames + .ov-ana,#ovComp #ovcP-ana .ovc-res:not([hidden]) + .ov-ana,#ovComp #ovcP-ana > .ov-ana{margin-top:32px}
+    #ovComp #ovcP-ana #ovAnaSec{gap:32px}
+    #ovComp #ovcP-evo .ovc-res:not([hidden]) + .ga-cs{margin-top:32px}
+    #ovComp #ovcP-evo #csChart.gfc{margin-bottom:32px}
+    /* As tabelas (Análise e Evoluções) */
+    #ovComp .ovc-panel .gf-table th,#ovComp .ovc-panel .gf-table td{padding:10px 16px 10px 0}
+    #ovComp .ovc-panel .gf-table th:first-child,#ovComp .ovc-panel .gf-table td:first-child{padding-right:24px}
+    #ovComp .ovc-panel .gf-table thead th{padding-top:0;border-bottom-color:rgba(0,0,0,.1);white-space:nowrap}
+    #ovComp .ovc-panel .gf-table td small{display:inline;margin-left:6px;white-space:nowrap}   /* a unidade ao lado do nome: uma linha por sinal */
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{padding:24px 0 6px;border-bottom:1px solid rgba(0,0,0,.1)}
+    #ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding-top:12px}
+    #ovComp .ovc-panel .gf-table tbody tr:has(+ tr.gf-grp) td{border-bottom:0}   /* a última linha do grupo não dobra o traço do título seguinte */
+    /* Consultas */
+    #ovComp #ovcP-cs #csAgenda{padding-top:20px}
+    #ovComp #ovcP-cs .pr-trow{padding-top:12px;padding-bottom:12px}
+    #ovComp #ovcP-cs .pr-more10,#ovComp #ovcP-med .pr-more10{margin-top:16px}
+    /* Prescrições */
+    #ovComp #ovcP-med .pr-tgroup{padding:40px 0 12px}
+    #ovComp #ovcP-med #rmList > .pr-tgroup,#ovComp #ovcP-med #rhBox > .pr-table:first-child > .pr-tgroup{padding-top:32px}
+    #ovComp #ovcP-med .pr-trow.th{padding-top:0;padding-bottom:10px;border-bottom-color:rgba(0,0,0,.1)}
+    #ovComp #ovcP-med .pr-trow.rh-cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) 180px;padding-top:12px;padding-bottom:12px}
+    #ovComp #ovcP-med .pr-trow.th.rh-cols{padding-top:0;padding-bottom:10px}
+    #ovComp #ovcP-med .rh-item .pr-tdate small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* revisão (19/12): o título do grupo na tabela sem traço embaixo, só respiro em cima (um traço por linha, o do cabeçalho mais escuro);
+       colunas fixas na Análise; os blocos que ainda fugiam do ritmo de 32 */
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{padding:24px 0 4px;border-bottom:0}
+    #ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding-top:16px}
+    #ovComp .ovc-panel .gf-table tbody tr:has(+ tr.gf-grp) td{border-bottom:1px solid rgba(0,0,0,.05)}
+    #ovComp .ovc-panel .gf-table td{font-variant-numeric:tabular-nums}
+    #ovComp #ovcP-ana .gf-list{table-layout:fixed}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(1){width:31%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(2){width:19%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(3){width:17%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(4){width:19%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(5){width:14%}
+    #ovComp #ovcP-ana .gf-table th:last-child,#ovComp #ovcP-ana .gf-table td:last-child{padding-right:0}
+    #ovComp #ovcP-ana #hxExames .ov-hrow{padding-bottom:12px}
+    #ovComp #ovcP-ana #ovFiles .gx-row{padding:0;min-height:40px}
+    #ovComp #ovcP-ana #ovFiles .gx-row + .gx-row{margin-top:12px}
+    #ovComp #ovcP-ana #gqQuote{margin-bottom:0}
+    #ovComp #ovcP-ana #ovTop{gap:16px}
+    #ovComp #ovcP-sum #ovcSumGrid > .ovc-st:first-child,#ovComp #ovcP-sum #ovcSumGrid > .pr-sumcol:first-child .ovc-st{padding-top:32px}
+    #ovComp #ovcP-sum .ovc-st{padding-bottom:0}
+    #ovComp #ovcP-sum .gpan-col ul{gap:8px}
+    #ovComp #ovcP-sum #ovcPan .gpan-ch{padding-bottom:12px}
+    #ovComp #ovcP-sum .gpan-col li{text-wrap:pretty}
+    #ovComp #ovcP-cs .pr-item.hc.in-cs{margin-bottom:32px;padding-bottom:0}
+    #ovComp #ovcP-cs .pr-item.hc.in-cs .hc-foot{padding:24px 0 0}
+    #ovComp #ovcP-cs .pr-item.hc.in-cs .hc-body{padding-bottom:0}
+    #ovComp #ovcP-cs .pr-more10,#ovComp #ovcP-med .pr-more10{margin-top:16px!important;margin-left:-16px}   /* o JS põe 12 no style */
+    #ovComp #ovcP-cs .pr-tloc{color:#B4B4B4}
+    #ovComp #ovcP-med .pr-tgroup{padding-top:32px}
+    /* 19/12 (pedido do usuário: "melhore o espaço dessa e outras tabelas, tá tudo muito grudado"): linhas mais altas (14 em cima e
+       embaixo, cerca de 48 por linha), 24 entre as colunas, mais ar antes do título de cada grupo */
+    #ovComp .ovc-panel .gf-table th,#ovComp .ovc-panel .gf-table td{padding:14px 24px 14px 0}
+    #ovComp .ovc-panel .gf-table th:first-child,#ovComp .ovc-panel .gf-table td:first-child{padding-right:32px}
+    #ovComp .ovc-panel .gf-table thead th{padding-top:0;padding-bottom:12px}
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{padding:36px 0 8px}
+    #ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding-top:20px}
+    #ovComp #ovcP-ana .gf-table th:last-child,#ovComp #ovcP-ana .gf-table td:last-child{padding-right:0}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(1){width:27%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(2){width:18%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(3){width:17%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(4){width:24%}
+    #ovComp #ovcP-ana .gf-list thead th:nth-child(5){width:14%}
+    #ovComp #ovcP-cs .pr-trow,#ovComp #ovcP-med .pr-trow.rh-cols{padding-top:16px;padding-bottom:16px;column-gap:32px}
+    #ovComp #ovcP-med .pr-trow.th.rh-cols{padding-top:0;padding-bottom:12px}
+    #ovComp #ovcP-sum .ov-dxrow{padding:16px 0}
+    /* 19/12 (pedido do usuário: "não vamos usar fonte 18px aqui, só 16 no máximo, e aumenta mais o espaço das tabelas") */
+    #ovComp #ovcPersp .ovc-ph{min-height:26px}
+    #ovComp #ovcPersp .ovc-ptt,#ovComp #ovVal{font-size:16px;line-height:26px}
+    #ovComp .ovc-panel .gf-table th,#ovComp .ovc-panel .gf-table td{padding:18px 32px 18px 0}
+    #ovComp .ovc-panel .gf-table th:first-child,#ovComp .ovc-panel .gf-table td:first-child{padding-right:40px}
+    #ovComp .ovc-panel .gf-table thead th{padding-top:0;padding-bottom:14px}
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{padding:40px 0 10px}
+    #ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding-top:24px}
+    #ovComp #ovcP-ana .gf-table th:last-child,#ovComp #ovcP-ana .gf-table td:last-child{padding-right:0}
+    #ovComp #ovcP-cs .pr-trow,#ovComp #ovcP-med .pr-trow.rh-cols{padding-top:20px;padding-bottom:20px;column-gap:40px}
+    #ovComp #ovcP-med .pr-trow.th.rh-cols{padding-top:0;padding-bottom:14px}
+    /* teste (19/12, pedido do usuário): Resumo | Análise | Evoluções | Consultas | Prescrições num segmented control no topo, no meio da
+       barra do prontuário, como o Chat | Consulta da home (fundo #F7F8F8, a pílula branca que desliza, 42 de altura). Só no prontuário
+       com o painel à vista; se não couber entre o nome e os botões, desce para uma linha própria embaixo deles (html.seg-baixo) */
+    .pr-barra .ovc-tabw.ovc-seg{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);border:0;z-index:2}
+    .center:has(#prMain[data-tab=geral] #ovComp:not([hidden])) .pr-barra .ovc-tabw.ovc-seg{display:block}
+    html.seg-baixo .pr-barra .ovc-tabw.ovc-seg{top:66px}
+    html.seg-baixo #ovComp{margin-top:48px}   /* embaixo do nome e dos botões: o conteúdo desce junto */
+    html.seg-baixo .center:has(#prMain[data-tab=geral] #ovComp:not([hidden])) .pr-barra:has(#prPil){min-height:120px}
+    .ovc-seg .ovc-sc{display:none!important}
+    .ovc-seg .ovc-tabs{position:relative;display:flex;justify-content:flex-start;height:42px;border-radius:24px;background:#F7F8F8;overflow:visible}
+    .ovc-seg .ovc-tab,#ovcTabs.ovc-tabs .ovc-tab{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 12px;border:0;border-radius:24px;background:none;
+      font-family:var(--disp);font-weight:500;font-size:16px;line-height:24px;color:#666C6F;text-align:center;transition:color .2s cubic-bezier(.2,.8,.2,1)}
+    .ovc-seg .ovc-tab:hover,.ovc-seg .ovc-tab.on{color:#000}
+    .ovc-seg .ovc-tab.on::after{display:none}
+    .ovc-seg .ovc-tab:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
+    .ovc-seg .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;background:#fff;
+      pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+    .ovc-seg .seg-pill.sem-anim{transition:none}
+    @media (prefers-reduced-motion:reduce){.ovc-seg .seg-pill,.ovc-seg .ovc-tab{transition:none}}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -11646,6 +11767,34 @@
         presc.addEventListener('click', function () { setTab('prescricoes'); });
         dir.appendChild(presc);
         $('prBarra').insertBefore(dir, g.nextSibling);
+        // teste (19/12, pedido do usuário): as abas do painel (Resumo | Análise | Evoluções | Consultas | Prescrições) num segmented
+        // control no topo, no meio desta barra; a pílula branca desliza até a aba escolhida, como no Chat | Consulta da home
+        var tabw = document.querySelector('#ovComp .ovc-tabw'), segTabs = $('ovcTabs');
+        if (tabw && segTabs) {
+          tabw.classList.add('ovc-seg');
+          var segPill = el('span', 'seg-pill sem-anim'); segPill.setAttribute('aria-hidden', 'true'); segTabs.insertBefore(segPill, segTabs.firstChild);
+          $('prBarra').insertBefore(tabw, dir);
+          var segPoe = function () {
+            var b = segTabs.querySelector('.ovc-tab.on'); if (!b || !b.offsetWidth) return;
+            var w = b.offsetWidth + 'px', t = 'translateX(' + b.offsetLeft + 'px)';
+            if (segPill.style.width !== w) segPill.style.width = w;
+            if (segPill.style.transform !== t) segPill.style.transform = t;
+          };
+          var segSalta = function () { segPill.classList.add('sem-anim'); segPoe(); setTimeout(function () { segPill.classList.remove('sem-anim'); }, 60); };
+          // cabe entre o nome e os botões? senão, uma linha própria embaixo deles (a classe no <html>: o body é observado)
+          var segCabe = function () {
+            if (!tabw.offsetWidth) return;
+            var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo');
+            var s = tabw.getBoundingClientRect(), l = g.getBoundingClientRect(), r = dir.getBoundingClientRect();
+            var baixo = s.left < l.right + 16 || s.right > r.left - 16;
+            H.classList.toggle('seg-baixo', baixo);
+            if (baixo !== ia) segSalta();
+          };
+          new MutationObserver(function () { segPoe(); }).observe(segTabs, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+          if (window.ResizeObserver) { var ro = new ResizeObserver(function () { segCabe(); segSalta(); }); ro.observe(segTabs); ro.observe($('prBarra')); }
+          window.addEventListener('resize', segCabe);
+          segCabe(); segSalta();
+        }
         var liga = function () { imp.disabled = rxBtImp.disabled; pdf.disabled = rxBtPdf.disabled; };
         [rxBtImp, rxBtPdf].forEach(function (b) { new MutationObserver(liga).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
         liga();

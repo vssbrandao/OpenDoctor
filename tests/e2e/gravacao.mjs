@@ -579,27 +579,27 @@ const cenarios = [
     // Resumo clínico em seções com título: Diagnósticos, Medicações em uso, Alergias (sem Problemas ativos e sem Evoluções recentes)
     const secoes = await ev(`[...document.querySelectorAll('#ovcSumGrid .ovc-st')].map((t) => t.textContent).join()`);
     if (secoes !== 'Diagnósticos,Medicações em uso,Alergias' || await ev(`!!document.querySelector('#ovcSumGrid [data-k=problems]') || !!document.querySelector('#sumAddTipo option[value=problems]')`)) throw new Error('as seções do Resumo clínico: ' + secoes);
-    // nas três abas com texto no alto: 40 px da barra de abas ao título e 40 px do último item até a linha; no Resumo clínico a linha
-    // fica logo abaixo do parágrafo, e o cartão começa 40 px depois dela
+    // nas três abas com texto no alto: 32 px da barra de abas ao título e 32 px do último item até a linha (19/12: o ritmo de 32 em
+    // todas as abas); no Resumo clínico a linha fica logo abaixo do parágrafo, e o cartão começa 32 px depois dela
     const esp = await ev(`(() => { const R = (x) => x.getBoundingClientRect(), era = document.querySelector('#ovcTabs .ovc-tab[aria-selected=true]').dataset.ct, o = {};
       for (const [t, id, ult] of [['sum', 'ovcPersp', 'ovcPP'], ['ana', 'anaRes', 'gqWhy'], ['evo', 'evoRes', 'evoResP']]) {
         document.querySelector('#ovcTabs [data-ct=' + t + ']').click();
-        const b = document.getElementById(id), u = document.getElementById(ult), barra = R(document.querySelector('.ovc-tabw')).bottom;
+        const b = document.getElementById(id), u = document.getElementById(ult), barra = R(document.getElementById('ovComp')).top;   // 19/12: as abas foram para o topo (segmented control); 32 do começo do painel
         const lb = t === 'ana' ? document.getElementById('hxExames') : b, lu = t === 'ana' ? lb.querySelector('.ex-gb') : u;   // na Análise a linha fica embaixo do Anexar exame
         const linha = t === 'sum' ? R(u).bottom : R(lb).bottom, fimU = t === 'sum' ? R(u).bottom - parseFloat(getComputedStyle(u).paddingBottom) - parseFloat(getComputedStyle(u).borderBottomWidth) : R(lu).bottom;
         o[t] = [Math.round(R(b.querySelector('.ovc-ptt')).top - barra), Math.round(linha - fimU - 1)];
-        if (t === 'sum') o.cartao = Math.round(R(document.querySelector('#ovcPan .gpan-cols')).top - linha);   // as colunas dos pontos, 40 depois da linha
+        if (t === 'sum') o.cartao = Math.round(R(document.querySelector('#ovcPan .gpan-cols')).top - linha);   // as colunas dos pontos, 32 depois da linha
       }
       document.querySelector('#ovcTabs [data-ct=' + era + ']').click(); return o; })()`);
-    if (['sum', 'ana', 'evo'].some((t) => esp[t][0] !== 40 || esp[t][1] !== 40) || esp.cartao !== 40) throw new Error('os espaços das abas (título, linha): ' + JSON.stringify(esp));
+    if (['sum', 'ana', 'evo'].some((t) => esp[t][0] !== 32 || esp[t][1] !== 32) || esp.cartao !== 32) throw new Error('os espaços das abas (título, linha): ' + JSON.stringify(esp));
     // 17/12 (pedido do usuário): sem o Prontuário | Prescrição no topo do prontuário (a barra de cima some fora da consulta)
     const semTopo = await ev(`getComputedStyle(document.querySelector('.pr-top')).display === 'none' && document.getElementById('prTabs').getClientRects().length === 0`);
     if (!semTopo) throw new Error('o Prontuário | Prescrição ainda aparece no topo do prontuário');
     const topo1 = await ev(`Math.round(parseFloat(getComputedStyle(document.querySelector('#ovcSumGrid .ovc-st')).paddingTop))`);
-    // a linha embaixo dos pontos, 40 px depois das colunas, e Diagnósticos 40 px abaixo dela
+    // a linha embaixo dos pontos, 32 px depois das colunas, e Diagnósticos 32 px abaixo dela (19/12: o ritmo de 32)
     const lp = await ev(`(() => { const R = (x) => x.getBoundingClientRect(), p = document.getElementById('ovcPersp'); return [getComputedStyle(p).borderBottomWidth,
       Math.round(R(p).bottom - 1 - R(document.querySelector('#ovcPan .gpan-cols')).bottom)]; })()`);
-    if (topo1 !== 40 || lp[0] !== '1px' || lp[1] !== 40) throw new Error('a linha entre os pontos e Diagnósticos: ' + JSON.stringify([topo1, lp]));
+    if (topo1 !== 32 || lp[0] !== '1px' || lp[1] !== 32) throw new Error('a linha entre os pontos e Diagnósticos: ' + JSON.stringify([topo1, lp]));
     // os pontos ficam sempre abertos (sem a seta de abrir/fechar): o título, o texto, a barra (na referência / melhorando / fora) e as duas colunas
     const a = await ev(`(() => ({ vis: !document.getElementById('ovcPersp').hidden, aberto: !document.getElementById('ovcPan').hidden && document.getElementById('ovcPan').getClientRects().length > 0,
       seta: !!document.querySelector('#ovcPersp button, #ovcPersp .ovc-chev'), titulo: document.querySelector('#ovcPersp .ovc-ptt').textContent,
@@ -643,7 +643,7 @@ const cenarios = [
     const so = await ev(`(() => { const p = document.getElementById('ovcP-ana'), hx = document.getElementById('hxExames'); return { semAba: !document.querySelector('#ovcTabs [data-ct=ex]') && !document.getElementById('ovcP-ex'),
       anexar: !!hx.querySelector('[data-attach]'), antes: hx.parentElement === p && !!(hx.compareDocumentPosition(document.getElementById('ovAnaSec')) & Node.DOCUMENT_POSITION_FOLLOWING),
       gap: Math.round(document.getElementById('ovAnaSec').getBoundingClientRect().top - hx.getBoundingClientRect().bottom) }; })()`);
-    if (!so.semAba || !so.anexar || !so.antes || so.gap !== 40) throw new Error('os exames na Análise, antes do gráfico: ' + JSON.stringify(so));
+    if (!so.semAba || !so.anexar || !so.antes || so.gap !== 32) throw new Error('os exames na Análise, antes do gráfico: ' + JSON.stringify(so));
     // Evoluções: os sinais e exames por consulta (o gráfico de barras na largura da aba e a tabela), que saíram da Análise
     if (await aba('evo') !== 'evo') throw new Error('a aba Evoluções não abriu sozinha');
     // no alto, o resumo das evoluções (como o parágrafo dos pontos), calculado aqui
