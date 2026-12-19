@@ -2011,6 +2011,10 @@
     #prPilAcoes.warn::after{content:'';position:absolute;top:8px;right:6px;width:6px;height:6px;border-radius:50%;background:#D93025}
     #prPilAcoes{position:relative}
     .center:has(#prMain[data-tab=prescricoes]) .pr-pil-d{display:none}
+    .pr-pil-presc{flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:0;border-radius:24px;background:#071216;cursor:pointer;
+      font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#fff;white-space:nowrap}   /* o Prescrever da receita */
+    .pr-pil-presc:hover{background:#000}
+    .pr-pil-presc:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
     .center:has(#prTabs > button[data-tab=tx]:not([hidden])) .pr-barra{display:none!important}   /* na consulta, o Transcrição | SOAP | Anotações no topo (o nome já não aparecia) */
     /* sem o prontuário na tela (os avisos de #prMsg: sessão expirada, nome repetido, sem contexto), sem barra: o aviso fica à vista */
     .center:has(#prMain[hidden]) .pr-barra{display:none!important}
@@ -11529,9 +11533,9 @@
         nm.appendChild($('prTitulo'));
         var g = rxIcs([x, nm]); g.classList.add('pr-pil'); g.id = 'prPil';
         $('prBarra').insertBefore(g, $('prBarra').firstChild);
-        // à direita (18/12): Imprimir | Baixar | Ações (sem o Prescrever, pedido do usuário). Ações abre o menu do prontuário (Editar
+        // à direita (18/12): Imprimir | Baixar | Ações e o Prescrever preto (de volta 19/12). Ações abre o menu do prontuário (Editar
         // cadastro, Exportar PDF: o #prMoreM muda para cá; o ⋯ do cabeçalho já estava escondido); Imprimir e Baixar, a última
-        // receita emitida (apagados sem nenhuma, como na receita)
+        // receita emitida (apagados sem nenhuma, como na receita); Prescrever abre a receita
         var hist = rxIcBt('prPilAcoes', $('prMore').querySelector('svg').outerHTML, 'Ações', function (e) { e.stopPropagation(); $('prMore').click(); });
         hist.setAttribute('aria-haspopup', 'menu'); hist.setAttribute('aria-expanded', 'false'); hist.setAttribute('aria-controls', 'prMoreM');
         var moreM = $('prMoreM'), acDd = el('div', 'gq-dd pr-more pr-pil-acoes'); acDd.appendChild(hist); acDd.appendChild(moreM);   // (fora da página até a barra entrar nela: a referência, não o id)
@@ -11545,6 +11549,9 @@
         var imp = rxIcBt('prPilImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
         var pdf = rxIcBt('prPilPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
         var dir = el('div', 'pr-pil-d'); dir.id = 'prPilD'; dir.appendChild(rxIcs([imp, pdf, acDd]));
+        var presc = el('button', 'pr-pil-presc', 'Prescrever'); presc.type = 'button'; presc.id = 'prPilPresc';
+        presc.addEventListener('click', function () { setTab('prescricoes'); });
+        dir.appendChild(presc);
         $('prBarra').insertBefore(dir, g.nextSibling);
         var liga = function () { imp.disabled = rxBtImp.disabled; pdf.disabled = rxBtPdf.disabled; };
         [rxBtImp, rxBtPdf].forEach(function (b) { new MutationObserver(liga).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
