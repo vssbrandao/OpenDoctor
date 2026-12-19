@@ -3489,6 +3489,11 @@
     @media (prefers-reduced-motion:reduce){.ovc-seg .seg-pill,.ovc-seg .ovc-tab{transition:none}}
     /* 19/12 (pedido do usuário): as Evoluções embaixo da Análise, na mesma aba: uma linha entre as duas, 32 de cada lado */
     #ovComp #ovcP-ana:not([hidden]) + #ovcP-evo:not([hidden]){margin-top:32px;border-top:1px solid rgba(0,0,0,.08)}
+    /* 19/12 (pedido do usuário): −0,2 px entre as letras no texto das abas do prontuário (parágrafos, listas, tabelas, títulos);
+       botões, etiquetas e o gráfico ficam como estão */
+    #ovComp .ovc-panel :is(p,li,b,strong,small,span,a,td,th,div):not(button):not(button *):not(.pr-badge):not(.gq-chip):not(.gq-chip *):not(svg *){letter-spacing:-0.2px!important}   /* as regras de cada aba fixavam "normal" com mais peso
+    /* 19/12 (pedido do usuário): mais espaço do título ("Medicamentos em uso", "Histórico") ao cabeçalho da tabela (Remédio...) */
+    #ovComp #ovcP-med .pr-tgroup{padding-bottom:24px}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
