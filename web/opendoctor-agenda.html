@@ -3475,9 +3475,12 @@
     html.seg-baixo .center:has(#prMain[data-tab=geral] #ovComp:not([hidden])) .pr-barra:has(#prPil){min-height:120px}
     .ovc-seg .ovc-sc{display:none!important}
     .ovc-seg .ovc-tabs{position:relative;display:flex;justify-content:flex-start;height:42px;border-radius:24px;background:#F7F8F8;overflow:visible}
-    .ovc-seg .ovc-tab,#ovcTabs.ovc-tabs .ovc-tab{position:relative;z-index:1;flex:none;height:42px;box-sizing:border-box;padding:0 12px;border:0;border-radius:24px;background:none;
-      font-family:var(--disp);font-weight:500;font-size:16px;line-height:24px;color:#666C6F;text-align:center;transition:color .2s cubic-bezier(.2,.8,.2,1)}
-    .ovc-seg .ovc-tab:hover,.ovc-seg .ovc-tab.on{color:#000}
+    /* igual ao Chat | Consulta da home (pedido do usuário, 19/12): abas da mesma largura (147, entre os 149 e 145 dela), 14/19.6 500,
+       #666C6F, a aba escolhida em preto, a borda transparente de 1 px */
+    .ovc-seg .ovc-tab,#ovcTabs.ovc-tabs .ovc-tab{position:relative;z-index:1;flex:none;width:147px;height:42px;box-sizing:border-box;padding:0 8px;
+      border:1px solid transparent;border-radius:24px;background:none;font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;
+      color:#666C6F;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s cubic-bezier(.2,.8,.2,1)}
+    .ovc-seg .ovc-tab:hover,.ovc-seg .ovc-tab.on,#ovcTabs.ovc-tabs .ovc-tab:hover,#ovcTabs.ovc-tabs .ovc-tab.on{color:#000}
     .ovc-seg .ovc-tab.on::after{display:none}
     .ovc-seg .ovc-tab:focus-visible{outline:2px solid #0B57D0;outline-offset:-2px}
     .ovc-seg .seg-pill{position:absolute;top:0;left:0;height:42px;box-sizing:border-box;border:1px solid rgba(0,0,0,.08);border-radius:24px;background:#fff;
@@ -11785,11 +11788,14 @@
           };
           var segSalta = function () { segPill.classList.add('sem-anim'); segPoe(); setTimeout(function () { segPill.classList.remove('sem-anim'); }, 60); };
           // cabe entre o nome e os botões? senão, uma linha própria embaixo deles (a classe no <html>: o body é observado)
+          // cabe no meio da barra? senão, no meio do espaço livre entre o nome e os botões; se nem assim, uma linha própria
+          // embaixo deles (a classe no <html>: o body é observado)
           var segCabe = function () {
             if (!tabw.offsetWidth) return;
-            var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo');
-            var s = tabw.getBoundingClientRect(), l = g.getBoundingClientRect(), r = dir.getBoundingClientRect();
-            var baixo = s.left < l.right + 16 || s.right > r.left - 16;
+            var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo'); tabw.style.left = '';
+            var B = $('prBarra').getBoundingClientRect(), l = g.getBoundingClientRect(), r = dir.getBoundingClientRect(), w = tabw.offsetWidth;
+            var x0 = l.right + 16, x1 = r.left - 16, meio = B.left + B.width / 2, baixo = x1 - x0 < w;
+            if (!baixo && (meio - w / 2 < x0 || meio + w / 2 > x1)) tabw.style.left = Math.round((x0 + x1) / 2 - B.left) + 'px';
             H.classList.toggle('seg-baixo', baixo);
             if (baixo !== ia) segSalta();
           };
