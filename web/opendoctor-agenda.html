@@ -3494,6 +3494,9 @@
     #ovComp .ovc-panel :is(p,li,b,strong,small,span,a,td,th,div):not(button):not(button *):not(.pr-badge):not(.gq-chip):not(.gq-chip *):not(svg *){letter-spacing:-0.2px!important}   /* as regras de cada aba fixavam "normal" com mais peso
     /* 19/12 (pedido do usuário): mais espaço do título ("Medicamentos em uso", "Histórico") ao cabeçalho da tabela (Remédio...) */
     #ovComp #ovcP-med .pr-tgroup{padding-bottom:24px}
+    /* 19/12 (pedido do usuário): uma tabela só nas Prescrições (sem os títulos): 32 da barra ao cabeçalho */
+    #ovComp #ovcP-med #rhBox{padding-top:32px}
+    #ovComp #ovcP-med #rhList{margin-top:0}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -12033,12 +12036,12 @@
       }
       function rhChip(t, f, cls) { var b = el('button', 'gq-chip sg-add' + (cls || '')); b.type = 'button'; b.innerHTML = t; b.addEventListener('click', f); return b; }
       // uma linha por remédio (Remédio · Posologia · Quantidade), no visual da tabela de Consultas
-      function rhItem(r, x, hist) {
+      function rhItem(r, x, hist, emUso) {
         var row = el('div', 'pr-trow rh-cols rh-item'), ja = rxHas(x), nm = el('span', 'pr-tdate', [x.nome, x.dose].filter(Boolean).join(' '));
         row.setAttribute('data-rx', r.id);
         var stx = r.status === 'cancelada' ? 'Cancelada' : r.status === 'rascunho' ? 'Rascunho' : '';
         // no histórico (uma lista só): a data da receita embaixo do nome; a consulta e o tipo ficam na dica da linha
-        var sub = hist ? [dayMon(new Date(r.emitida_em || r.created_at)), x.continuo ? 'Uso contínuo' : '', stx].filter(Boolean).join(' · ') : x.continuo ? 'Uso contínuo' : '';
+        var sub = hist ? [dayMon(new Date(r.emitida_em || r.created_at)), emUso ? 'Em uso' : x.continuo ? 'Uso contínuo' : '', stx].filter(Boolean).join(' · ') : x.continuo ? 'Uso contínuo' : '';
         if (sub) nm.appendChild(el('small', null, sub));
         if (hist) row.title = [TIPO[r.tipo] || 'Receita', rxConsulta(r), stx, r.status === 'cancelada' && r.motivo_cancelamento ? 'Motivo: ' + r.motivo_cancelamento : ''].filter(Boolean).join(' · ');
         row.appendChild(nm);
@@ -12049,52 +12052,48 @@
         var st = el('span', 'pr-tst'); st.appendChild(u); row.appendChild(st);
         return row;
       }
-      // ----- medicamentos em uso (os do resumo clínico), no desenho do histórico: a posologia, a quantidade e o "Usar nesta
-      // consulta" da última receita emitida com o mesmo remédio e dose; sem receita, só o nome -----
-      function renderRm(todas) {
-        var L = $('rmList'); L.innerHTML = '';
-        L.appendChild(el('div', 'pr-tgroup', 'Medicamentos em uso'));
-        var meds = lines(patient && patient.medications);
-        if (!meds.length) { L.appendChild(el('div', 'pr-empty', 'Nenhuma medicação em uso registrada (ficam no Resumo).')); return; }
+      // ----- 19/12 (pedido do usuário): uma tabela só, sem separar "Medicamentos em uso" e "Histórico". Em cima, os remédios em
+      // uso (do resumo clínico) que nunca saíram numa receita emitida; depois as receitas, da mais nova para a mais velha. A linha
+      // mais nova de cada remédio em uso (mesmo nome e dose) leva "Em uso" embaixo do nome, junto da data -----
+      function renderRm() { var L = $('rmList'); L.innerHTML = ''; L.hidden = true; }   // a tabela de cima saiu (fica vazia)
+      function rhCab(L) {
         var th = el('div', 'pr-trow th rh-cols');
-        ['Remédio', 'Posologia', 'Quantidade', ''].forEach(function (t) { th.appendChild(el('span', null, t)); });
+        ['Medicação', 'Posologia', 'Quantidade', ''].forEach(function (t) { th.appendChild(el('span', null, t)); });   // "Medicação" (pedido do usuário, 19/12)
         L.appendChild(th);
-        var emit = todas.filter(function (r) { return r.status === 'emitida'; });   // da mais nova para a mais velha
-        meds.forEach(function (m) {
-          var achou = null;
-          emit.some(function (r) {
-            var x = r.itens.filter(function (it) { return rxMesmo(m, it.nome) && rxDoseIgual(m, it.dose); })[0];
-            if (x) achou = { r: r, x: x }; return !!x;
-          });
-          if (achou) { L.appendChild(rhItem(achou.r, achou.x)); return; }
-          var row = el('div', 'pr-trow rh-cols rh-item');
-          row.appendChild(el('span', 'pr-tdate', m));
-          row.appendChild(el('span', 'pr-tcell pr-tmuted rh-pos', '—'));
-          row.appendChild(el('span', 'pr-tcell pr-tmuted', '—'));
-          row.appendChild(el('span', 'pr-tst'));
-          L.appendChild(row);
-        });
       }
       function renderRh() {
         if (typeof rxTopoSync === 'function') rxTopoSync();   // Imprimir e Baixar só com receita emitida
         var todas = rxs.filter(function (r) { return r !== rxDraft && (r.status !== 'rascunho' || r.itens.length); });
         var L = $('rhList'); L.innerHTML = '';
         $('rhBox').hidden = !patient;                     // sempre à vista: sem receita, diz que ainda não há (sem título, contagem e busca)
-        renderRm(rxOk ? todas : []);                      // em cima, os medicamentos em uso
-        L.appendChild(el('div', 'pr-tgroup', 'Histórico'));
+        renderRm();
         if (!rxOk) { L.appendChild(el('div', 'pr-empty', rxFalhou ? 'Não foi possível carregar as receitas.' : 'Carregando…')); return; }   // não diz "nenhuma" sem saber
-        var list = todas;
-        if (!list.length) { L.appendChild(el('div', 'pr-empty', 'Nenhuma receita emitida para este paciente ainda. As emitidas aparecem aqui.')); return; }
-        var th = el('div', 'pr-trow th rh-cols');
-        ['Remédio', 'Posologia', 'Quantidade', ''].forEach(function (t) { th.appendChild(el('span', null, t)); });
-        L.appendChild(th);
+        var meds = lines(patient && patient.medications), list = todas;
+        var mesmo = function (m, it) { return rxMesmo(m, it.nome) && rxDoseIgual(m, it.dose); };
+        var emitidas = list.filter(function (r) { return r.status === 'emitida'; });
+        var semRx = meds.filter(function (m) { return !emitidas.some(function (r) { return r.itens.some(function (it) { return mesmo(m, it); }); }); });
+        if (!list.length) L.appendChild(el('div', 'pr-empty', 'Nenhuma receita emitida para este paciente ainda. As emitidas aparecem aqui.'));
+        if (!list.length && !semRx.length) return;
+        rhCab(L);
+        semRx.forEach(function (m) {                      // em uso, sem receita: só o nome
+          var row = el('div', 'pr-trow rh-cols rh-uso'), nm = el('span', 'pr-tdate', m);
+          nm.appendChild(el('small', null, 'Em uso')); row.appendChild(nm);
+          row.appendChild(el('span', 'pr-tcell pr-tmuted rh-pos', '—'));
+          row.appendChild(el('span', 'pr-tcell pr-tmuted', '—'));
+          row.appendChild(el('span', 'pr-tst'));
+          L.appendChild(row);
+        });
+        var marcado = {};                                 // cada remédio em uso marcado uma vez só, na receita emitida mais nova
         list.forEach(function (r, i) {
-          if (!rhAll && i >= 5) return;
-          r.itens.forEach(function (x) { L.appendChild(rhItem(r, x, true)); });   // uma lista só, sem o cabeçalho de cada receita
+          r.itens.forEach(function (x) {
+            var m = r.status === 'emitida' ? meds.filter(function (y) { return !marcado[y] && mesmo(y, x); })[0] : null;
+            if (m) marcado[m] = 1;
+            if (rhAll || i < 5) L.appendChild(rhItem(r, x, true, !!m));   // uma lista só, sem o cabeçalho de cada receita
+          });
         });
         if (!rhAll && list.length > 5) {
-          var m = el('button', 'pr-ghost pr-more10', 'Mostrar todas (' + list.length + ' receitas)'); m.type = 'button'; m.style.alignSelf = 'flex-start'; m.style.marginTop = '12px';
-          m.addEventListener('click', function () { rhAll = true; renderRh(); }); L.appendChild(m);
+          var mo = el('button', 'pr-ghost pr-more10', 'Mostrar todas (' + list.length + ' receitas)'); mo.type = 'button'; mo.style.alignSelf = 'flex-start'; mo.style.marginTop = '12px';
+          mo.addEventListener('click', function () { rhAll = true; renderRh(); }); L.appendChild(mo);
         }
       }
       // receitas emitidas de uma evolução (card do Histórico e PDF do prontuário)

@@ -665,12 +665,15 @@ const cenarios = [
     const md = await ev(`(() => ({ aqui: !!document.querySelector('#ovcP-med #rhBox #rhList'), visivel: document.getElementById('rhBox').getClientRects().length > 0,
       naPresc: !!document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox'), cabecalho: !!document.querySelector('#rhBox .pr-histbar') || !!document.getElementById('rhQ') }))()`);
     if (!md.aqui || !md.visivel || md.naPresc || md.cabecalho) throw new Error('Prescrições: ' + JSON.stringify(md));
-    // duas tabelas: os medicamentos em uso (os do resumo clínico, com a posologia da última receita) e o histórico
-    const t2 = await ev(`(() => ({ r1: (document.querySelector('#rmList .pr-tgroup') || {}).textContent, r2: (document.querySelector('#rhList .pr-tgroup') || {}).textContent,
-      uso: [...document.querySelectorAll('#rmList .rh-item')].map((r) => r.querySelector('.pr-tdate').firstChild.textContent + '|' + r.querySelector('.rh-pos').textContent),
+    // 19/12 (pedido do usuário): uma tabela só (Medicação | Posologia | Quantidade), sem "Medicamentos em uso" e "Histórico";
+    // cada remédio em uso aparece uma vez com "Em uso" (a linha mais nova dele, com a posologia da receita)
+    const t2 = await ev(`(() => ({ titulos: document.querySelectorAll('#rhBox .pr-tgroup').length, rm: document.getElementById('rmList').hidden,
+      cab: (document.querySelector('#rhList .pr-trow.th span') || {}).textContent,
+      uso: [...document.querySelectorAll('#rhList .rh-item, #rhList .rh-uso')].filter((r) => /Em uso/.test((r.querySelector('.pr-tdate small') || {}).textContent || ''))
+        .map((r) => r.querySelector('.pr-tdate').firstChild.textContent + '|' + r.querySelector('.rh-pos').textContent),
       meds: document.querySelectorAll('.pr-sumcol[data-k=medications] .ov-sumrow:not(.none)').length }))()`);
-    if (t2.r1 !== 'Medicamentos em uso' || t2.r2 !== 'Histórico' || t2.uso.length !== t2.meds || !t2.uso.length || !t2.uso.some((x) => /^Losartana 50 mg\|.*12\/12/.test(x)))
-      throw new Error('as duas tabelas das Prescrições: ' + JSON.stringify(t2));
+    if (t2.titulos || !t2.rm || t2.cab !== 'Medicação' || t2.uso.length !== t2.meds || !t2.uso.length || !t2.uso.some((x) => /^Losartana 50 mg\|.*12\/12/.test(x)))
+      throw new Error('a tabela única das Prescrições: ' + JSON.stringify(t2));
     // Consultas: a linha de uma evolução finalizada abre o cartão dela
     await aba('cs');
     await ev(`document.querySelector('#ovcP-cs #prVisits .pr-trow[aria-expanded]').click(); 1`);

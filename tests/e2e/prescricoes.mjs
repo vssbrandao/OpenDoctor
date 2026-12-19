@@ -409,8 +409,8 @@ const cenarios = [
   ['histórico de receitas: escolha dos itens (sem título, contagem e busca)', async () => {
     await abre(); await ate(n('#rhList .rh-item') + ' > 0', 5000, 'histórico');
     certo(await ev(`!document.querySelector('#rhBox .gh-t') && !document.getElementById('rhQ') && !document.getElementById('rtBox')`), 'só a tabela, sem o cabeçalho');
-    certo(await ev(`document.querySelector('#rmList .pr-tgroup').textContent === 'Medicamentos em uso' && document.querySelector('#rhList .pr-tgroup').textContent === 'Histórico'`),
-      'duas tabelas: Medicamentos em uso e Histórico');
+    certo(await ev(`!document.querySelector('#rhBox .pr-tgroup') && document.getElementById('rmList').hidden && document.querySelector('#rhList .pr-trow.th span').textContent === 'Medicação'`),
+      'uma tabela só (Medicação | Posologia | Quantidade), sem Medicamentos em uso e Histórico');
     // o histórico fica no Resumo, na aba Medicamentos; o "Usar nesta consulta" de lá põe o remédio na receita e abre a aba Prescrições
     certo(await ev(`!!document.querySelector('#ovcP-med #rhBox') && !document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox')`), 'o histórico no Resumo › Prescrições');
     await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=med]').click(); return 1; })()`);

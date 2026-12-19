@@ -175,12 +175,13 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   "Exportar PDF". (A aba Histórico do prontuário saiu.)
 - **Receita de hoje:** na aba Prescrição do seletor de cima (Prontuário · Prescrição).
 - **Histórico de receitas:** fica no Resumo, na aba Prescrições do painel (saiu da aba Prescrição do prontuário),
-  embaixo da tabela "Medicamentos em uso" (as do resumo clínico, com a posologia, a quantidade e o "Usar nesta
-  consulta" da última receita emitida com o mesmo remédio e dose; sem receita, só o nome).
+  numa tabela só (19/12: sem separar "Medicamentos em uso" e "Histórico"; colunas Medicação · Posologia · Quantidade).
+  Os remédios em uso do resumo clínico que nunca saíram numa receita emitida vêm em cima, só com o nome e "Em uso"; nas
+  receitas, a linha mais nova de cada remédio em uso (mesmo remédio e dose) leva "Em uso" embaixo do nome.
   O histórico é uma lista só (uma linha por remédio, a data da receita embaixo do nome; a consulta e o tipo na dica),
   sem "Cancelar receita" e sem "Imprimir 2ª via" na tela (a rota de cancelar continua no servidor). O "Usar nesta
   consulta" põe o remédio na receita de hoje e abre a aba Prescrição. A receita achada na busca abre no histórico
-  (Resumo › Prescrições; o rascunho de hoje, na aba Prescrição). O título "Histórico" e a tabela, sem a contagem e a
+  (Resumo › Prescrições; o rascunho de hoje, na aba Prescrição). A tabela, sem título, contagem e
   busca própria (as 5 mais novas e "Mostrar todas"). A dose do cadastro só casa com a da receita quando é a mesma
   (`rxDoseIgual`: 15 mg não é 5 mg, 150 mcg não é 50 mcg, 1 g não é 1 gota; espaços e milhar não contam: 500 mg / ml
   é 500 mg/ml, 50 000 UI e 1.000 mg são 50000 UI e 1000 mg; "50 mg, 1 cp" casa com 50 mg). Não vai no PDF
