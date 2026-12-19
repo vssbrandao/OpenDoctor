@@ -11788,14 +11788,14 @@
           };
           var segSalta = function () { segPill.classList.add('sem-anim'); segPoe(); setTimeout(function () { segPill.classList.remove('sem-anim'); }, 60); };
           // cabe entre o nome e os botões? senão, uma linha própria embaixo deles (a classe no <html>: o body é observado)
-          // cabe no meio da barra? senão, no meio do espaço livre entre o nome e os botões; se nem assim, uma linha própria
-          // embaixo deles (a classe no <html>: o body é observado)
+          // 19/12 (pedido do usuário): logo ao lado do nome do paciente, 8 depois dele (o espaço entre as pílulas da direita); se não
+          // couber antes dos botões, uma linha própria embaixo do nome, alinhado com ele (a classe no <html>: o body é observado)
           var segCabe = function () {
             if (!tabw.offsetWidth) return;
-            var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo'); tabw.style.left = '';
+            var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo'); tabw.style.left = ''; tabw.style.transform = '';
             var B = $('prBarra').getBoundingClientRect(), l = g.getBoundingClientRect(), r = dir.getBoundingClientRect(), w = tabw.offsetWidth;
-            var x0 = l.right + 16, x1 = r.left - 16, meio = B.left + B.width / 2, baixo = x1 - x0 < w;
-            if (!baixo && (meio - w / 2 < x0 || meio + w / 2 > x1)) tabw.style.left = Math.round((x0 + x1) / 2 - B.left) + 'px';
+            var x0 = l.right + 8, baixo = x0 + w > r.left - 16;
+            tabw.style.left = Math.round((baixo ? l.left : x0) - B.left) + 'px'; tabw.style.transform = 'none';   // embaixo, alinhado com o nome
             H.classList.toggle('seg-baixo', baixo);
             if (baixo !== ia) segSalta();
           };
