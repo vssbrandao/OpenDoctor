@@ -1996,6 +1996,21 @@
     .stage.prontuario:not(.nova-cs):not(.expanded) .center:not(:has(#prMain.sem-pac)) .pr-barra{display:flex;position:absolute;top:0;left:0;right:0;z-index:6}
     .pr-barra{box-sizing:border-box;align-items:center;gap:8px;min-height:52px;padding:8px 8px 8px 24px;background:#fff}   /* as medidas de .pt-head (classe própria: a de Pacientes continua a única .pt-head) */
     .pr-titulo{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--disp);font-weight:700;font-size:14px;line-height:20px;color:#071216}
+    /* a pílula X | nome no alto do prontuário (18/12): no lugar e nas medidas da X | Paciente da Nova consulta (12 do alto, 16 do lado) */
+    .pr-barra:has(#prPil){padding:12px 16px 0;align-items:flex-start;min-height:54px}
+    .pr-pil{flex:none;max-width:calc(100% - 32px)}
+    .pr-pil-nome{display:flex;align-items:center;gap:8px;min-width:0;height:42px;padding:0 14px;color:#000;font:500 14px/19.6px var(--disp)}
+    .pr-pil-nome svg{flex:none;width:13px;height:14px}
+    .pr-pil .pr-titulo{max-width:360px;font:inherit;color:inherit}
+    .center:has(#prMain[data-tab=prescricoes]) .pr-pil{display:none}   /* na receita, a barra dela (X | Expandir) */
+    .pr-pil-d{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+    .pr-pil-acoes{display:flex;position:relative}
+    .pr-pil-acoes .gq-menu{top:calc(100% + 8px);bottom:auto;left:auto;right:-4px}
+    #prPilAcoes svg{width:20px;height:20px;fill:currentColor}
+    #prPilAcoes svg path{fill:currentColor}
+    #prPilAcoes.warn::after{content:'';position:absolute;top:8px;right:6px;width:6px;height:6px;border-radius:50%;background:#D93025}
+    #prPilAcoes{position:relative}
+    .center:has(#prMain[data-tab=prescricoes]) .pr-pil-d{display:none}
     .center:has(#prTabs > button[data-tab=tx]:not([hidden])) .pr-barra{display:none!important}   /* na consulta, o Transcrição | SOAP | Anotações no topo (o nome já não aparecia) */
     /* sem o prontuário na tela (os avisos de #prMsg: sessão expirada, nome repetido, sem contexto), sem barra: o aviso fica à vista */
     .center:has(#prMain[hidden]) .pr-barra{display:none!important}
@@ -11505,6 +11520,36 @@
       rxTopoD.appendChild(rxIcs([rxBtHist, rxBtImp, rxBtPdf])); rxTopoD.appendChild(rx.botaoEmitir);
       rxTopo.appendChild(rxTopoE); rxTopo.appendChild(rxTopoD);
       $('prBarra').appendChild(rxTopo);
+      // o prontuário do paciente (18/12, pedido do usuário): no alto, a pílula X | o nome completo, como a da Nova consulta. O X
+      // fecha (como o Voltar); o nome só mostra (não é botão). O h1 do nome vai para dentro dela
+      (function () {
+        var x = rxIcBt('prPilFecha', rxBtFecha.innerHTML, 'Fechar o prontuário', function () { $('prBack').click(); });
+        var nm = el('span', 'pr-pil-nome');
+        nm.innerHTML = $('pnBtn').querySelector('svg:not(.chev)').outerHTML.replace('fill="#071216"', 'fill="currentColor"');
+        nm.appendChild($('prTitulo'));
+        var g = rxIcs([x, nm]); g.classList.add('pr-pil'); g.id = 'prPil';
+        $('prBarra').insertBefore(g, $('prBarra').firstChild);
+        // à direita (18/12): Imprimir | Baixar | Ações (sem o Prescrever, pedido do usuário). Ações abre o menu do prontuário (Editar
+        // cadastro, Exportar PDF: o #prMoreM muda para cá; o ⋯ do cabeçalho já estava escondido); Imprimir e Baixar, a última
+        // receita emitida (apagados sem nenhuma, como na receita)
+        var hist = rxIcBt('prPilAcoes', $('prMore').querySelector('svg').outerHTML, 'Ações', function (e) { e.stopPropagation(); $('prMore').click(); });
+        hist.setAttribute('aria-haspopup', 'menu'); hist.setAttribute('aria-expanded', 'false'); hist.setAttribute('aria-controls', 'prMoreM');
+        var moreM = $('prMoreM'), acDd = el('div', 'gq-dd pr-more pr-pil-acoes'); acDd.appendChild(hist); acDd.appendChild(moreM);   // (fora da página até a barra entrar nela: a referência, não o id)
+        new MutationObserver(function () {
+          hist.setAttribute('aria-expanded', moreM.hidden ? 'false' : 'true');
+          hist.classList.toggle('warn', $('prMore').classList.contains('warn'));   // o ponto vermelho: cadastro sem nascimento
+        }).observe(moreM, { attributes: true, attributeFilter: ['hidden'] });
+        new MutationObserver(function () { hist.classList.toggle('warn', $('prMore').classList.contains('warn')); })
+          .observe($('prMore'), { attributes: true, attributeFilter: ['class'] });
+        hist.classList.toggle('warn', $('prMore').classList.contains('warn'));
+        var imp = rxIcBt('prPilImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
+        var pdf = rxIcBt('prPilPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
+        var dir = el('div', 'pr-pil-d'); dir.id = 'prPilD'; dir.appendChild(rxIcs([imp, pdf, acDd]));
+        $('prBarra').insertBefore(dir, g.nextSibling);
+        var liga = function () { imp.disabled = rxBtImp.disabled; pdf.disabled = rxBtPdf.disabled; };
+        [rxBtImp, rxBtPdf].forEach(function (b) { new MutationObserver(liga).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
+        liga();
+      })();
       // versão (Figma 790:4775): os ícones do campo do Figma (só no assistente da receita, pelo CSS) e os atalhos
       $('biPlus').querySelector('span').insertAdjacentHTML('beforeend', '<svg class="v2" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M9.33496 16.5V10.665H3.5C3.13273 10.665 2.83496 10.3673 2.83496 10C2.83496 9.63273 3.13273 9.33496 3.5 9.33496H9.33496V3.5C9.33496 3.13273 9.63273 2.83496 10 2.83496C10.3673 2.83496 10.665 3.13273 10.665 3.5V9.33496H16.5L16.6338 9.34863C16.9369 9.41057 17.165 9.67857 17.165 10C17.165 10.3214 16.9369 10.5894 16.6338 10.6514L16.5 10.665H10.665V16.5C10.665 16.8673 10.3673 17.165 10 17.165C9.63273 17.165 9.33496 16.8673 9.33496 16.5Z" fill="currentColor"/></svg>');
       $('biSend').insertAdjacentHTML('beforeend', '<svg class="v2" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M9 16V6.41405L5.70703 9.70702C5.31651 10.0975 4.68349 10.0975 4.29297 9.70702C3.90244 9.3165 3.90244 8.68348 4.29297 8.29296L9.29297 3.29296L9.36914 3.2246C9.76191 2.90425 10.3409 2.92684 10.707 3.29296L15.707 8.29296L15.7754 8.36913C16.0957 8.7619 16.0731 9.3409 15.707 9.70702C15.3409 10.0731 14.7619 10.0957 14.3691 9.77538L14.293 9.70702L11 6.41405V16C11 16.5523 10.5523 17 10 17C9.44772 17 9 16.5523 9 16Z" fill="currentColor"/></svg>');

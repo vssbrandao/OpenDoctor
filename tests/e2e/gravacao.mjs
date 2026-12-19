@@ -700,10 +700,11 @@ const cenarios = [
     await ate(INICIAR, 20000, 'o prontuário com o campo do assistente');
     const lado = await ev(`getComputedStyle(document.querySelector('.right')).display`);
     if (lado !== 'none') throw new Error('o assistente da direita ainda aparece no prontuário');
-    // 18/12: o nome na barra de cima, como o título de Pacientes (24 da esquerda, 14 bold), e não mais no cabeçalho do conteúdo
-    const barra = await ev(`(() => { const t = document.getElementById('prTitulo'), r = t.getBoundingClientRect(), c = document.querySelector('.center').getBoundingClientRect(), s = getComputedStyle(t);
-      return { nome: t.textContent, x: Math.round(r.left - c.left), fonte: s.fontSize + ' ' + s.fontWeight, cabecalho: document.getElementById('prName').getClientRects().length }; })()`);
-    if (barra.nome !== 'Ana Clara Ribeiro' || barra.x !== 24 || barra.fonte !== '14px 700' || barra.cabecalho) throw new Error('o nome na barra de cima: ' + JSON.stringify(barra));
+    // 18/12: o nome no alto, na pílula X | nome (16 da esquerda, 12 do alto, 14 medium), e não mais no cabeçalho do conteúdo
+    const barra = await ev(`(() => { const t = document.getElementById('prTitulo'), g = document.getElementById('prPil'), r = g.getBoundingClientRect(), c = document.querySelector('.center').getBoundingClientRect(), s = getComputedStyle(t);
+      return { nome: t.textContent, naPilula: g.contains(t), x: Math.round(r.left - c.left), y: Math.round(r.top - c.top), fonte: s.fontSize + ' ' + s.fontWeight, fecha: !!document.getElementById('prPilFecha'),
+        cabecalho: document.getElementById('prName').getClientRects().length }; })()`);
+    if (barra.nome !== 'Ana Clara Ribeiro' || !barra.naPilula || barra.x !== 16 || barra.y !== 12 || barra.fonte !== '14px 500' || !barra.fecha || barra.cabecalho) throw new Error('o nome na barra de cima: ' + JSON.stringify(barra));
     await ev(`(() => { const f0 = window.fetch; window.fetch = function (u, o) {
       if (String(u) === '/ask') { window.__pedido = JSON.parse(o.body); const enc = new TextEncoder(), ev = (e, d) => 'event: ' + e + '\\n' + 'data: ' + JSON.stringify(d) + '\\n\\n';
         const body = new ReadableStream({ start(c) { c.enqueue(enc.encode(ev('sources', { sources: [], recommended: [] })));
