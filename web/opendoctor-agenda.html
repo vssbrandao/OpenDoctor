@@ -3497,6 +3497,11 @@
     /* 19/12 (pedido do usuário): uma tabela só nas Prescrições (sem os títulos): 32 da barra ao cabeçalho */
     #ovComp #ovcP-med #rhBox{padding-top:32px}
     #ovComp #ovcP-med #rhList{margin-top:0}
+    /* 20/12 (pedido do usuário): os botões do topo do prontuário no mesmo centro dos ícones da sidebar (30 = 9 + 42/2; estavam
+       em 33); a sidebar fica como estava */
+    .pr-barra:has(#prPil){padding-top:9px;padding-left:9px;padding-right:9px}   /* 9 nos lados também (pedido do usuário, 21/12) */
+    .pr-barra .ovc-tabw.ovc-seg{top:9px}
+    html.seg-baixo .pr-barra .ovc-tabw.ovc-seg{top:63px}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>

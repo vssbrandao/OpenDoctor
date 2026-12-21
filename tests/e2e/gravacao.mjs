@@ -709,7 +709,7 @@ const cenarios = [
     const barra = await ev(`(() => { const t = document.getElementById('prTitulo'), g = document.getElementById('prPil'), r = g.getBoundingClientRect(), c = document.querySelector('.center').getBoundingClientRect(), s = getComputedStyle(t);
       return { nome: t.textContent, naPilula: g.contains(t), x: Math.round(r.left - c.left), y: Math.round(r.top - c.top), fonte: s.fontSize + ' ' + s.fontWeight, fecha: !!document.getElementById('prPilFecha'),
         cabecalho: document.getElementById('prName').getClientRects().length }; })()`);
-    if (barra.nome !== 'Ana Clara Ribeiro' || !barra.naPilula || barra.x !== 16 || barra.y !== 12 || barra.fonte !== '14px 500' || !barra.fecha || barra.cabecalho) throw new Error('o nome na barra de cima: ' + JSON.stringify(barra));
+    if (barra.nome !== 'Ana Clara Ribeiro' || !barra.naPilula || barra.x !== 9 || barra.y !== 9 ||   /* 21/12: 9 do canto (alinhado com a sidebar) */  barra.fonte !== '14px 500' || !barra.fecha || barra.cabecalho) throw new Error('o nome na barra de cima: ' + JSON.stringify(barra));
     await ev(`(() => { const f0 = window.fetch; window.fetch = function (u, o) {
       if (String(u) === '/ask') { window.__pedido = JSON.parse(o.body); const enc = new TextEncoder(), ev = (e, d) => 'event: ' + e + '\\n' + 'data: ' + JSON.stringify(d) + '\\n\\n';
         const body = new ReadableStream({ start(c) { c.enqueue(enc.encode(ev('sources', { sources: [], recommended: [] })));
