@@ -3511,6 +3511,42 @@
        prontuário, o Chat | Consulta da home, o Transcrição | SOAP | Anotações da consulta e o Prontuário | Prescrição antigo
        (eram #F7F8F8; o Simples | Controle e o Transcrição | SOAP já eram #F3F3F3) */
     .ovc-seg .ovc-tabs,.nav-seg,.cs-nav.on,.pr-nav{background:#F3F3F3}
+    /* 23/12 (pedido do usuário): Agenda, Pacientes e Prescrições na linguagem de botões do prontuário: o título numa pílula cinza
+       (a da "Maria Silva": 42, #F3F3F3, 14 medium preto) e os ícones numa pílula como Imprimir | Baixar | ⋯ (botões de 44x34, um
+       traço de 16 entre eles), a 9 dos cantos */
+    .pt-head{padding:9px 9px 0;align-items:flex-start;min-height:51px}
+    .ag-actions{top:9px;right:9px}
+    .pt-head .hd-actions,.ag-actions{height:42px;box-sizing:border-box;padding:0 4px;gap:4px;border-radius:24px;background:#F3F3F3}
+    :is(.pt-head .hd-actions,.ag-actions) .hd-btn{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:34px;
+      border-radius:1000px;transition:background .15s}
+    :is(.pt-head .hd-actions,.ag-actions) .hd-btn:hover{background:rgba(10,18,23,.06)}
+    :is(.pt-head .hd-actions,.ag-actions) .hd-btn img{flex:none}
+    :is(.pt-head .hd-actions,.ag-actions) .hd-btn:not([hidden]) ~ .hd-btn:not([hidden])::before{content:"";position:absolute;left:-2.5px;top:9px;
+      width:1px;height:16px;background:#D4D4D5;pointer-events:none}
+    /* 23/12 (pedido do usuário): o título de Agenda (a data), Pacientes e Prescrições numa pílula X | título, igual à do paciente
+       no prontuário; o X volta para a home. Na Agenda, a data sobe para o topo (9) e a linha, o dia e a semana sobem junto (46) */
+    .pg-pil{flex:none;padding:0 4px}
+    .pg-pil-nome{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;color:#000;font:500 14px/19.6px var(--disp);white-space:nowrap}   /* = .pr-pil-nome (23/12: todas iguais) */
+    .pg-pil-nome .pt-title,.pg-pil-nome .cal-head .date{margin:0;min-width:0;font:inherit;color:inherit}
+    .ag-head{height:51px;padding:9px 9px 0;box-sizing:border-box}
+    .ag-head::after{top:60px}
+    .cal{top:61px}
+    .wk{top:54px}   /* logo abaixo das pílulas (51): o cabeçalho dos dias não cobre a pílula */
+    /* 23/12 (pedido do usuário): os ícones das pílulas em preto (o cinza #666C6F parecia desabilitado): o Paciente da Nova consulta
+       (antes de escolher), o X, Imprimir, Baixar, ⋯ e os da Agenda, Pacientes e Prescrições (imagens: o filtro as deixa pretas).
+       Desabilitado continua apagado (opacidade .4) */
+    .rx-ic,button.rx-ic#csPac{color:#000}
+    :is(.pt-head .hd-actions,.ag-actions) .hd-btn img{filter:brightness(0)}
+    /* e o selecionado da sidebar com canto de 4 (era 100%, redondo) */
+    .nav .item:hover,.nav .item.active{border-radius:8px}   /* 4 ficou reto demais (23/12): 8
+    /* o escolher data dentro da pílula da data, antes dela: o ícone preto, 8 até a data */
+    /* o escolher data da pílula com o ícone de Consultas da sidebar (15x14), no espaço dos outros ícones: 14 do traço, 8 até a
+       data. A área de clique cresce para fora (padding e margem negativa), sem mexer nessas medidas */
+    .pg-pil-nome .hd-btn.pg-cal{display:flex;align-items:center;justify-content:center;flex:none;width:auto;height:auto;margin:0 -5px;padding:5px;
+      border:0;border-radius:6px;background:none;color:#000;cursor:pointer}
+    .pg-pil-nome .hd-btn.pg-cal svg{display:block;flex:none}
+    .pg-pil-nome .hd-btn.pg-cal:hover{background:rgba(10,18,23,.06)}
+    .pg-pil-nome .pg-ico{flex:none;color:#000}   /* o ícone da sidebar, do tamanho dele; 8 até o texto pelo gap */
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -14099,6 +14135,46 @@
       document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target)) fecha(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { fecha(); item.focus(); } });
       addEventListener('resize', fecha);
+    })();
+  </script>
+  <script>
+    // 23/12 (pedido do usuário): Agenda, Pacientes e Prescrições com a pílula X | título, como a do paciente; o X volta para a home
+    (function () {
+      var fx = document.getElementById('rxFecha');
+      var X = fx ? fx.innerHTML : '\u00d7';
+      function casa() { var n = document.getElementById('navNovo'); if (n) n.click(); }
+      function pilula(t) {
+        if (!t || !t.parentNode) return;
+        var g = document.createElement('div'); g.className = 'rx-ics pg-pil';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'rx-ic'; b.innerHTML = X;
+        b.setAttribute('aria-label', 'Fechar'); b.title = 'Fechar'; b.addEventListener('click', casa);
+        var d = document.createElement('span'); d.className = 'rx-div';
+        var n = document.createElement('span'); n.className = 'pg-pil-nome';
+        t.parentNode.insertBefore(g, t); n.appendChild(t);
+        g.appendChild(b); g.appendChild(d); g.appendChild(n);
+      }
+      [].forEach.call(document.querySelectorAll('.pt-view .pt-head > .pt-title'), pilula);
+      // o ícone de Pacientes da sidebar antes da palavra, como o ícone antes do nome do paciente (pedido do usuário, 23/12)
+      [['navPacientes', 'ptView'], ['navPrescricoes', 'rxView']].forEach(function (p) {   // e o de Prescrições (a pasta), 23/12
+        var pi = document.querySelector('#' + p[0] + ' .ico svg'), pt = document.querySelector('#' + p[1] + ' .pg-pil-nome');
+        if (pi && pt) { var c = pi.cloneNode(true); c.classList.add('pg-ico'); c.setAttribute('aria-hidden', 'true'); pt.insertBefore(c, pt.firstChild); }
+      });
+      pilula(document.getElementById('calHead'));
+      // o escolher data vai para dentro da pílula, antes da data (como o ícone antes do nome do paciente; pedido do usuário, 23/12)
+      // e continua também no grupo de botões da direita: escolher a data nos dois lugares (pedido do usuário, 23/12).
+      // A cópia da pílula abre o seletor embaixo da data, como um clique na data
+      var cb = document.getElementById('calBtn'), ch = document.getElementById('calHead');
+      if (cb && ch && ch.parentNode) {
+        var cc = cb.cloneNode(true); cc.id = 'calBtnPil'; cc.classList.add('pg-cal');
+        var cs = document.querySelector('#navConsultas .ico svg');   // o ícone de Consultas da sidebar (o mesmo tamanho dos outros da pílula)
+        if (cs) { cc.innerHTML = ''; var ci = cs.cloneNode(true); ci.setAttribute('aria-hidden', 'true'); cc.appendChild(ci); }
+        cc.addEventListener('click', function (e) {
+          e.stopPropagation(); ch.click();
+          var p = document.getElementById('calPop'), g = cc.closest('.pg-pil');   // 4 abaixo da pílula, na altura do aberto pela direita
+          if (p && !p.hidden && g) p.style.top = (parseFloat(getComputedStyle(p).top) + g.getBoundingClientRect().bottom + 4 - p.getBoundingClientRect().top) + 'px';
+        });
+        ch.parentNode.insertBefore(cc, ch);
+      }
     })();
   </script>
 </body>
