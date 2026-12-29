@@ -132,7 +132,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   com a pílula "Renovar"/"Adicionar". A alergia pede um segundo clique. Renovar o último ou Adicionar volta à Receita.
 - **A barra de adicionar**, presa no pé da coluna (24 das bordas e de baixo; 64, #F3F3F3, canto 100): o botão #D3E3FD
   com o + e "Adicionar medicamento". A lista das apresentações abre para cima. Escolher um remédio põe ele na lista.
-- A aba abre sempre na Receita. As receitas anteriores ficam no Resumo › Prescrições.
+- A aba abre sempre na Receita. As receitas anteriores ficam no fim da Análise, em "Histórico de medicações" (28/12: saiu do segmento).
 - **A busca:**
   - lista direto as apresentações, até 8, a primeira marcada. A marca entra como "Marca (substância)";
   - ordem: o que o paciente já usou ("Já usou"), depois a substância, depois as marcas;
@@ -174,14 +174,14 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
 - **Consultas (Resumo):** as emitidas aparecem no card da consulta, na aba Consultas do painel do Resumo, e, com ele, no
   "Exportar PDF". (A aba Histórico do prontuário saiu.)
 - **Receita de hoje:** na aba Prescrição do seletor de cima (Prontuário · Prescrição).
-- **Histórico de receitas:** fica no Resumo, na aba Prescrições do painel (saiu da aba Prescrição do prontuário),
+- **Histórico de receitas:** fica no fim da Análise, em "Histórico de medicações", depois das Evoluções (28/12: a aba Prescrições saiu do segmento),
   numa tabela só (19/12: sem separar "Medicamentos em uso" e "Histórico"; colunas Medicação · Posologia · Quantidade).
   Os remédios em uso do resumo clínico que nunca saíram numa receita emitida vêm em cima, só com o nome e "Em uso"; nas
   receitas, a linha mais nova de cada remédio em uso (mesmo remédio e dose) leva "Em uso" embaixo do nome.
   O histórico é uma lista só (uma linha por remédio, a data da receita embaixo do nome; a consulta e o tipo na dica),
   sem "Cancelar receita" e sem "Imprimir 2ª via" na tela (a rota de cancelar continua no servidor). O "Usar nesta
   consulta" põe o remédio na receita de hoje e abre a aba Prescrição. A receita achada na busca abre no histórico
-  (Resumo › Prescrições; o rascunho de hoje, na aba Prescrição). A tabela, sem título, contagem e
+  (fim da Análise; o rascunho de hoje, na aba Prescrição). A tabela, sem título, contagem e
   busca própria (as 5 mais novas e "Mostrar todas"). A dose do cadastro só casa com a da receita quando é a mesma
   (`rxDoseIgual`: 15 mg não é 5 mg, 150 mcg não é 50 mcg, 1 g não é 1 gota; espaços e milhar não contam: 500 mg / ml
   é 500 mg/ml, 50 000 UI e 1.000 mg são 50000 UI e 1000 mg; "50 mg, 1 cp" casa com 50 mg). Não vai no PDF
@@ -288,7 +288,7 @@ continua no servidor, mas a tela não a usa mais.
   - receita no Histórico;
   - atualizar as medicações em uso depois de emitir;
   - possíveis prescrições: só 2 remédios novos e só o "Adicionar"; a sugestão do nome do remédio;
-  - escolha dos itens no Histórico de receitas (Resumo › Prescrições);
+  - escolha dos itens no Histórico de receitas (fim da Análise);
   - receita em A5.
 
   O preview usa uma resposta real guardada (`scripts/preview_prescricao.json`, prompt 2026-10-17.1, Maria fictícia):

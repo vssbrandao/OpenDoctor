@@ -3547,6 +3547,44 @@
     .pg-pil-nome .hd-btn.pg-cal svg{display:block;flex:none}
     .pg-pil-nome .hd-btn.pg-cal:hover{background:rgba(10,18,23,.06)}
     .pg-pil-nome .pg-ico{flex:none;color:#000}   /* o ícone da sidebar, do tamanho dele; 8 até o texto pelo gap */
+    /* 28/12: o histórico de medicações no fim da Análise, com o título como os da aba (Resumo das evoluções): 32 do fim das Evoluções */
+    #ovComp #ovcP-med{margin-top:32px}
+    #ovComp #ovcP-med .med-h{margin:0;height:auto;min-height:0;padding:0;color:#0D0D0D}
+    #ovComp #ovcP-med .med-h .ovc-ptt{font:600 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D}   /* = Resumo das evoluções */
+    #ovComp #ovcP-med #rhBox{padding-top:16px}
+    /* 28/12 (pedido do usuário): o menu do ⋯ do prontuário no desenho da busca de paciente (.nc-menu / .nc-op): borda clara,
+       canto 22, a sombra leve, linhas de 40 com o ícone de 16 e o destaque redondo */
+    #prMoreM.gq-menu{width:240px;box-sizing:border-box;padding:7px;border:1px solid rgba(10,18,23,.08);border-radius:22px;
+      background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    #prMoreM .gq-mi.nc-op{width:100%;height:40px;gap:13px;padding:0 10px 0 15px;border-radius:999px;font:400 14px/20px var(--disp);color:#1F2023}
+    #prMoreM .gq-mi.nc-op:hover,#prMoreM .gq-mi.nc-op:focus-visible{background:rgba(10,18,23,.05);outline:0}
+    #prMoreM .gq-mi.nc-op.warn{color:#C0151D}
+    #prMoreM .gq-mi.nc-op.warn .nc-op-ico{color:inherit}
+    /* 29/12 (pedido do usuário): a tabela das Consultas na letra e no ritmo da lista dos Diagnósticos — 16/26 #0D0D0D, a linha de
+       baixo 14/20 #5D5D5D com 4 entre elas, 16 em cima e embaixo, traço rgba(0,0,0,.08) — e o ⋯ de Ações no fim de toda linha */
+    #ovComp #ovcP-cs .pr-trow.pr-cs{grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.9fr) 104px 36px;column-gap:24px;
+      padding:16px 0;border-bottom:1px solid rgba(0,0,0,.08);font:400 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D;cursor:pointer;outline:0}
+    #ovComp #ovcP-cs .pr-trow.pr-cs:hover{background:none}
+    #ovComp #ovcP-cs .pr-trow.pr-cs:focus-visible{box-shadow:inset 0 0 0 2px #0B57D0;border-radius:8px}
+    #ovComp #ovcP-cs .pr-cs .pr-tdate{display:flex;flex-direction:column;gap:4px;font:400 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D}
+    #ovComp #ovcP-cs .pr-cs .pr-tdate small{margin:0;font:400 14px/20px var(--gpt);letter-spacing:-0.2px;color:#5D5D5D}
+    #ovComp #ovcP-cs .pr-cs .pr-tcell{font:400 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D}
+    #ovComp #ovcP-cs .pr-cs .pr-tloc{color:#5D5D5D}
+    #ovComp #ovcP-cs .pr-cs .pr-tst{display:flex;justify-content:flex-end}
+    #ovComp #ovcP-cs .pr-cs .pr-badge{height:26px;padding:0 10px;border-radius:8px;font:500 14px/20px var(--gpt);letter-spacing:-0.2px}
+    #ovComp #ovcP-cs .pr-cs .pr-tact{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:999px;
+      background:none;color:#0A0A0A;cursor:pointer;justify-self:end;transition:background .15s}
+    #ovComp #ovcP-cs .pr-cs .pr-tact:hover,#ovComp #ovcP-cs .pr-cs .pr-tact.on{background:rgba(10,18,23,.06)}
+    #ovComp #ovcP-cs .pr-cs .pr-tact svg{display:block;width:20px;height:20px;fill:#000}   /* do tamanho do ⋯ do topo (20) */
+    #ovComp #ovcP-cs .pr-item.hc.in-cs + .pr-trow.pr-cs{border-top-color:rgba(0,0,0,.08)}
+    /* o menu da linha: o mesmo do ⋯ do topo do prontuário (fixo na tela, posto embaixo do botão) */
+    #csAcM.gq-menu{position:fixed;z-index:60;width:240px;box-sizing:border-box;padding:7px;border:1px solid rgba(10,18,23,.08);border-radius:22px;
+      background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    #csAcM[hidden]{display:none}
+    #csAcM .gq-mi.nc-op{width:100%;height:40px;gap:13px;padding:0 10px 0 15px;border-radius:999px;font:400 14px/20px var(--disp);color:#1F2023}
+    #csAcM .gq-mi.nc-op:hover,#csAcM .gq-mi.nc-op:focus-visible{background:rgba(10,18,23,.05);outline:0}
+    #csAcM .gq-mi.nc-op.perigo,#csAcM .gq-mi.nc-op.perigo .nc-op-ico{color:#C0151D}
+    @media print{#ovComp #ovcP-cs .pr-cs .pr-tact{display:none}}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -3680,8 +3718,8 @@
               <div class="gq-dd pr-more">
                 <button class="pr-dots" type="button" id="prMore" aria-haspopup="menu" aria-expanded="false" aria-label="Mais ações" title="Mais ações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2" fill="#0A0A0A"/></svg></button>
                 <div class="gq-menu" id="prMoreM" role="menu" hidden>
-                  <button class="gq-mi" type="button" role="menuitem" id="prEditBtn" hidden>Editar cadastro</button>
-                  <button class="gq-mi" type="button" role="menuitem" id="prExport" hidden>Exportar PDF</button>
+                  <button class="gq-mi nc-op" type="button" role="menuitem" id="prEditBtn" hidden><span class="nc-op-ico"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.6 12.4l.6-3.1 7.8-7.8a1.2 1.2 0 0 1 1.7 0l.8.8a1.2 1.2 0 0 1 0 1.7L4.7 11.8l-3.1.6zM8.9 2.6l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nc-op-tx">Editar cadastro</span></button>
+                  <button class="gq-mi nc-op" type="button" role="menuitem" id="prExport" hidden><span class="nc-op-ico"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.6v7.2M4.1 6 7 8.9 9.9 6M2 10.4v1.1c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nc-op-tx">Exportar PDF</span></button>
                 </div>
               </div>
             </div>
@@ -3714,7 +3752,6 @@
                   <button type="button" role="tab" class="ovc-tab" data-ct="ana" id="ovcT-ana" aria-controls="ovcP-ana" aria-selected="false" tabindex="-1">Análise</button>
                   <!-- 19/12 (pedido do usuário): Análise e Evoluções numa aba só; as Evoluções vêm depois da Análise, na mesma página -->
                   <button type="button" role="tab" class="ovc-tab" data-ct="cs" id="ovcT-cs" aria-controls="ovcP-cs" aria-selected="false" tabindex="-1">Consultas</button>
-                  <button type="button" role="tab" class="ovc-tab" data-ct="med" id="ovcT-med" aria-controls="ovcP-med" aria-selected="false" tabindex="-1">Prescrições</button>
                 </div>
                 <button class="ovc-sc r" type="button" id="ovcScR" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z" fill="currentColor"/></svg></button>
                 </div>
@@ -3843,8 +3880,10 @@
                     <div class="pr-table" id="prVisits"></div>
                   </div>
                 </div>
-                <div class="ovc-panel" role="tabpanel" id="ovcP-med" data-cp="med" aria-labelledby="ovcT-med" hidden>
-                  <div class="ovc-ptitle">Prescrições</div>
+                <!-- 28/12 (pedido do usuário): o histórico de medicações saiu do segmento e fica no fim da Análise, depois das Evoluções -->
+                <div class="ovc-panel" role="tabpanel" id="ovcP-med" data-cp="med" aria-labelledby="ovcT-ana" hidden>
+                  <div class="ovc-ptitle">Histórico de medicações</div>
+                  <div class="ovc-ph med-h" role="heading" aria-level="2"><span class="ovc-ptt">Histórico de medicações</span></div>
                   <!-- receitas anteriores: emitidas, canceladas e rascunhos de outras consultas, da mais nova para a mais velha -->
                   <!-- Histórico de receitas: o mesmo visual da tabela de Consultas (linha abre o cartão) -->
                   <div class="gsub rh-hist" id="rhBox" hidden>
@@ -7195,7 +7234,7 @@
         var p = patient || {};
         $('prSub').textContent = p.birth_date ? age(p.birth_date) : ''; $('prSub').hidden = !p.birth_date;   // só a idade embaixo do nome
         var miss = patient && !p.birth_date;               // sem nascimento não dá para diferenciar homônimos
-        $('prEditBtn').textContent = miss ? 'Completar cadastro' : 'Editar cadastro';
+        ($('prEditBtn').querySelector('.nc-op-tx') || $('prEditBtn')).textContent = miss ? 'Completar cadastro' : 'Editar cadastro';   // 28/12: o texto ao lado do ícone
         $('prEditBtn').classList.toggle('warn', !!miss); $('prMore').classList.toggle('warn', !!miss);
         $('prEditBtn').hidden = !patient;
       }
@@ -10049,12 +10088,14 @@
       var ovcTabs = [].slice.call(document.querySelectorAll('#ovcTabs .ovc-tab'));
       function ovcSet(t, focus) {
         if (t === 'evo') t = 'ana';                       // 19/12: as Evoluções ficam na aba Análise, embaixo dela
+        var irMed = t === 'med'; if (irMed) t = 'ana';    // 28/12: e o histórico de medicações no fim dela; pedir 'med' abre a Análise e rola até ele
         ovcTabs.forEach(function (b) {
           var on = b.getAttribute('data-ct') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
           if (on && focus) b.focus();
           if (on) ovcShow(b);
         });
-        [].forEach.call(document.querySelectorAll('#ovComp .ovc-panel'), function (p) { var c = p.getAttribute('data-cp'); p.hidden = !(c === t || (t === 'ana' && c === 'evo')); });
+        [].forEach.call(document.querySelectorAll('#ovComp .ovc-panel'), function (p) { var c = p.getAttribute('data-cp'); p.hidden = !(c === t || (t === 'ana' && (c === 'evo' || c === 'med'))); });
+        if (irMed) requestAnimationFrame(function () { var m = $('ovcP-med'); if (m) m.scrollIntoView({ block: 'start' }); });
         if (t === 'ana' && anaVisible()) renderCs();     // sinais e exames por consulta: o gráfico na largura da aba, a coluna mais recente à vista
         if (t === 'ana' && anaVisible() && ov.metric && ov.S) drawChart();   // o gráfico dos sinais na largura da aba
       }
@@ -10374,6 +10415,56 @@
         }).catch(function () { if (ctx === my) { visits = []; calOn = false; visitsErr = true; visitsDead = false; renderKpis(); renderCons(); } });
       }
       var visitsErr = false, visitsDead = false;           // visitsDead: reconectar ao Google ('expirada' ou 'permissao')
+      // ===== o menu de Ações da linha das Consultas (29/12): no desenho do menu do ⋯ do topo (busca de paciente) =====
+      var CS_IC = {
+        ver: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/></svg>',
+        del: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.2h11M6.2 4.2V2.8c0-.4.3-.8.8-.8h2c.4 0 .8.4.8.8v1.4M4 4.2l.6 8.6c0 .7.6 1.2 1.3 1.2h4.2c.7 0 1.2-.5 1.3-1.2l.6-8.6M6.6 7v4.4M9.4 7v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
+      var csMenu = null, csMenuDe = null;
+      function csMenuFecha() { if (!csMenu) return; csMenu.hidden = true; if (csMenuDe) { csMenuDe.setAttribute('aria-expanded', 'false'); csMenuDe.classList.remove('on'); } csMenuDe = null; }
+      function csMenuAbre(btn, itens) {
+        if (csMenuDe === btn && csMenu && !csMenu.hidden) { csMenuFecha(); return; }
+        csMenuFecha();
+        if (!csMenu) {
+          csMenu = el('div', 'gq-menu cs-acm'); csMenu.id = 'csAcM'; csMenu.setAttribute('role', 'menu'); csMenu.hidden = true; document.body.appendChild(csMenu);
+          csMenu.addEventListener('click', function (e) { e.stopPropagation(); });
+          document.addEventListener('click', csMenuFecha);
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && csMenu && !csMenu.hidden) { var de = csMenuDe; csMenuFecha(); if (de) de.focus(); } });
+          window.addEventListener('resize', csMenuFecha);
+          var pv = $('prView'); if (pv) pv.addEventListener('scroll', csMenuFecha, { passive: true });
+        }
+        csMenu.innerHTML = '';
+        itens.forEach(function (it) {
+          var mi = el('button', 'gq-mi nc-op' + (it.perigo ? ' perigo' : '')); mi.type = 'button'; mi.setAttribute('role', 'menuitem');
+          var ic = el('span', 'nc-op-ico'); ic.innerHTML = CS_IC[it.i] || ''; mi.appendChild(ic); mi.appendChild(el('span', 'nc-op-tx', it.t));
+          mi.addEventListener('click', function () { csMenuFecha(); it.f(); });
+          csMenu.appendChild(mi);
+        });
+        csMenu.hidden = false; csMenuDe = btn; btn.setAttribute('aria-expanded', 'true'); btn.classList.add('on');
+        var r = btn.getBoundingClientRect(), w = csMenu.offsetWidth, h = csMenu.offsetHeight;
+        var top = r.bottom + 8; if (top + h > innerHeight - 8) top = Math.max(8, r.top - 8 - h);   // sem espaço embaixo, abre para cima
+        csMenu.style.top = Math.round(top) + 'px'; csMenu.style.left = Math.round(Math.max(8, r.right - w)) + 'px';
+        var f1 = csMenu.querySelector('button'); if (f1) f1.focus({ preventScroll: true });
+      }
+      function csApagaNota(n, lab) {
+        if (!confirm(lab ? 'Apagar este resultado de exames?\n\nOs valores são apagados e não podem ser recuperados. A exclusão fica no registro de acessos.'
+                         : 'Apagar o rascunho desta consulta?\n\nO texto da evolução é apagado e não pode ser recuperado. A exclusão fica no registro de acessos.')) return;
+        api('DELETE', '/prontuario/notes/' + encodeURIComponent(n.id)).then(function (res) {
+          if (res.status === 409) { toast('A evolução já foi finalizada e não pode ser apagada.'); return; }
+          if (!(res.ok || res.status === 404)) { toast('Não foi possível apagar. Tente de novo.'); return; }
+          notes = notes.filter(function (x) { return x !== n && x.id !== n.id; });
+          renderSummary(); renderEvo(); renderHist(); renderKpis();
+          toast(lab ? 'Resultado de exames apagado' : 'Rascunho apagado');
+        }).catch(function () { toast('Sem conexão: nada foi apagado.'); });
+      }
+      function csApagaEvento(v) {
+        if (!confirm('Excluir esta consulta do seu calendário?\n\nO evento sai do Google Agenda.')) return;
+        api('DELETE', '/calendar/events/' + encodeURIComponent(v.id)).then(function (res) {
+          if (!res.ok) { toast('Não foi possível excluir da agenda. Tente de novo.'); return; }
+          visits = (visits || []).filter(function (x) { return x !== v && x.id !== v.id; });
+          renderKpis(); renderCons(); toast('Consulta excluída da agenda');
+        }).catch(function () { toast('Sem conexão: nada foi excluído.'); });
+      }
       // ===== Consultas: agenda + evoluções + resultados de exames (o antigo Histórico); a linha abre o cartão =====
       function renderCons() {
         var box = $('prVisits'); box.innerHTML = '';
@@ -10402,7 +10493,9 @@
         if (!next.length && !past.length) { box.appendChild(el('div', 'pr-empty', calOn && !visitsDead ? 'Nenhuma consulta deste paciente ainda.' : 'Nenhuma evolução registrada ainda.')); return; }
         function row(x, future) {
           var v = x.v, n = x.n, isCur = (v && ctx.event_id === v.id) || (n && n === cur), lab = isLabRec(n);
-          var b = el('button', 'pr-trow' + (isCur ? ' cur' : '')); b.type = 'button'; b._note = n;
+          // 29/12: a linha é um div role=button (o ⋯ de Ações dentro dela é um botão de verdade); Enter e espaço abrem
+          var b = el('div', 'pr-trow pr-cs' + (isCur ? ' cur' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b._note = n;
+          b.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } });
           var d = x.t, dc = el('span', 'pr-tdate', d ? dayMon(d) : '—');
           dc.appendChild(el('small', null, d ? DOWS[d.getDay()] + (v && v.allDay ? ' · dia todo' : lab ? ' · coleta' : ' · ' + hm(d)) : ''));
           b.appendChild(dc);
@@ -10416,8 +10509,22 @@
           else badge = el('span', 'pr-badge', future ? 'Agendada' : 'Sem evolução');
           st.appendChild(badge);
           var expand = (!isCur || !!(n && n.signed_at)) && hasText(n);   // a aberta, depois de assinada, abre o cartão como as outras
-          if (expand) { var cv = el('span', 'pr-tchev'); cv.innerHTML = HI.down; st.appendChild(cv); b.setAttribute('aria-expanded', 'false'); b.title = 'Ver a evolução'; }
+          if (expand) { b.setAttribute('aria-expanded', 'false'); b.title = 'Ver a evolução'; }
           b.appendChild(st);
+          // 29/12 (pedido do usuário): no fim de toda linha, o ⋯ de Ações; o que não foi finalizado tem Apagar
+          var del = null;
+          if (!isCur && !lab && x.rec) del = { t: 'Apagar a gravação', f: function () { csCancela(x.rec); renderCons(); } };
+          else if (!isCur && n && n.id && !n.signed_at && hasText(n)) del = { t: lab ? 'Apagar o resultado' : 'Apagar o rascunho', f: function () { csApagaNota(n, lab); } };
+          else if (!isCur && v && !(n && n.signed_at) && !hasText(n) && calOn) del = { t: 'Apagar da agenda', f: function () { csApagaEvento(v); } };
+          var ac = el('button', 'pr-tact'); ac.type = 'button'; ac.setAttribute('aria-label', 'Ações'); ac.setAttribute('aria-haspopup', 'menu'); ac.setAttribute('aria-expanded', 'false');
+          ac.innerHTML = $('prMore').querySelector('svg').outerHTML;
+          ac.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var itens = [{ t: expand ? (b.classList.contains('open') ? 'Fechar a evolução' : 'Ver a evolução') : (x.rec ? 'Abrir a gravação' : 'Abrir a consulta'), i: 'ver', f: function () { b.click(); } }];
+            if (del) itens.push({ t: del.t, i: 'del', perigo: true, f: del.f });
+            csMenuAbre(ac, itens);
+          });
+          b.appendChild(ac);
           b._q = norm([n ? n.content : '', (v && v.title) || '', n ? n.event_title : '', lab ? 'resultado de exames' : ''].concat(n ? (n.addenda || []).map(function (a) { return a.content; }) : []).join(' '));
           b.addEventListener('click', function () {
             if (expand) { toggleCard(b); return; }
@@ -11833,7 +11940,7 @@
         hist.classList.toggle('warn', $('prMore').classList.contains('warn'));
         var imp = rxIcBt('prPilImp', RXT.print, 'Imprimir a última receita', function () { rxUltima(false); });
         var pdf = rxIcBt('prPilPdf', RXT.down, 'Baixar a última receita em PDF', function () { rxUltima(true); });
-        var dir = el('div', 'pr-pil-d'); dir.id = 'prPilD'; dir.appendChild(rxIcs([imp, pdf, acDd]));
+        var dir = el('div', 'pr-pil-d'); dir.id = 'prPilD'; dir.appendChild(rxIcs([acDd]));   // 28/12 (pedido do usuário): sem o Imprimir e o Baixar; fica só o Ações (⋯)
         var presc = el('button', 'pr-pil-presc', 'Prescrever'); presc.type = 'button'; presc.id = 'prPilPresc';
         presc.addEventListener('click', function () { setTab('prescricoes'); });
         dir.appendChild(presc);
@@ -11859,7 +11966,8 @@
             if (!tabw.offsetWidth) return;
             var H = document.documentElement, ia = H.classList.contains('seg-baixo'); H.classList.remove('seg-baixo'); tabw.style.left = ''; tabw.style.transform = '';
             var B = $('prBarra').getBoundingClientRect(), l = g.getBoundingClientRect(), r = dir.getBoundingClientRect(), w = tabw.offsetWidth;
-            var x0 = l.right + 8, baixo = x0 + w > r.left - 16;
+            // 28/12 (pedido do usuário): no meio da barra; perto demais do nome, encosta 8 depois dele; sem espaço, desce
+            var x0 = Math.max(Math.round(B.left + (B.width - w) / 2), l.right + 8), baixo = x0 + w > r.left - 8;
             tabw.style.left = Math.round((baixo ? l.left : x0) - B.left) + 'px'; tabw.style.transform = 'none';   // embaixo, alinhado com o nome
             H.classList.toggle('seg-baixo', baixo);
             if (baixo !== ia) segSalta();

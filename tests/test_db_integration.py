@@ -128,6 +128,20 @@ def test_conta_nova_ganha_paciente_de_exemplo_que_pode_ser_excluida(novo_usuario
     assert db.list_notes(uid, pid, p["key"]) == [] and db.list_files(uid, pid) == []
 
 
+def test_apagar_rascunho_so_o_nao_finalizado_e_so_do_medico(novo_usuario):
+    """28/12: o rascunho sai pelo menu das Consultas; a finalizada fica, e outro médico não apaga nada."""
+    ana, beto = novo_usuario("Ana")["id"], novo_usuario("Beto")["id"]
+    p = db.create_patient(ana, "Paciente do Rascunho")
+    um = lambda x: x["id"] if isinstance(x, dict) else x
+    rasc = um(db.upsert_note(ana, p["id"], p["key"], p["name"], "evr1", "Consulta", None, "S: rascunho"))
+    fin = um(db.upsert_note(ana, p["id"], p["key"], p["name"], "evr2", "Consulta", None, "S: assinada"))
+    assert db.finalize_note(ana, fin)
+    assert db.delete_draft_note(beto, rasc) is None and db.get_note(ana, rasc)      # de outro médico: não acha
+    assert db.delete_draft_note(ana, fin) is False and db.get_note(ana, fin)         # finalizada: fica
+    assert db.delete_draft_note(ana, rasc) == p["id"] and db.get_note(ana, rasc) is None
+    assert db.delete_draft_note(ana, rasc) is None
+
+
 def test_finalizar_guarda_o_tempo_de_documentacao_uma_vez(novo_usuario):
     uid = novo_usuario()["id"]
     p = db.create_patient(uid, "Paciente do Tempo")

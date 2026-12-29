@@ -208,3 +208,29 @@ def test_id_de_paciente_de_outro_medico_nao_cria_o_paciente_pelo_nome(monkeypatc
     monkeypatch.setattr(db, "patient_id_exists", lambda pid: True)
     monkeypatch.setattr(db, "ensure_patient", lambda uid, name: pytest.fail("criou o paciente de outro médico"))
     assert server._note_patient({"id": "u2"}, {"patient_id": 3043, "patient": "Paciente Alfa"}) is None
+
+
+# 28/12 (pedido do usuário): o menu da linha nas Consultas apaga o rascunho; a evolução finalizada nunca é apagada
+def test_apagar_evolucao_so_rascunho_e_so_do_medico(monkeypatch):
+    c = _logado(monkeypatch)
+    log, pedidos = [], []
+    monkeypatch.setattr(db, "log_access", lambda *a, **k: log.append(a))
+    def apaga(uid, nid):
+        pedidos.append((uid, nid))
+        return {1: 5, 2: False}.get(nid) if uid == "u1" else None
+    monkeypatch.setattr(db, "delete_draft_note", apaga)
+    r = c.delete("/prontuario/notes/1")
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    assert log == [("u1", "note_delete", 5, None)]                   # no registro de acessos, com o paciente
+    assert c.delete("/prontuario/notes/2").status_code == 409        # finalizada: só adendo
+    assert c.delete("/prontuario/notes/3").status_code == 404
+    assert pedidos == [("u1", 1), ("u1", 2), ("u1", 3)]              # sempre com o id do médico logado
+    monkeypatch.setattr(auth, "current_user", lambda request: None)
+    assert TestClient(server.app).delete("/prontuario/notes/1").status_code == 401
+
+
+def test_apagar_rascunho_no_banco_nao_toca_na_finalizada(monkeypatch):
+    """db.delete_draft_note: o delete só leva a não finalizada do próprio médico (where user_id e signed_at is null)."""
+    import inspect
+    src = inspect.getsource(db.delete_draft_note)
+    assert "user_id = %s and id = %s and signed_at is null" in src

@@ -169,6 +169,17 @@ async def _save(request: Request):
     return out
 
 
+@mock.delete("/prontuario/notes/{nid}")
+def _delete_note(nid: int):                          # como o db.delete_draft_note: só a não finalizada
+    n = NOTES.get(nid)
+    if not n:
+        return JSONResponse({"error": "evolução não encontrada"}, status_code=404)
+    if n["signed_at"]:
+        return JSONResponse({"error": "evolução finalizada não pode ser apagada"}, status_code=409)
+    del NOTES[nid]
+    return {"ok": True}
+
+
 @mock.post("/prontuario/notes/{nid}/finalize")
 async def _finalize(nid: int, request: Request):
     at = dt.datetime.now().isoformat()

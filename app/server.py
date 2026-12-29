@@ -2441,6 +2441,25 @@ def _prontuario_note_update(u, note_id, payload):
     return {"ok": True, "id": note_id}
 
 
+@app.delete("/prontuario/notes/{note_id}")
+async def prontuario_note_delete(note_id: int, request: Request):
+    """Apaga uma evolução ainda não finalizada (o rascunho), pelo menu da linha nas Consultas (28/12). A finalizada: 409."""
+    u, err = _auth_or_401(request)
+    if err:
+        return err
+    return await run_in_threadpool(_prontuario_note_delete, u, note_id)
+
+
+def _prontuario_note_delete(u, note_id):
+    r = db.delete_draft_note(u["id"], note_id)
+    if r is None:
+        return JSONResponse({"error": "evolução não encontrada"}, status_code=404)
+    if r is False:
+        return JSONResponse({"error": "evolução finalizada não pode ser apagada"}, status_code=409)
+    db.log_access(u["id"], "note_delete", r or None, None)
+    return {"ok": True}
+
+
 def _timing(v):
     """Tempo de documentação da evolução (linha de base da gravação): só números, limitados. None se vazio."""
     if not isinstance(v, dict):

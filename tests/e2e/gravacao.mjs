@@ -580,7 +580,7 @@ const cenarios = [
       semHistorico: !document.querySelector('.pr-panel[data-panel=consultas]') && !document.querySelector('#prTabs [data-tab=consultas]'),
       dx: ${lista('#ovDx')}, linha: (() => { const x = document.querySelector('#ovDx .ov-dxrow').getBoundingClientRect(); return Math.round(x.height); })(),
       acessos: !document.getElementById('prAccess') && !document.getElementById('prAccessList') }))()`);   // o registro de acessos saiu da tela (o servidor continua registrando)
-    if (p.abas !== 'Resumo*,Análise,Consultas,Prescrições' || p.visiveis !== 'sum' || !p.semHistorico || !p.acessos
+    if (p.abas !== 'Resumo*,Análise,Consultas' || p.visiveis !== 'sum' || !p.semHistorico || !p.acessos
         || !p.dx.length || !p.dx.every((x) => /^[^|]+\|[A-Z]\d{2}(\.\d+)? · Última vez em \d/.test(x)) || p.linha < 60) throw new Error('painel: ' + JSON.stringify(p));
     // alinhado: os nomes, o texto dos pontos, o cartão e os títulos começam na mesma borda; o bloco dos pontos e as linhas vão até a mesma borda direita
     const al = await ev(`(() => { const P = document.getElementById('ovcP-sum'), b = P.getBoundingClientRect(), x = (e) => Math.round(e.getBoundingClientRect().left - b.left), r = (e) => Math.round(b.right - e.getBoundingClientRect().right);
@@ -626,7 +626,7 @@ const cenarios = [
     const k1 = await ev(`document.activeElement.dataset.ct + ':' + document.querySelector('#ovcTabs .on').dataset.ct`);
     await ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); 1`);
     const k2 = await ev(`document.activeElement.dataset.ct + ':' + [...document.querySelectorAll('#ovComp .ovc-panel')].filter((x) => !x.hidden).map((x) => x.dataset.cp).join()`);
-    if (k1 !== 'ana:ana' || k2 !== 'med:med') throw new Error('teclado nas abas: ' + k1 + ' / ' + k2);
+    if (k1 !== 'ana:ana' || k2 !== 'cs:cs') throw new Error('teclado nas abas: ' + k1 + ' / ' + k2);
     // Resumo clínico: o tipo à esquerda e o item à direita; o × tira, o "+ Adicionar" põe (salvos no paciente)
     if (await aba('sum') !== 'sum') throw new Error('a aba Resumo clínico não abriu sozinha');
     const rs = await ev(lista('#ovcP-sum .pr-sumcol'));      // só o nome: o tipo é o título da seção
@@ -659,7 +659,7 @@ const cenarios = [
     // Evoluções: os sinais e exames por consulta (o gráfico de barras na largura da aba e a tabela), que saíram da Análise
     // 19/12 (pedido do usuário): sem aba própria, as Evoluções aparecem embaixo da Análise, na mesma página
     const anaEvo = await aba('ana');
-    if (anaEvo !== 'ana,evo' || await ev(`!!document.querySelector('#ovcTabs [data-ct=evo]')`)) throw new Error('Análise e Evoluções na mesma aba: ' + anaEvo);
+    if (anaEvo !== 'ana,evo,med' || await ev(`!!document.querySelector('#ovcTabs [data-ct=evo]')`)) throw new Error('Análise e Evoluções na mesma aba: ' + anaEvo);
     // no alto, o resumo das evoluções (como o parágrafo dos pontos), calculado aqui
     const er = await ev(`(() => ({ vis: document.getElementById('evoRes').getClientRects().length > 0, t: document.querySelector('#evoRes .ovc-ptt').textContent,
       p: document.getElementById('evoResP').textContent, antes: !!(document.getElementById('evoRes').compareDocumentPosition(document.getElementById('csSinais')) & Node.DOCUMENT_POSITION_FOLLOWING) }))()`);
@@ -673,7 +673,10 @@ const cenarios = [
     // desenhado na largura da aba (não na de reserva, 540, de quando a aba estava escondida)
     if (!cs.aqui || cs.linhas < 2 || cs.larg < cs.painel - 80 || Math.abs(cs.vb - cs.cw) > 1) throw new Error('Evoluções: ' + JSON.stringify(cs));
     // Medicamentos: o histórico de receitas (saiu da aba Prescrições)
-    if (await aba('med') !== 'med') throw new Error('a aba Prescrições não abriu sozinha');
+    // 28/12 (pedido do usuário): sem a aba Prescrições no segmento; o histórico de medicações fica no fim da Análise, depois das Evoluções
+    const hm = await ev(`(() => ({ semAba: !document.querySelector('#ovcTabs [data-ct=med]'), depois: !!(document.getElementById('ovcP-evo').compareDocumentPosition(document.getElementById('ovcP-med')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      titulo: (document.querySelector('#ovcP-med .med-h .ovc-ptt') || {}).textContent, vis: [...document.querySelectorAll('#ovComp .ovc-panel')].filter((p) => !p.hidden).map((p) => p.dataset.cp).join() }))()`);
+    if (!hm.semAba || !hm.depois || hm.titulo !== 'Histórico de medicações' || hm.vis !== 'ana,evo,med') throw new Error('o histórico de medicações no fim da Análise: ' + JSON.stringify(hm));
     const md = await ev(`(() => ({ aqui: !!document.querySelector('#ovcP-med #rhBox #rhList'), visivel: document.getElementById('rhBox').getClientRects().length > 0,
       naPresc: !!document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox'), cabecalho: !!document.querySelector('#rhBox .pr-histbar') || !!document.getElementById('rhQ') }))()`);
     if (!md.aqui || !md.visivel || md.naPresc || md.cabecalho) throw new Error('Prescrições: ' + JSON.stringify(md));

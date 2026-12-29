@@ -1123,6 +1123,23 @@ def update_note(user_id, note_id, content, data=None):
     return True
 
 
+def delete_draft_note(user_id, note_id):
+    """Apaga uma evolução ainda não finalizada (rascunho), pedido do médico (28/12). A finalizada nunca é apagada (registro
+    imutável: só adendos). None se não existe, False se finalizada, o patient_id se apagou. Receitas, gravações, anexos e o
+    registro de acessos que apontavam para ela ficam (on delete set null)."""
+    with connection() as conn:
+        r = conn.execute("select signed_at, patient_id from clinical_notes where user_id = %s and id = %s",
+                         (user_id, note_id)).fetchone()
+        if not r:
+            return None
+        if r[0]:
+            return False
+        x = conn.execute("delete from clinical_notes where user_id = %s and id = %s and signed_at is null returning id",
+                         (user_id, note_id)).fetchone()
+        conn.commit()
+    return (r[1] or 0) if x else False
+
+
 def finalize_note(user_id, note_id, timing=None):
     """Finaliza (assina) a evolução: a partir daí só adendos. Devolve signed_at (ISO) ou None.
     timing: só números do tempo de documentação (sem conteúdo), gravados na primeira finalização."""

@@ -400,7 +400,7 @@ const cenarios = [
   }],
   ['histórico aparece mesmo sem receitas, avisando que ainda não há', async () => {
     await abre(false);
-    await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=med]').click(); return 1; })()`);   // Resumo › Prescrições
+    await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=ana]').click(); return 1; })()`);   // 28/12: o histórico de medicações fica no fim da Análise
     certo(await ev(`!document.getElementById('rhBox').hidden && document.getElementById('rhBox').getClientRects().length > 0 && document.getElementById('rhList').innerText.includes('Nenhuma receita emitida para este paciente ainda')`),
       'o Histórico fica à vista, vazio');
     certo(await ev(`!document.querySelector('#rhBox .pr-histbar') && !document.getElementById('rhQ')`), 'sem o título, a contagem e a busca');
@@ -413,8 +413,8 @@ const cenarios = [
       'uma tabela só (Medicação | Posologia | Quantidade), sem Medicamentos em uso e Histórico');
     // o histórico fica no Resumo, na aba Medicamentos; o "Usar nesta consulta" de lá põe o remédio na receita e abre a aba Prescrições
     certo(await ev(`!!document.querySelector('#ovcP-med #rhBox') && !document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox')`), 'o histórico no Resumo › Prescrições');
-    await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=med]').click(); return 1; })()`);
-    certo(await ev(`document.getElementById('rhBox').getClientRects().length > 0`), 'o histórico à vista na aba Prescrições do painel');
+    await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=ana]').click(); return 1; })()`);
+    certo(await ev(`document.getElementById('rhBox').getClientRects().length > 0`), 'o histórico à vista no fim da Análise');
     await usaRh('Losartana');
     certo(await ev(`document.getElementById('prMain').dataset.tab === 'prescricoes'`), 'o "Usar nesta consulta" abre a aba Prescrições');
     await usaRh('Atorvastatina'); await salvo();     // a escolha é linha a linha
