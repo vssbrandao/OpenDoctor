@@ -112,7 +112,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   quando ela é salva, como as emitidas.
 - **Simples | Controle** (18/12, decisão do usuário; no código, a aba `controlada`). Abre na Simples (e volta a ela ao
   trocar de paciente). O médico escolhe a aba:
-  - a lista mostra só os itens da aba; o remédio novo (busca, Renovar, Adicionar da IA, "Usar nesta consulta") entra
+  - a lista mostra só os itens da aba; o remédio novo (busca, Renovar, Adicionar da IA, "Prescrever novamente") entra
     na aba aberta; o que já está na outra aba leva até ela;
   - o que está na Controlada sai na receita de controle especial (2 vias, comprador e fornecedor), mesmo que o app não
     o reconheça;
@@ -167,7 +167,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
   - Falta posologia ou quantidade: diz o quê e leva o cursor até lá.
 - **Redesenhar:** cada item guarda o seu nó. Salvar ou conferir não recria o campo em que se está escrevendo.
 - **Possíveis prescrições:** o "Adicionar" das Sugestões leva à posologia do item na Receita, para revisar.
-- **Histórico:** o "Usar nesta consulta" põe o item na lista da receita.
+- **Histórico:** o "Prescrever novamente" põe o item na lista da receita.
 - **Depois de emitir:** o cartão "Atualizar as medicações em uso?" mostra a diferença, cada linha com uma caixa:
   - entra o remédio de uso contínuo que não está no cadastro;
   - troca a linha quando a dose mudou (a mesma dose escrita de outro jeito não conta).
@@ -194,7 +194,7 @@ Concept 1351:13419. Não há mais a folha nem título; de cima para baixo:
 
 ## Possíveis prescrições (`app/prescricao.py`, `POST /prontuario/prescricao/sugerir`)
 **O que sugere:** só remédios NOVOS para o paciente, no máximo 2. Nenhum que esteja em uso nem que já tenha saído
-numa receita emitida. Os remédios em uso não aparecem aqui: ficam no Histórico, com "Usar nesta consulta" em cada
+numa receita emitida. Os remédios em uso não aparecem aqui: ficam no Histórico, com "Prescrever novamente" em cada
 linha.
 
 1. **Perfil, sem nome:** sexo, idade, problemas, remédios em uso e alergias; "Já usou" (os remédios das receitas

@@ -100,7 +100,7 @@ const emUso = async () => (await srv('/patients')).patients.find((p) => p.id ===
 // as consultas ficam na aba Consultas do painel do Resumo (a aba Histórico do prontuário saiu)
 const abreConsultas = `(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=cs]').click(); return 1; })()`;
 // Histórico (visual da tabela de Consultas, uma linha por remédio): ação da receita i (no cabeçalho dela)
-// "Usar nesta consulta" na linha do remédio (na i-ésima linha com esse nome)
+// "Prescrever novamente" na linha do remédio (na i-ésima linha com esse nome)
 const usaRh = (nome) => ev(`(() => { [...document.querySelectorAll('#rhList .rh-item')].find((r) => r.querySelector('.pr-tdate').textContent.startsWith(${JSON.stringify(nome)}))
   .querySelector('button').click(); return 1; })()`);
 const daApi = () => ev(`fetch('/prontuario/receitas?patient_id=9001').then((r) => r.json()).then((j) => j.receitas.map((r) => [r.tipo, r.status, r.itens.map((i) => i.nome).join('+'), r.motivo_cancelamento || '', r.itens]))`);
@@ -312,11 +312,11 @@ const cenarios = [
     await ate(`document.getElementById('prMain').dataset.tab === 'prescricoes' && document.querySelectorAll('#rxBody .rx-row').length === 2`, 4000, 'de volta à receita');
     return 'Simples | Controlada';
   }],
-  ['histórico de receitas em uma lista só: a data embaixo do remédio, sem o cabeçalho de cada receita, sem Cancelar e sem 2ª via', async () => {
+  ['histórico de receitas em uma lista só: a data na coluna Data, sem o cabeçalho de cada receita, sem Cancelar e sem 2ª via', async () => {
     await abre(); await ate(n('#rhList .rh-item') + ' > 0', 5000, 'histórico');
     const h = await ev(`(() => { const L = document.getElementById('rhList'), itens = [...L.querySelectorAll('.rh-item')];
       return { cab: L.querySelectorAll('.rh-head, .rh-acts').length, botoes: [...L.querySelectorAll('button')].map((b) => b.textContent).filter((t) => /Cancelar|2ª via/.test(t)).length,
-               datas: itens.every((r) => /^\\d{1,2} [a-z]{3} \\d{4}/.test((r.querySelector('.pr-tdate small') || {}).textContent || '')),
+               datas: itens.every((r) => /^\\d{1,2} [a-z]{3} \\d{4}$/.test((r.querySelector('.rh-data') || {}).textContent || '')),
                dica: itens.every((r) => /Receita/.test(r.title)), rx: itens.every((r) => r.dataset.rx) }; })()`);
     certo(!h.cab && !h.botoes && h.datas && h.dica && h.rx, 'lista única: ' + JSON.stringify(h));
     return 'uma linha por remédio, com a data da receita; sem Cancelar e sem 2ª via';
@@ -410,13 +410,13 @@ const cenarios = [
     await abre(); await ate(n('#rhList .rh-item') + ' > 0', 5000, 'histórico');
     certo(await ev(`!document.querySelector('#rhBox .gh-t') && !document.getElementById('rhQ') && !document.getElementById('rtBox')`), 'só a tabela, sem o cabeçalho');
     certo(await ev(`!document.querySelector('#rhBox .pr-tgroup') && document.getElementById('rmList').hidden && document.querySelector('#rhList .pr-trow.th span').textContent === 'Medicação'`),
-      'uma tabela só (Medicação | Posologia | Quantidade), sem Medicamentos em uso e Histórico');
-    // o histórico fica no Resumo, na aba Medicamentos; o "Usar nesta consulta" de lá põe o remédio na receita e abre a aba Prescrições
+      'uma tabela só (Medicação | Data | Quantidade), sem Medicamentos em uso e Histórico');
+    // o histórico fica no Resumo, na aba Medicamentos; o "Prescrever novamente" de lá põe o remédio na receita e abre a aba Prescrições
     certo(await ev(`!!document.querySelector('#ovcP-med #rhBox') && !document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox')`), 'o histórico no Resumo › Prescrições');
     await ev(`(() => { document.querySelector('#prTabs [data-tab=geral]').click(); document.querySelector('#ovcTabs [data-ct=ana]').click(); return 1; })()`);
     certo(await ev(`document.getElementById('rhBox').getClientRects().length > 0`), 'o histórico à vista no fim da Análise');
     await usaRh('Losartana');
-    certo(await ev(`document.getElementById('prMain').dataset.tab === 'prescricoes'`), 'o "Usar nesta consulta" abre a aba Prescrições');
+    certo(await ev(`document.getElementById('prMain').dataset.tab === 'prescricoes'`), 'o "Prescrever novamente" abre a aba Prescrições');
     await usaRh('Atorvastatina'); await salvo();     // a escolha é linha a linha
     const l = (await ev(linhas)).map((x) => x.split(' | ')[0]).join(', ');
     certo(l === 'Losartana 50 mg, Atorvastatina 20 mg', 'foram só os escolhidos: ' + l);

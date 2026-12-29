@@ -2012,7 +2012,7 @@
     #prPilAcoes.warn::after{content:'';position:absolute;top:8px;right:6px;width:6px;height:6px;border-radius:50%;background:#D93025}
     #prPilAcoes{position:relative}
     .center:has(#prMain[data-tab=prescricoes]) .pr-pil-d{display:none}
-    .pr-pil-presc{flex:none;height:42px;box-sizing:border-box;padding:0 42px;border:0;border-radius:24px;background:#071216;cursor:pointer;
+    .pr-pil-presc{flex:none;height:42px;box-sizing:border-box;padding:0 var(--od-btn-px);border:0;border-radius:24px;background:#071216;cursor:pointer;
       font-family:var(--disp);font-weight:500;font-size:14px;line-height:19.6px;color:#fff;white-space:nowrap}   /* o Prescrever da receita */
     .pr-pil-presc:hover{background:#000}
     .pr-pil-presc:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
@@ -3585,6 +3585,89 @@
     #csAcM .gq-mi.nc-op:hover,#csAcM .gq-mi.nc-op:focus-visible{background:rgba(10,18,23,.05);outline:0}
     #csAcM .gq-mi.nc-op.perigo,#csAcM .gq-mi.nc-op.perigo .nc-op-ico{color:#C0151D}
     @media print{#ovComp #ovcP-cs .pr-cs .pr-tact{display:none}}
+    /* 29/12 (pedido do usuário, 2ª versão): a pergunta ao assistente sai da barra — sem fundo, sem ícone, sem contorno: a pergunta em
+       negrito na letra do Resumo (16/26) e "Perguntar ao assistente" com a seta SF (chevron.right) depois; o mouse sublinha.
+       O Anexar exame vira uma pílula pequena, como as do topo (cinza #F3F3F3, 40 de altura), com o clipe SF (paperclip) */
+    #ovComp .gb.gq-link{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:fit-content;max-width:100%;min-height:0;
+      margin-top:16px;padding:0;border-radius:0;background:none;font-family:var(--gpt);color:#0D0D0D}
+    #ovComp .gb.gq-link[hidden]{display:none}
+    #ovComp .gb.gq-link:hover{background:none}
+    #ovComp .gb.gq-link:focus-visible{outline:2px solid #0B57D0;outline-offset:4px;border-radius:4px}
+    #ovComp .gq-link .gb-l{padding:0;min-width:0}
+    #ovComp .gq-link .gb-t{font:600 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D}
+    #ovComp .gq-link .gb-r{padding:0;color:#0D0D0D}
+    #ovComp .gq-link .gb-r svg.sf-chev{width:auto;height:12px;color:currentColor}
+    #ovComp .gq-link:hover .gb-t{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+    #ovComp .gq-link .gb-r svg{transition:transform .15s}
+    #ovComp .gq-link:hover .gb-r svg{transform:translateX(2px)}
+    /* Anexar exame: pílula com contorno (fundo branco, traço #D9D9D9), 44 de altura, 40 abaixo da lista de exames */
+    #ovComp #hxExames .ex-pill{display:flex;width:max-content;align-items:center;gap:8px;height:44px;margin-top:40px;padding:0 20px 0 17px;
+      border:1px solid #D9D9D9;border-radius:999px;background:#fff;font:500 15px/20px var(--disp);color:#0A0A0A;cursor:pointer;transition:background .15s,border-color .15s}
+    #ovComp #hxExames .ex-pill:hover{background:#F7F7F7;border-color:#C9C9C9}
+    #ovComp #hxExames .ex-pill:focus-visible{outline:2px solid #0B57D0;outline-offset:2px}
+    #ovComp #hxExames .ex-pill svg.sf-clip{width:auto;height:16px;color:#000}
+    @media print{#ovComp #hxExames .ex-pill{display:none}}
+    /* o ⋯ da linha do laudo (Abrir, Ler valores, Excluir no menu): o mesmo do ⋯ das Consultas */
+    #ovComp #ovFiles .gx-more{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:999px;background:none;color:#0A0A0A;cursor:pointer;transition:background .15s}
+    #ovComp #ovFiles .gx-more:hover,#ovComp #ovFiles .gx-more.on{background:rgba(10,18,23,.06)}
+    #ovComp #ovFiles .gx-more svg{display:block;width:20px;height:20px;fill:#000}
+    #csAcM .nc-op-ico{width:16px;height:16px;display:flex;align-items:center;justify-content:center;color:#323335}
+    @media print{#ovComp #ovFiles .gx-more{display:none}}
+    /* 29/12 (pedido do usuário): um espaço só entre os blocos do prontuário — conteúdo até a linha, linha até o título, gráfico até a
+       tabela, tabela até a próxima seção —, 48 (era 32, com 16 e 56 aqui e ali). Dentro das listas e do título até o conteúdo, como estava. */
+    #ovComp{--pr-bloco:48px}   /* 29/12: 40 ainda ficava perto (pedido do usuário) */
+    #ovComp #ovcP-sum #ovcPP{padding-bottom:var(--pr-bloco)}
+    #ovComp #ovcP-sum #ovcPersp{padding-top:var(--pr-bloco);padding-bottom:var(--pr-bloco)}
+    #ovComp #ovcP-sum .ovc-st,#ovComp #ovcP-sum #ovcSumGrid > .ovc-st:first-child,#ovComp #ovcP-sum #ovcSumGrid > .pr-sumcol:first-child .ovc-st{padding-top:var(--pr-bloco)}
+    #ovComp .ovc-panel .ovc-res{padding-top:var(--pr-bloco);padding-bottom:var(--pr-bloco)}
+    #ovComp #ovcP-ana #hxExames{padding-bottom:var(--pr-bloco)}
+    #ovComp #ovcP-ana #hxExames .ov-hrow{padding-top:var(--pr-bloco)}
+    #ovComp #ovcP-ana #hxExames + .ov-ana,#ovComp #ovcP-ana .ovc-res:not([hidden]) + .ov-ana,#ovComp #ovcP-ana > .ov-ana{margin-top:var(--pr-bloco)}
+    #ovComp #ovcP-ana #ovAnaSec{gap:var(--pr-bloco)}
+    #ovComp #ovcP-ana #ovTop{row-gap:var(--pr-bloco)}                 /* o valor (132/84) até o gráfico, como da linha até o título */
+    #ovComp #ovcP-evo .ovc-res:not([hidden]) + .ga-cs{margin-top:var(--pr-bloco)}
+    #ovComp #ovcP-evo #csChart.gfc{margin-bottom:var(--pr-bloco)}
+    #ovComp #ovcP-ana:not([hidden]) + #ovcP-evo:not([hidden]){margin-top:var(--pr-gtab-fim, 30px)}   /* a última linha da tabela já tem 18 embaixo */
+    /* o Histórico de medicações é um bloco como os outros: a linha antes dele (como a das Evoluções), 48 da tabela até ela e dela até o título */
+    #ovComp #ovcP-med:not([hidden]){margin-top:var(--pr-gtab-fim, 30px);padding-top:var(--pr-bloco);border-top:1px solid rgba(0,0,0,.08)}
+    #ovComp #ovcP-cs{padding-top:12px}
+    /* acerto fino, medido no texto (o que o olho vê): 52 do gráfico até o cabeçalho da tabela, do valor até o gráfico e do Pedir análise até a linha, como da linha até o título */
+    #ovComp #ovcP-ana #ovAnaSec{gap:50px}
+    #ovComp #ovcP-evo #csChart.gfc{margin-bottom:50px}
+    #ovComp #ovcP-ana #ovTop{row-gap:45px}
+    #ovComp #ovcP-ana #anaRes{padding-bottom:47px}   /* o 1º texto das Consultas na mesma altura do 1º título do Resumo e da Análise (48 da barra) */
+    #ovComp #ovcP-sum #ovcPan{gap:var(--pr-bloco)}                   /* a linha dos pontos até as colunas Pontos positivos / de atenção */
+    /* o título do grupo da tabela (Sinais vitais, Exames) e o título do Histórico de medicações usam o espaço dos blocos: 52 medidos na
+       tela (pixel da letra), da linha até o título e do título até a 1ª linha / o cabeçalho */
+    #ovComp .ovc-panel .gf-table tr.gf-grp td{padding:42px 0 23px}
+    #ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding:46px 0 23px}
+    #ovComp #ovcP-med #rhBox{padding-top:43px}
+    #ovComp #ovcP-med:not([hidden]){padding-top:46px;margin-top:calc(var(--pr-gtab-fim, 30px) - 6px)}   /* o acento do título sobe 2: 52 no pixel, como os outros */
+    /* 29/12: "Prescrever novamente" (era "Usar nesta consulta") na pílula com contorno do Anexar exame, encostada à direita */
+    #ovComp #ovcP-med .pr-tst{display:flex;justify-content:flex-end}
+    #ovComp #ovcP-med .ex-pill.rh-usa{display:flex;width:max-content;align-items:center;gap:8px;height:44px;margin:0;padding:0 20px;border:1px solid #D9D9D9;border-radius:999px;background:#fff;color:#0D0D0D;font:500 15px/20px var(--disp);white-space:nowrap;cursor:pointer}
+    #ovComp #ovcP-med .ex-pill.rh-usa svg.sf-ic{width:auto;height:14px;flex:none}
+    #ovComp #ovcP-med .ex-pill.rh-usa:hover:not(:disabled){background:#F7F7F7;border-color:#C9C9C9}
+    #ovComp #ovcP-med .ex-pill.rh-usa:disabled{cursor:default}
+    #ovComp #ovcP-med .ex-pill.rh-usa.on{color:#5E5E5E}
+    #ovComp #ovcP-med .pr-trow.rh-cols{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 236px;align-items:center}   /* a última coluna na largura do botão (o cabeçalho tem a mesma grade) */
+    #ovComp #ovcP-med .pr-trow.rh-cols:not(.th) .pr-tdate{font-weight:600}   /* o nome do remédio em negrito */
+    /* 29/12 (pedido do usuário): mais ar entre a linha e o texto em todas as tabelas, igual em cima e embaixo (medido no pixel) */
+    #ovComp{--pr-cel:24px}
+    #ovComp .ovc-panel .gf-table tbody td{padding-top:var(--pr-cel);padding-bottom:calc(var(--pr-cel) + 1px)}
+    #ovComp #ovcP-ana:not([hidden]) + #ovcP-evo:not([hidden]){margin-top:calc(var(--pr-gtab-fim, 30px) - 6px)}   /* a última linha agora tem 25 embaixo: 52 no pixel até a linha */
+    #ovComp #ovcP-ana:not([hidden]) + #ovcP-evo:not([hidden]) #evoRes{padding-top:46px}   /* o acento de Evoluções sobe 2 */
+    #ovComp .ovc-panel .gf-table thead th{padding-bottom:25px}
+    #ovComp .ovc-panel .gf-table tr.gf-grp td,#ovComp .ovc-panel .gf-table tbody tr.gf-grp:first-child td{padding-bottom:17px}
+    #ovComp #ovcP-med .pr-trow.rh-cols:not(.th){padding-top:13px;padding-bottom:15px}   /* o texto a 28 da linha, como nas outras tabelas (o botão de 42 fica no meio) */
+    #ovComp #ovcP-med .pr-trow.th.rh-cols{padding-bottom:25px}
+    #ovComp #ovcP-cs .pr-trow:not(.th){padding-top:21px;padding-bottom:24px}
+    /* os cabeçalhos das tabelas (Parâmetro, Situação…; Valores das evoluções e as datas; Medicação, Posologia, Quantidade) no tamanho
+       do título do grupo embaixo (Sinais vitais): 600 16/26 */
+    #ovComp .ovc-panel .gf-table thead th,#ovComp #ovcP-med .pr-trow.th,#ovComp #ovcP-med .pr-trow.th > span{font:600 16px/26px var(--gpt);letter-spacing:-0.2px;color:#0D0D0D}
+    /* 29/12 (pedido do usuário): o padding dos botões é o do Prescrever — 42 nos lados, 42 de altura; usar sempre */
+    :root{--od-btn-px:42px;--od-btn-h:42px}
+    #ovComp #hxExames .ex-pill,#ovComp #ovcP-med .ex-pill.rh-usa{height:var(--od-btn-h);padding:0 var(--od-btn-px)}
   </style>
   <style id="rxPapel"></style>   <!-- tamanho da folha da receita (A4/A5), ligado só enquanto a receita imprime -->
 </head>
@@ -3796,9 +3879,9 @@
                     </div>
                     <p class="ovc-pp" id="anaResP"></p>
                     <!-- embaixo do parágrafo, a pergunta geral sobre o paciente ("Qual o risco … e o que priorizar?"): só preenche o assistente -->
-                    <button class="gb" type="button" id="gqWhy" hidden>
-                      <span class="gb-l"><span class="gb-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5l1.7 4.8 4.8 1.7-4.8 1.7L10 16.5l-1.7-4.8L3.5 10l4.8-1.7z" fill="#0A0A0A"/><path d="M17.5 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#0A0A0A"/></svg></span><span class="gb-t" id="gqWhyT"></span></span>
-                      <span class="gb-r">Perguntar ao assistente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="#0A0A0A"/></svg></span>
+                    <button class="gb gq-link" type="button" id="gqWhy" hidden>
+                      <span class="gb-l"><span class="gb-t" id="gqWhyT"></span></span>
+                      <span class="gb-r"><svg class="sf-chev" viewBox="0 0 49.64 86.40" aria-hidden="true"><path d="M49.64 43.19C49.63 41.53 49.04 40.14 47.71 38.83L9.67 1.63C8.61 0.53 7.28 0.00 5.71 0.00C2.53 0.00 0.00 2.46 0.00 5.63C0.00 7.16 0.67 8.60 1.73 9.73L36.06 43.18L1.73 76.66C0.68 77.79 0.00 79.18 0.00 80.77C0.00 83.94 2.53 86.40 5.71 86.40C7.27 86.40 8.61 85.87 9.67 84.77L47.71 47.56C49.05 46.25 49.64 44.85 49.64 43.19Z" fill="currentColor"/></svg></span>
                     </button>
                   </div>
                   <!-- os exames anexados (era a aba Exames): Anexar exame e os laudos, antes do gráfico -->
@@ -3807,7 +3890,7 @@
                     <div class="gx" id="ovFiles"></div>
                     <div class="ov-nmsg" id="ovLabEmpty" hidden>Nenhum exame anexado. Use <b>Anexar exame</b> ou arraste o PDF/foto do laudo para cá.</div>
                     <!-- anexar: a barra no desenho do "Perguntar ao assistente" -->
-                    <button class="gb ex-gb" type="button" data-attach><span class="gb-l"><span class="gb-t">Arraste ou clique para anexar um exame</span></span><span class="gb-r">Anexar exame<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6z" fill="currentColor"/></svg></span></button>
+                    <button class="ex-pill" type="button" data-attach title="Anexar exame (PDF ou foto); também dá para arrastar o arquivo para cá"><svg class="sf-clip" viewBox="0 0 100.65 112.42" aria-hidden="true"><path d="M83.65 57.81L47.60 93.80C38.45 103.04 26.13 102.14 18.25 94.22C10.33 86.30 9.43 74.07 18.63 64.82L67.90 15.59C73.29 10.20 81.30 9.26 86.56 14.48C91.79 19.79 90.83 27.74 85.48 33.13L37.17 81.50C34.98 83.73 32.36 83.06 30.83 81.59C29.36 80.08 28.79 77.54 30.97 75.31L64.66 41.63C66.35 39.89 66.45 37.40 64.82 35.77C63.18 34.18 60.64 34.25 58.94 35.93L25.11 69.77C19.92 75.05 20.10 83.06 24.75 87.72C29.80 92.71 37.41 92.60 42.70 87.36L91.24 38.77C100.65 29.35 100.31 16.91 92.08 8.67C83.95 0.57 71.34 0.00 61.92 9.42L12.36 59.08C0.00 71.41 0.87 89.16 12.08 100.38C23.31 111.55 41.07 112.42 53.39 100.11L89.66 63.84C91.32 62.24 91.30 59.26 89.61 57.68C88.00 55.96 85.32 56.18 83.65 57.81Z" fill="currentColor"/></svg><span>Anexar exame</span></button>
                   </div>
                 <!-- Análise (era a aba "Analysis" do Finance): o gráfico dos sinais (o número, a variação e os períodos) e a tabela de
                      situação; os sinais e exames por consulta ficam na aba Evoluções -->
@@ -3849,7 +3932,7 @@
                 </section>
                 <div class="gf-wrap" id="gaTable">
                   <table class="gf-table gf-list">
-                    <thead><tr><th>Sinal ou exame</th><th>Situação</th><th class="ga-tr">Tendência</th><th>Última</th><th>Variação</th></tr></thead>
+                    <thead><tr><th>Parâmetro</th><th>Situação</th><th class="ga-tr">Tendência</th><th>Última</th><th>Variação</th></tr></thead>
                     <tbody id="gaTBody"></tbody>
                   </table>
                 </div>
@@ -6911,16 +6994,17 @@
           tx.appendChild(a); tx.appendChild(el('small', null, f.up ? 'Enviando…' : 'Anexado em ' + dayMon(d) + ' · ' + sizeTxt(f.size)));
           r.appendChild(tx);
           if (!f.up) {
-            var acts = el('div', 'gx-acts');
-            var ab = el('a', 'pr-ghost', 'Abrir'); ab.href = a.href; ab.target = '_blank'; ab.rel = 'noopener'; ab.style.display = 'inline-flex'; ab.style.alignItems = 'center'; ab.style.textDecoration = 'none'; ab.style.color = 'inherit';
-            acts.appendChild(ab);
-            if (pdf) {
-              var lv = el('button', 'pr-ghost', 'Ler valores'); lv.type = 'button'; lv.title = 'Lê os resultados do PDF para os gráficos (você confere antes de salvar)';
-              lv.addEventListener('click', function () { readValuesFrom(f); }); acts.appendChild(lv);
-            }
-            var dl = el('button', 'pr-ghost', 'Excluir'); dl.type = 'button';
-            dl.addEventListener('click', function () { delFile(f); }); acts.appendChild(dl);
-            r.appendChild(acts);
+            // 29/12 (pedido do usuário): Abrir, Ler valores e Excluir num ⋯ só, com o menu do ⋯ do topo
+            var acts = el('div', 'gx-acts'), mb = el('button', 'gx-more'); mb.type = 'button'; mb.setAttribute('aria-label', 'Ações do exame'); mb.setAttribute('aria-haspopup', 'menu'); mb.setAttribute('aria-expanded', 'false');
+            mb.innerHTML = $('prMore').querySelector('svg').outerHTML;
+            mb.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var itens = [{ t: 'Abrir', i: 'abrir', f: function () { window.open('/prontuario/files/' + f.id, '_blank', 'noopener'); } }];
+              if (pdf) itens.push({ t: 'Ler valores', i: 'ler', f: function () { readValuesFrom(f); } });
+              itens.push({ t: 'Excluir', i: 'del', perigo: true, f: function () { delFile(f); } });
+              csMenuAbre(mb, itens);
+            });
+            acts.appendChild(mb); r.appendChild(acts);
           }
           box.appendChild(r);
         });
@@ -10066,7 +10150,9 @@
         var why = $('gqWhy'), wt = $('gqWhyT'), ax = [];
         if (fora.some(function (m) { return EIXO_CM.test(m.k); })) ax.push('cardiometabólico');
         if (fora.some(function (m) { return EIXO_RN.test(m.k); })) ax.push('renal');
-        wt.textContent = ax.length ? 'Qual o risco ' + joinE(ax) + ' e o que priorizar?' :
+        // 29/12 (pedido do usuário): na tela, só "Pedir análise ao assistente"; a pergunta do caso fica na dica do mouse (e o pedido completo, em _q)
+        wt.textContent = 'Pedir análise ao assistente';
+        why.title = ax.length ? 'Qual o risco ' + joinE(ax) + ' e o que priorizar?' :
                          fora.length || !ms.length ? 'Como está o quadro geral e o que priorizar?' :
                          'Tudo na referência: o que manter e acompanhar?';
         var plano = 'se o tratamento em uso está adequado (doses, ajuste pela função renal, interações e o que falta associar) e o que priorizar agora: condutas, exames de acompanhamento e intervalo de retorno.';
@@ -10416,9 +10502,11 @@
       }
       var visitsErr = false, visitsDead = false;           // visitsDead: reconectar ao Google ('expirada' ou 'permissao')
       // ===== o menu de Ações da linha das Consultas (29/12): no desenho do menu do ⋯ do topo (busca de paciente) =====
-      var CS_IC = {
-        ver: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/></svg>',
-        del: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.2h11M6.2 4.2V2.8c0-.4.3-.8.8-.8h2c.4 0 .8.4.8.8v1.4M4 4.2l.6 8.6c0 .7.6 1.2 1.3 1.2h4.2c.7 0 1.2-.5 1.3-1.2l.6-8.6M6.6 7v4.4M9.4 7v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      var CS_IC = {                                        // SF Symbols (eye, trash, arrow.up.forward.square, text.viewfinder), Regular
+        ver: '<svg width="16" height="16" viewBox="0.00 -24.88 133.45 133.45" aria-hidden="true"><path d="M66.75 83.69C106.20 83.69 133.45 51.81 133.45 41.85C133.45 31.84 106.15 0.00 66.75 0.00C27.83 0.00 0.00 31.84 0.00 41.85C0.00 51.81 27.78 83.69 66.75 83.69ZM66.75 75.98C34.57 75.98 8.54 48.73 8.54 41.85C8.54 36.04 34.57 7.71 66.75 7.71C98.78 7.71 124.90 36.04 124.90 41.85C124.90 48.73 98.78 75.98 66.75 75.98ZM66.75 69.14C81.88 69.14 94.14 56.88 94.14 41.75C94.14 26.61 81.88 14.36 66.75 14.36C51.61 14.36 39.31 26.61 39.31 41.75C39.31 56.88 51.61 69.14 66.75 69.14ZM66.75 50.88C61.72 50.88 57.67 46.83 57.67 41.80C57.67 36.77 61.72 32.71 66.75 32.71C71.78 32.71 75.83 36.77 75.83 41.80C75.83 46.83 71.78 50.88 66.75 50.88Z" fill="currentColor"/></svg>',
+        del: '<svg width="16" height="16" viewBox="-7.10 0.00 108.74 108.74" aria-hidden="true"><path d="M32.81 93.02C34.67 93.02 35.89 91.85 35.84 90.14L34.33 37.89C34.28 36.18 33.06 35.06 31.30 35.06C29.44 35.06 28.22 36.23 28.27 37.94L29.74 90.14C29.79 91.89 31.01 93.02 32.81 93.02ZM47.27 93.02C49.12 93.02 50.44 91.85 50.44 90.14L50.44 37.94C50.44 36.23 49.12 35.06 47.27 35.06C45.41 35.06 44.14 36.23 44.14 37.94L44.14 90.14C44.14 91.85 45.41 93.02 47.27 93.02ZM61.77 93.02C63.53 93.02 64.75 91.89 64.79 90.14L66.26 37.94C66.31 36.23 65.09 35.06 63.23 35.06C61.47 35.06 60.25 36.18 60.21 37.94L58.74 90.14C58.69 91.85 59.91 93.02 61.77 93.02ZM25.83 22.31L33.59 22.31L33.59 11.87C33.59 9.08 35.55 7.28 38.48 7.28L55.96 7.28C58.89 7.28 60.84 9.08 60.84 11.87L60.84 22.31L68.60 22.31L68.60 11.38C68.60 4.30 64.01 0.00 56.49 0.00L37.94 0.00C30.42 0.00 25.83 4.30 25.83 11.38ZM3.66 26.22L90.92 26.22C92.92 26.22 94.53 24.51 94.53 22.51C94.53 20.51 92.92 18.85 90.92 18.85L3.66 18.85C1.71 18.85 0.00 20.51 0.00 22.51C0.00 24.56 1.71 26.22 3.66 26.22ZM24.90 108.74L69.68 108.74C76.66 108.74 81.35 104.20 81.69 97.22L85.11 25.29L77.25 25.29L73.97 96.39C73.88 99.32 71.78 101.37 68.90 101.37L25.59 101.37C22.80 101.37 20.70 99.27 20.56 96.39L17.09 25.29L9.42 25.29L12.89 97.27C13.23 104.25 17.82 108.74 24.90 108.74Z" fill="currentColor"/></svg>',
+        abrir: '<svg width="16" height="16" viewBox="0.00 0.00 89.89 89.89" aria-hidden="true"><path d="M15.33 89.89L74.56 89.89C84.81 89.89 89.89 84.86 89.89 74.80L89.89 15.14C89.89 5.08 84.81 0.00 74.56 0.00L15.33 0.00C5.13 0.00 0.00 5.08 0.00 15.14L0.00 74.80C0.00 84.86 5.13 89.89 15.33 89.89ZM15.43 82.03C10.55 82.03 7.86 79.44 7.86 74.37L7.86 15.58C7.86 10.50 10.55 7.86 15.43 7.86L74.46 7.86C79.30 7.86 82.03 10.50 82.03 15.58L82.03 74.37C82.03 79.44 79.30 82.03 74.46 82.03ZM54.30 31.10L45.26 39.50L27.29 57.52C26.61 58.20 26.12 59.18 26.12 60.16C26.12 62.35 27.54 63.77 29.69 63.77C30.91 63.77 31.79 63.33 32.47 62.65L50.44 44.68L58.84 35.69C62.45 31.88 57.96 27.69 54.30 31.10ZM56.74 44.78L56.74 53.22C56.74 55.52 58.15 57.03 60.35 57.03C62.50 57.03 63.92 55.37 63.92 53.12L63.92 30.08C63.92 27.20 62.35 26.07 59.86 26.07L36.67 26.07C34.37 26.07 32.91 27.49 32.91 29.64C32.91 31.79 34.42 33.20 36.77 33.20L45.65 33.20L58.11 31.74Z" fill="currentColor"/></svg>',
+        ler: '<svg width="16" height="16" viewBox="0.00 -0.02 95.61 95.61" aria-hidden="true"><path d="M0.00 27.05C0.00 29.20 1.76 30.96 3.91 30.96C6.10 30.96 7.86 29.20 7.86 27.05L7.86 17.82C7.86 11.62 11.57 7.86 17.82 7.86L27.25 7.86C29.39 7.86 31.20 6.05 31.20 3.91C31.20 1.76 29.39 0.00 27.25 0.00L17.82 0.00C6.74 0.00 0.00 6.79 0.00 17.82ZM95.61 27.05L95.61 17.82C95.61 6.79 88.87 0.00 77.78 0.00L68.31 0.00C66.16 0.00 64.40 1.76 64.40 3.91C64.40 6.05 66.16 7.86 68.31 7.86L77.78 7.86C84.03 7.86 87.74 11.62 87.74 17.82L87.74 27.05C87.74 29.20 89.50 30.96 91.65 30.96C93.80 30.96 95.61 29.20 95.61 27.05ZM0.00 68.51L0.00 77.73C0.00 88.77 6.74 95.56 17.82 95.56L27.25 95.56C29.39 95.56 31.20 93.80 31.20 91.65C31.20 89.50 29.39 87.70 27.25 87.70L17.82 87.70C11.57 87.70 7.86 83.94 7.86 77.73L7.86 68.51C7.86 66.36 6.10 64.55 3.91 64.55C1.76 64.55 0.00 66.36 0.00 68.51ZM95.61 68.51C95.61 66.36 93.80 64.55 91.65 64.55C89.50 64.55 87.74 66.36 87.74 68.51L87.74 77.73C87.74 83.94 84.03 87.70 77.78 87.70L68.31 87.70C66.16 87.70 64.40 89.50 64.40 91.65C64.40 93.80 66.16 95.56 68.31 95.56L77.78 95.56C88.87 95.56 95.61 88.77 95.61 77.73ZM21.73 28.96C21.73 30.81 23.19 32.28 25.00 32.28L70.65 32.28C72.46 32.28 73.93 30.81 73.93 28.96C73.93 27.15 72.46 25.68 70.65 25.68L25.00 25.68C23.19 25.68 21.73 27.15 21.73 28.96ZM21.73 47.71C21.73 49.56 23.19 51.03 25.00 51.03L70.65 51.03C72.46 51.03 73.93 49.56 73.93 47.71C73.93 45.90 72.46 44.43 70.65 44.43L25.00 44.43C23.19 44.43 21.73 45.90 21.73 47.71ZM21.73 66.50C21.73 68.31 23.19 69.78 25.00 69.78L55.03 69.78C56.84 69.78 58.30 68.31 58.30 66.50C58.30 64.65 56.84 63.18 55.03 63.18L25.00 63.18C23.19 63.18 21.73 64.65 21.73 66.50Z" fill="currentColor"/></svg>'
       };
       var csMenu = null, csMenuDe = null;
       function csMenuFecha() { if (!csMenu) return; csMenu.hidden = true; if (csMenuDe) { csMenuDe.setAttribute('aria-expanded', 'false'); csMenuDe.classList.remove('on'); } csMenuDe = null; }
@@ -12199,6 +12287,7 @@
         if ($('prMain').getAttribute('data-tab') !== 'prescricoes') { setTab('prescricoes'); $('prView').scrollTop = 0; }   // a receita de hoje à vista
         if (typeof rx !== 'undefined' && rx.vista) rx.vista('lista');
       }
+      var RH_IC = { plus: '<svg class="sf-ic" viewBox="0 0 81.70 81.74" aria-hidden="true"><path d="M46.30 76.26L46.30 5.48C46.30 2.52 43.86 0.00 40.87 0.00C37.88 0.00 35.39 2.52 35.39 5.48L35.39 76.26C35.39 79.22 37.88 81.74 40.87 81.74C43.86 81.74 46.30 79.22 46.30 76.26ZM5.48 46.35L76.26 46.35C79.22 46.35 81.70 43.86 81.70 40.87C81.70 37.88 79.22 35.39 76.26 35.39L5.48 35.39C2.48 35.39 0.00 37.88 0.00 40.87C0.00 43.86 2.48 46.35 5.48 46.35Z" fill="currentColor"/></svg>', ok: '<svg class="sf-ic" viewBox="0 0 86.27 84.66" aria-hidden="true"><path d="M33.03 84.66C35.56 84.66 37.55 83.62 38.94 81.49L84.82 10.00C85.88 8.39 86.27 7.01 86.27 5.68C86.27 2.36 83.91 0.00 80.50 0.00C78.11 0.00 76.69 0.83 75.23 3.14L32.81 70.50L10.96 42.39C9.53 40.53 8.05 39.72 5.91 39.72C2.49 39.72 0.00 42.16 0.00 45.55C0.00 47.01 0.54 48.45 1.76 49.94L27.03 81.55C28.76 83.69 30.57 84.66 33.03 84.66Z" fill="currentColor"/></svg>' };   // SF Symbols plus e checkmark (Medium)
       function rhChip(t, f, cls) { var b = el('button', 'gq-chip sg-add' + (cls || '')); b.type = 'button'; b.innerHTML = t; b.addEventListener('click', f); return b; }
       // uma linha por remédio (Remédio · Posologia · Quantidade), no visual da tabela de Consultas
       function rhItem(r, x, hist, emUso) {
@@ -12206,13 +12295,14 @@
         row.setAttribute('data-rx', r.id);
         var stx = r.status === 'cancelada' ? 'Cancelada' : r.status === 'rascunho' ? 'Rascunho' : '';
         // no histórico (uma lista só): a data da receita embaixo do nome; a consulta e o tipo ficam na dica da linha
-        var sub = hist ? [dayMon(new Date(r.emitida_em || r.created_at)), emUso ? 'Em uso' : x.continuo ? 'Uso contínuo' : '', stx].filter(Boolean).join(' · ') : x.continuo ? 'Uso contínuo' : '';
-        if (sub) nm.appendChild(el('small', null, sub));
+        var sub = hist ? [emUso ? 'Em uso' : x.continuo ? 'Uso contínuo' : '', stx].filter(Boolean).join(' · ') : x.continuo ? 'Uso contínuo' : '';   // 29/12: a data foi para a coluna Data
+        if (sub && !hist) nm.appendChild(el('small', null, sub));
+        if (hist && emUso) row.dataset.uso = '1';   // 29/12 (pedido do usuário): sem a 2ª linha (Em uso, Uso contínuo); fica só a marca
         if (hist) row.title = [TIPO[r.tipo] || 'Receita', rxConsulta(r), stx, r.status === 'cancelada' && r.motivo_cancelamento ? 'Motivo: ' + r.motivo_cancelamento : ''].filter(Boolean).join(' · ');
         row.appendChild(nm);
-        row.appendChild(el('span', 'pr-tcell pr-tmuted rh-pos', x.posologia || '—'));
-        row.appendChild(el('span', 'pr-tcell pr-tmuted', x.quantidade || '—'));
-        var u = rhChip(ja ? RXI.ok + 'Na receita' : RXI.plus + 'Usar nesta consulta', function () { if (rxCan() && !rxHas(x)) rhUsa([x]); }, ja ? ' on' : '');
+        row.appendChild(el('span', 'pr-tcell pr-tmuted rh-data', hist ? dayMon(new Date(r.emitida_em || r.created_at)) : '—'));   // 29/12 (pedido do usuário): Data no lugar da Posologia
+        var u = rhChip(ja ? RH_IC.ok + '<span>Na receita</span>' : '<span>Prescrever novamente</span>', function () { if (rxCan() && !rxHas(x)) rhUsa([x]); }, ja ? ' on' : '');
+        u.className = 'ex-pill rh-usa' + (ja ? ' on' : '');   // a pílula com contorno do Anexar exame
         u.disabled = ja || !rxCan(); u.title = ja ? 'Já está na receita de hoje' : 'Copia este remédio para a receita de hoje';
         var st = el('span', 'pr-tst'); st.appendChild(u); row.appendChild(st);
         return row;
@@ -12223,7 +12313,7 @@
       function renderRm() { var L = $('rmList'); L.innerHTML = ''; L.hidden = true; }   // a tabela de cima saiu (fica vazia)
       function rhCab(L) {
         var th = el('div', 'pr-trow th rh-cols');
-        ['Medicação', 'Posologia', 'Quantidade', ''].forEach(function (t) { th.appendChild(el('span', null, t)); });   // "Medicação" (pedido do usuário, 19/12)
+        ['Medicação', 'Data', ''].forEach(function (t) { th.appendChild(el('span', null, t)); });   // "Medicação" (pedido do usuário, 19/12)
         L.appendChild(th);
       }
       function renderRh() {
@@ -12242,9 +12332,8 @@
         rhCab(L);
         semRx.forEach(function (m) {                      // em uso, sem receita: só o nome
           var row = el('div', 'pr-trow rh-cols rh-uso'), nm = el('span', 'pr-tdate', m);
-          nm.appendChild(el('small', null, 'Em uso')); row.appendChild(nm);
-          row.appendChild(el('span', 'pr-tcell pr-tmuted rh-pos', '—'));
-          row.appendChild(el('span', 'pr-tcell pr-tmuted', '—'));
+          row.dataset.uso = '1'; row.appendChild(nm);
+          row.appendChild(el('span', 'pr-tcell pr-tmuted rh-data', '—'));
           row.appendChild(el('span', 'pr-tst'));
           L.appendChild(row);
         });

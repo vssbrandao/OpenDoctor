@@ -515,11 +515,11 @@ const cenarios = [
       return { vis: r.getClientRects().length > 0, t: r.querySelector('.ovc-ptt').textContent, p: p.textContent,
         antes: !!(r.compareDocumentPosition(document.getElementById('ovTop')) & Node.DOCUMENT_POSITION_FOLLOWING),
         why: r.contains(w) && !document.getElementById('ovTop').contains(w) && !w.hidden && w.getBoundingClientRect().top >= p.getBoundingClientRect().bottom,
-        whyT: document.getElementById('gqWhyT').textContent, linhas: document.getElementById('gqWhyT').getClientRects().length && Math.round(document.getElementById('gqWhyT').getBoundingClientRect().height / 22) }; })()`);
+        whyT: document.getElementById('gqWhyT').textContent, whyD: document.getElementById('gqWhy').title, linhas: document.getElementById('gqWhyT').getClientRects().length && Math.round(document.getElementById('gqWhyT').getBoundingClientRect().height / 22) }; })()`);
     if (!ar.vis || ar.t !== 'Resumo da análise' || !/^Dos \d+ .+ com faixa de referência, (\d+ (está|estão)|nenhum está) na referência/.test(ar.p)
         || !/Desde a primeira medida, (melhorou|melhoraram) /.test(ar.p) || !/A maior variação foi d(o|a|os) .+: de .+ para .+ em \d+ (dias?|mês|meses|anos)\./.test(ar.p) || !ar.antes
         || /\.\./.test(ar.p) || /Glicemia|Temp\.|Creat\./.test(ar.p) || /^Dos 1 /.test(ar.p)
-        || !ar.why || !/^Qual o risco (cardiometabólico|renal|cardiometabólico e renal) e o que priorizar\?$/.test(ar.whyT) || ar.linhas !== 1)
+        || !ar.why || ar.whyT !== 'Pedir análise ao assistente' || !/^Qual o risco (cardiometabólico|renal|cardiometabólico e renal) e o que priorizar\?$/.test(ar.whyD) || ar.linhas !== 1)
       throw new Error('resumo da análise: ' + JSON.stringify(ar));
     // momentos importantes (como no Finance): halo laranja só onde o tratamento mudou ou entrou um diagnóstico; sem o chip em cima;
     // passar o mouse na bolinha mostra o cartão do momento junto dela (a data e o que aconteceu); sair, some
@@ -597,21 +597,22 @@ const cenarios = [
       for (const [t, id, ult] of [['sum', 'ovcPersp', 'ovcPP'], ['ana', 'anaRes', 'gqWhy'], ['evo', 'evoRes', 'evoResP']]) {
         document.querySelector('#ovcTabs [data-ct=' + (t === 'evo' ? 'ana' : t) + ']').click();   // 19/12: as Evoluções ficam na aba Análise
         const b = document.getElementById(id), u = document.getElementById(ult), barra = t === 'evo' ? R(document.getElementById('ovcP-evo')).top + 1 : R(document.getElementById('ovComp')).top;   // 19/12: as abas foram para o topo (segmented control); 32 do começo do painel
-        const lb = t === 'ana' ? document.getElementById('hxExames') : b, lu = t === 'ana' ? lb.querySelector('.ex-gb') : u;   // na Análise a linha fica embaixo do Anexar exame
+        const lb = t === 'ana' ? document.getElementById('hxExames') : b, lu = t === 'ana' ? lb.querySelector('.ex-pill') : u;   // na Análise a linha fica embaixo do Anexar exame
         const linha = t === 'sum' ? R(u).bottom : R(lb).bottom, fimU = t === 'sum' ? R(u).bottom - parseFloat(getComputedStyle(u).paddingBottom) - parseFloat(getComputedStyle(u).borderBottomWidth) : R(lu).bottom;
         o[t] = [Math.round(R(b.querySelector('.ovc-ptt')).top - barra), Math.round(linha - fimU - 1)];
         if (t === 'sum') o.cartao = Math.round(R(document.querySelector('#ovcPan .gpan-cols')).top - linha);   // as colunas dos pontos, 32 depois da linha
       }
       document.querySelector('#ovcTabs [data-ct=' + era + ']').click(); return o; })()`);
-    if (['sum', 'ana', 'evo'].some((t) => esp[t][0] !== 32 || esp[t][1] !== 32) || esp.cartao !== 32) throw new Error('os espaços das abas (título, linha): ' + JSON.stringify(esp));
+    // 29/12: a caixa do título de Evoluções fica a 46 da linha (o acento sobe 2: 52 no pixel, como os outros)
+    if (['sum', 'ana', 'evo'].some((t) => esp[t][0] !== (t === 'evo' ? 46 : 48) || esp[t][1] !== 48) || esp.cartao !== 48) throw new Error('os espaços das abas (título, linha): ' + JSON.stringify(esp));
     // 17/12 (pedido do usuário): sem o Prontuário | Prescrição no topo do prontuário (a barra de cima some fora da consulta)
     const semTopo = await ev(`getComputedStyle(document.querySelector('.pr-top')).display === 'none' && document.getElementById('prTabs').getClientRects().length === 0`);
     if (!semTopo) throw new Error('o Prontuário | Prescrição ainda aparece no topo do prontuário');
     const topo1 = await ev(`Math.round(parseFloat(getComputedStyle(document.querySelector('#ovcSumGrid .ovc-st')).paddingTop))`);
-    // a linha embaixo dos pontos, 32 px depois das colunas, e Diagnósticos 32 px abaixo dela (19/12: o ritmo de 32)
+    // a linha embaixo dos pontos, 48 px depois das colunas, e Diagnósticos 48 px abaixo dela (29/12: o ritmo de 48 entre os blocos)
     const lp = await ev(`(() => { const R = (x) => x.getBoundingClientRect(), p = document.getElementById('ovcPersp'); return [getComputedStyle(p).borderBottomWidth,
       Math.round(R(p).bottom - 1 - R(document.querySelector('#ovcPan .gpan-cols')).bottom)]; })()`);
-    if (topo1 !== 32 || lp[0] !== '1px' || lp[1] !== 32) throw new Error('a linha entre os pontos e Diagnósticos: ' + JSON.stringify([topo1, lp]));
+    if (topo1 !== 48 || lp[0] !== '1px' || lp[1] !== 48) throw new Error('a linha entre os pontos e Diagnósticos: ' + JSON.stringify([topo1, lp]));
     // os pontos ficam sempre abertos (sem a seta de abrir/fechar): o título, o texto, a barra (na referência / melhorando / fora) e as duas colunas
     const a = await ev(`(() => ({ vis: !document.getElementById('ovcPersp').hidden, aberto: !document.getElementById('ovcPan').hidden && document.getElementById('ovcPan').getClientRects().length > 0,
       seta: !!document.querySelector('#ovcPersp button, #ovcPersp .ovc-chev'), titulo: document.querySelector('#ovcPersp .ovc-ptt').textContent,
@@ -650,12 +651,13 @@ const cenarios = [
     // Exames (a aba saiu): o "Anexar exame" e a lista dos laudos anexados (Abrir, Ler valores, Excluir) na Análise, antes do gráfico
     await aba('ana');
     await ate(`!!document.querySelector('#ovcP-ana #hxExames #ovFiles') && document.querySelectorAll('#ovFiles .gx-row').length > 0 && document.getElementById('hxExames').getClientRects().length > 0`, 10000, 'os laudos na Análise');
-    const acoes = await ev(`[...document.querySelectorAll('#ovFiles .gx-row')[0].querySelectorAll('.gx-acts > *')].map((b) => b.textContent).join()`);
+    // 29/12: as ações do laudo ficam num ⋯ (o menu das Consultas)
+    const acoes = await ev(`(() => { document.querySelector('#ovFiles .gx-row .gx-more').click(); const s = [...document.querySelectorAll('#csAcM .nc-op-tx')].map((b) => b.textContent).join(); document.body.click(); return s; })()`);
     if (acoes !== 'Abrir,Ler valores,Excluir') throw new Error('ações do laudo: ' + acoes);
     const so = await ev(`(() => { const p = document.getElementById('ovcP-ana'), hx = document.getElementById('hxExames'); return { semAba: !document.querySelector('#ovcTabs [data-ct=ex]') && !document.getElementById('ovcP-ex'),
       anexar: !!hx.querySelector('[data-attach]'), antes: hx.parentElement === p && !!(hx.compareDocumentPosition(document.getElementById('ovAnaSec')) & Node.DOCUMENT_POSITION_FOLLOWING),
       gap: Math.round(document.getElementById('ovAnaSec').getBoundingClientRect().top - hx.getBoundingClientRect().bottom) }; })()`);
-    if (!so.semAba || !so.anexar || !so.antes || so.gap !== 32) throw new Error('os exames na Análise, antes do gráfico: ' + JSON.stringify(so));
+    if (!so.semAba || !so.anexar || !so.antes || so.gap !== 48) throw new Error('os exames na Análise, antes do gráfico: ' + JSON.stringify(so));
     // Evoluções: os sinais e exames por consulta (o gráfico de barras na largura da aba e a tabela), que saíram da Análise
     // 19/12 (pedido do usuário): sem aba própria, as Evoluções aparecem embaixo da Análise, na mesma página
     const anaEvo = await aba('ana');
@@ -680,14 +682,14 @@ const cenarios = [
     const md = await ev(`(() => ({ aqui: !!document.querySelector('#ovcP-med #rhBox #rhList'), visivel: document.getElementById('rhBox').getClientRects().length > 0,
       naPresc: !!document.querySelector('.pr-panel[data-panel=prescricoes] #rhBox'), cabecalho: !!document.querySelector('#rhBox .pr-histbar') || !!document.getElementById('rhQ') }))()`);
     if (!md.aqui || !md.visivel || md.naPresc || md.cabecalho) throw new Error('Prescrições: ' + JSON.stringify(md));
-    // 19/12 (pedido do usuário): uma tabela só (Medicação | Posologia | Quantidade), sem "Medicamentos em uso" e "Histórico";
+    // 19/12 (pedido do usuário): uma tabela só (Medicação | Data | Quantidade; 29/12: a Data no lugar da Posologia), sem "Medicamentos em uso" e "Histórico";
     // cada remédio em uso aparece uma vez com "Em uso" (a linha mais nova dele, com a posologia da receita)
     const t2 = await ev(`(() => ({ titulos: document.querySelectorAll('#rhBox .pr-tgroup').length, rm: document.getElementById('rmList').hidden,
       cab: (document.querySelector('#rhList .pr-trow.th span') || {}).textContent,
-      uso: [...document.querySelectorAll('#rhList .rh-item, #rhList .rh-uso')].filter((r) => /Em uso/.test((r.querySelector('.pr-tdate small') || {}).textContent || ''))
-        .map((r) => r.querySelector('.pr-tdate').firstChild.textContent + '|' + r.querySelector('.rh-pos').textContent),
+      uso: [...document.querySelectorAll('#rhList .rh-item, #rhList .rh-uso')].filter((r) => r.dataset.uso === '1')
+        .map((r) => r.querySelector('.pr-tdate').firstChild.textContent + '|' + r.querySelector('.rh-data').textContent),
       meds: document.querySelectorAll('.pr-sumcol[data-k=medications] .ov-sumrow:not(.none)').length }))()`);
-    if (t2.titulos || !t2.rm || t2.cab !== 'Medicação' || t2.uso.length !== t2.meds || !t2.uso.length || !t2.uso.some((x) => /^Losartana 50 mg\|.*12\/12/.test(x)))
+    if (t2.titulos || !t2.rm || t2.cab !== 'Medicação' || t2.uso.length !== t2.meds || !t2.uso.length || !t2.uso.some((x) => /^Losartana 50 mg\|\d{1,2} [a-z]{3} \d{4}$/.test(x)))
       throw new Error('a tabela única das Prescrições: ' + JSON.stringify(t2));
     // Consultas: a linha de uma evolução finalizada abre o cartão dela
     await aba('cs');
