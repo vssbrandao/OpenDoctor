@@ -281,12 +281,24 @@ const cenarios = [
     await clica('#prRec button[aria-label^="Pausar"]');
     return 'Transcrição e SOAP com a barra no pé, sem o aviso';
   }],
-  ['consulta avulsa (sem agenda): a gravação volta ao reabrir', async () => {
+  // 28/12 (pedido do usuário): clicar no paciente abre o prontuário, nunca a transcrição de uma gravação ainda sem evolução
+  ['o paciente com uma gravação sem evolução abre no prontuário; a gravação fica numa linha das Consultas', async () => {
     await grava('/_preview/pr?pid=9003', 20);
     await clica('#prRec button[aria-label^="Pausar"]'); await sleep(2500);
+    // a busca, com a consulta dele parada na tela: também vai para o prontuário
+    if (await ev(`window.__prMesmoPaciente({ patient_id: 9003 })`)) throw new Error('a busca ficou na tela da consulta parada');
     await ev(`window.__openProntuario({ patient_id: 9003, patient: 'x', from: 'pacientes' })`);
-    await ate(est('interrompida'), 15000, 'reencontrar a gravação avulsa');
-    return (await ev(UI)).tempo + ' recuperados';
+    const LINHA = `[...document.querySelectorAll('#prVisits .pr-trow')].filter((b) => /Consulta gravada/.test(b.textContent))`;
+    await ate(`${LINHA}.length === 1`, 15000, 'a gravação na lista de Consultas');
+    await sleep(1500);
+    const r = await ev(`(() => { const m = document.getElementById('prMain'); return { consulta: m.classList.contains('consulta'), aba: m.getAttribute('data-tab'),
+      abas: [...document.querySelectorAll('#prTabs [data-tab]')].filter((b) => !b.hidden).map((b) => b.dataset.tab).join() }; })()`);
+    if (r.consulta || r.aba !== 'geral' || /tx|soap/.test(r.abas)) throw new Error('abriu a transcrição, não o prontuário: ' + JSON.stringify(r));
+    if (process.env.FOTO28) { const f = await send('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(process.env.FOTO28, Buffer.from(f.data, 'base64')); }
+    await ev(`(${LINHA}[0].click(), 1)`);
+    await ate(est('interrompida'), 15000, 'a linha abre a gravação');
+    if (!(await ev(`document.getElementById('prMain').classList.contains('consulta')`))) throw new Error('a linha não abriu a tela da consulta');
+    return (await ev(UI)).tempo + ' recuperados pela linha das Consultas';
   }],
   ['revisão continua depois de recarregar: selo e sem duplicar (sem a lista "Para conferir na evolução")', async () => {
     await grava('/_preview/pr?pid=9003&ev=evC', 20); await encerra(); await sleep(2500);

@@ -7422,7 +7422,7 @@
           if (csQuer !== ctx || (b0 && b0.disabled)) csQuer = null;
           else if (b0) { csQuer = null; var r0 = csRec(); if (r0) r0.cs = true; b0.click(); return; }
         }
-        var r = ctx && ready ? csRec() : null, on = !!r && !locked() && (r.cs || r.st !== 'idle'), main = $('prMain');   // assinada: volta ao prontuário
+        var r = ctx && ready ? csRec() : null, on = !!r && !locked() && (r.cs || (r.st !== 'idle' && !r.guardada)), main = $('prMain');   // assinada: volta ao prontuário
         main.classList.toggle('consulta', on); main.classList.toggle('assinada', !!ctx && ready && locked());
         [].forEach.call($('prTabs').querySelectorAll('button[data-tab]'), function (b) {
           var t = b.getAttribute('data-tab'), cs = t === 'tx' || t === 'soap' || t === 'notas';
@@ -7531,7 +7531,7 @@
           novaAbre(); return;
         }
         if (ctx && ctx.semPac) { delete ctx.rid; persistCtx(); var rc = rrCur(); if (rc) rc.cs = true; recRender(); csModo(); return; }   // com paciente: a consulta vazia
-        setTab('geral'); recRender(); csModo();
+        setTab('geral'); recRender(); csModo(); renderCons();
       }
       // o cartão da consulta fica no meio do prontuário (a lateral Transcrição saiu)
       $('prMain').appendChild(document.querySelector('.pr-panel[data-panel=atual]'));
@@ -9038,7 +9038,11 @@
               }
               my.st = sa && last.status === 'gerada' ? 'done' : last && last.status === 'gerada' ? 'saved' : 'interrupted';
               my.stoppedAt = last && last.updated_at;
+              // paciente aberto pela lista ou pela busca: abre o prontuário (28/12). A gravação dele ainda sem evolução não
+              // toma a tela: fica numa linha das Consultas, que a abre
+              my.guardada = !cx.semPac && !cx.event_id && !cx.note_id && !my.cs;
               rrRender(my); qKick();
+              if (my.guardada && cx === ctx) renderCons();
             }
           });
         }).catch(function () {}).then(function () { my.loading = false; });
@@ -10389,6 +10393,8 @@
           if (n === cur && n.event_id) return;           // a consulta aberta já aparece pela agenda
           past.push({ n: n, t: noteDate(n) || new Date(n.updated_at || Date.now()) });
         });
+        var rg = ready && rrActive() ? rrCur() : null;   // a gravação do paciente ainda sem evolução (28/12)
+        if (rg && rg.guardada) { var tg = new Date(rg.consentAt || rg.stoppedAt || now); past.push({ rec: rg, t: isNaN(tg) ? new Date() : tg }); }
         past.sort(function (a, b) { return b.t - a.t; });
         if (visitsErr) box.appendChild(el('div', 'pr-empty', 'Não foi possível carregar a agenda; abaixo, as evoluções do prontuário.'));
         else if (visitsDead) { var hx = el('div', 'pr-empty'); hx.innerHTML = (visitsDead === 'permissao' ? 'O Google Agenda está sem permissão para o OpenDoctor.' : 'A conexão com o Google Agenda expirou.') + ' <a href="/integrations/google/connect">Reconecte</a> para ver as consultas agendadas.'; box.appendChild(hx); }
@@ -10400,7 +10406,7 @@
           var d = x.t, dc = el('span', 'pr-tdate', d ? dayMon(d) : '—');
           dc.appendChild(el('small', null, d ? DOWS[d.getDay()] + (v && v.allDay ? ' · dia todo' : lab ? ' · coleta' : ' · ' + hm(d)) : ''));
           b.appendChild(dc);
-          b.appendChild(el('span', 'pr-tcell', lab ? 'Resultado de exames' : eventTitle((v && v.title) || (n && n.event_title) || 'Evolução avulsa')));
+          b.appendChild(el('span', 'pr-tcell', lab ? 'Resultado de exames' : x.rec ? 'Consulta gravada' : eventTitle((v && v.title) || (n && n.event_title) || 'Evolução avulsa')));
           b.appendChild(el('span', 'pr-tcell pr-tmuted pr-tloc', (v && v.location) || '—'));
           var st = el('span', 'pr-tst'), badge;
           if (isCur) badge = el('span', 'pr-badge cur', 'Aberta');
@@ -10415,6 +10421,7 @@
           b._q = norm([n ? n.content : '', (v && v.title) || '', n ? n.event_title : '', lab ? 'resultado de exames' : ''].concat(n ? (n.addenda || []).map(function (a) { return a.content; }) : []).join(' '));
           b.addEventListener('click', function () {
             if (expand) { toggleCard(b); return; }
+            if (x.rec) { x.rec.guardada = false; x.rec.cs = true; csTab('tx'); recRender(); csModo(); $('prView').scrollTop = 0; return; }
             setTab('atual');
             if (isCur) { $('prEvoBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
             if (v) switchTo({ event_id: v.id, title: eventTitle(v.title), start: v.start, end: v.end, all_day: v.allDay, location: v.location });
@@ -12771,6 +12778,8 @@
       window.__prMesmoPaciente = function (c) {
         var aberto = (patient && patient.id) || (ctx && ctx.patient_id);
         if (!isOpen() || !c || c.patient_id == null || aberto == null || String(c.patient_id) !== String(aberto)) return false;
+        // na tela da consulta dele, sem estar gravando: abre o prontuário (28/12); gravando, fica nela
+        if (main.classList.contains('consulta') && !(RR.live && RR.live.st === 'live')) return false;
         setTab(c.tab === 'prescricoes' ? 'prescricoes' : 'geral');
         if (c.rx) { ctx.rx = c.rx; persistCtx(); if (rxOk) rxMostra(); }   // ainda carregando: o rxLoad mostra quando chegar
         return true;

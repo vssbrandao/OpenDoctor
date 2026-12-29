@@ -169,6 +169,8 @@ A seção da gravação tem três partes:
   - Consulta da agenda: acha a gravação pelo `event_id`.
   - Consulta com evolução: pelo `note_id`.
   - Consulta avulsa ainda sem evolução: pelas gravações "órfãs" do paciente nas últimas 12 h.
+    Desde 28/12, abrir o paciente (lista ou busca) mostra sempre o prontuário: a gravação achada assim (`r.guardada`) não
+    toma a tela; fica na linha "Consulta gravada · Sem evolução" das Consultas, que a abre.
   - A última geração volta inteira: evolução, pontos e conferidos.
 - **Preencher e gerar de novo** (`rrApply`):
   - o texto da gravação entra nos campos vazios ou abaixo do que já existe;
