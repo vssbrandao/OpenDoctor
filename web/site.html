@@ -703,18 +703,18 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
 .c-s1 { left: calc(calc(var(--u) * 318) - var(--dx, 0px)); top: calc(50% + var(--y) - var(--h) + calc(var(--u) * 166)); width: calc(var(--u) * 27); height: calc(var(--u) * 37.5); }
 .c-s1 path { fill: #0B1020; stroke: rgba(255, 255, 255, .8) !important; stroke-width: 2.200; }
 
-/* 2. transcricao com horarios */
-.c-nota { position: absolute; left: calc(var(--u) * 95); top: calc(var(--u) * 95); right: calc(var(--u) * -140); bottom: calc(var(--u) * -140); border-radius: calc(var(--u) * 72); background: linear-gradient(172deg, rgba(226, 229, 232, .93), rgba(217, 221, 225, .9) 45%, rgba(203, 208, 213, .9)); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); box-shadow: inset calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0 rgba(255, 255, 255, .95), calc(var(--u) * -10) calc(var(--u) * 14) calc(var(--u) * 34) rgba(58, 82, 84, .13); }
-.c-onda { position: absolute; left: calc(var(--u) * 23); right: calc(var(--u) * 23); top: calc(var(--u) * 23); height: calc(var(--u) * 95); border-radius: calc(var(--u) * 48); background: linear-gradient(90deg, rgba(84, 94, 104, .10), rgba(84, 94, 104, .06) 45%, rgba(84, 94, 104, .11)); color: #93989E; overflow: hidden; }
+/* 2. transcricao com horarios: a moldura e da mesma cor da bordinha das outras; faixa da onda e folha brancas */
+.c-nota { position: absolute; left: calc(var(--u) * 95); top: calc(var(--u) * 95); right: calc(var(--u) * -140); bottom: calc(var(--u) * -140); border-radius: calc(var(--u) * 72); background: rgba(255, 255, 255, .45); box-shadow: var(--sombra); }
+.c-onda { position: absolute; left: calc(var(--u) * 23); right: calc(var(--u) * 23); top: calc(var(--u) * 23); height: calc(var(--u) * 95); border-radius: calc(var(--u) * 48); background: #fff; color: #8D8D92; overflow: hidden; }
 .c-onda > div { position: absolute; left: calc(var(--u) * 42); right: 0; top: 0; bottom: 0; overflow: hidden; }
 .c-onda svg { position: absolute; left: 0; top: 0; height: calc(var(--u) * 95); width: calc(var(--u) * 3360); fill: currentColor; stroke: none; }
-.c-folha { position: absolute; left: calc(var(--u) * 23); right: calc(var(--u) * 23); top: calc(var(--u) * 136); bottom: 0; padding: calc(var(--u) * 50) calc(var(--u) * 136) 0 calc(var(--u) * 184); border-radius: calc(var(--u) * 42) 0 0 0; background: linear-gradient(168deg, #FCFCFD, #FAFAFB 30%, #F2F3F5 62%, #E8E9EB 84%); color: #4E5561; font-size: calc(var(--u) * 23.7); font-weight: 400; letter-spacing: -.012em; }
+.c-folha { position: absolute; left: calc(var(--u) * 23); right: calc(var(--u) * 23); top: calc(var(--u) * 136); bottom: 0; padding: calc(var(--u) * 50) calc(var(--u) * 136) 0 calc(var(--u) * 184); border-radius: calc(var(--u) * 42) 0 0 0; background: #fff; color: #141414; font-size: calc(var(--u) * 23.7); font-weight: 400; letter-spacing: -.012em; }
 .c-folha li { position: relative; margin-bottom: calc(var(--u) * 39.5); }
 .c-folha .c-tag { display: block; width: max-content; height: calc(var(--u) * 28); padding: 0 calc(var(--u) * 7); font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 28); font-weight: 470; }
 .c-folha .c-tag + p { margin-top: calc(var(--u) * 9); }
 .c-folha p { margin-left: calc(var(--u) * 6); line-height: calc(var(--u) * 38); white-space: normal; }
 @media (min-width: 747px) { .c-folha li:first-child p { white-space: nowrap; } }
-.c-folha time { position: absolute; left: calc(var(--u) * -143); top: calc(var(--u) * 37); line-height: calc(var(--u) * 38); color: #A5A9AF; font-size: calc(var(--u) * 22.3); letter-spacing: -.01em; }
+.c-folha time { position: absolute; left: calc(var(--u) * -143); top: calc(var(--u) * 37); line-height: calc(var(--u) * 38); color: #8D8D92; font-size: calc(var(--u) * 22.3); letter-spacing: -.01em; }
 
 /* a folha: mesmo tamanho e mesmo lugar em Medical Record, Prescriptions, Evidence e Security */
 .c-q { --py: calc(var(--u) * -294); --ph: calc(var(--u) * 622); }
