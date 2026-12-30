@@ -84,10 +84,12 @@ def test_caminhos_disfarcados_nao_escapam():
 
 
 def test_assets_so_tem_arquivos_estaticos():
-    """/assets/ é público: nada de página, dado ou script ali."""
+    """/assets/ é público: nada de página, dado ou script ali.
+    mp4: os dois vídeos do site de apresentação (web/assets/site/home/video), sem dado de paciente; liberado pelo
+    usuário em 29/12/2026. Áudio ou vídeo de consulta nunca fica aqui."""
     for base, _, files in os.walk(os.path.join(WEB, "assets")):
         for f in files:
-            assert f.rsplit(".", 1)[-1].lower() in {"png", "jpg", "jpeg", "svg", "woff2", "ico", "webp"}, f
+            assert f.rsplit(".", 1)[-1].lower() in {"png", "jpg", "jpeg", "svg", "woff2", "ico", "webp", "mp4"}, f
 
 
 def test_toda_tabela_tem_rls():
