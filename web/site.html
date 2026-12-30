@@ -630,9 +630,6 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
 .c-camada { position: absolute; inset: 0; z-index: 2; overflow: clip; pointer-events: none; }
 .c-preso { position: sticky; top: 0; height: 100vh; max-width: calc(1680px + 2 * var(--gutter)); margin: 0 auto; }
 .c-quadro { position: absolute; top: 150px; right: var(--gutter); width: var(--cw); height: var(--ch); clip-path: inset(0 round 8px); isolation: isolate; }
-.aos-setas { display: none; }
-.aos-setas i { width: 44px; height: 44px; pointer-events: auto; cursor: pointer; background: currentColor; -webkit-mask: url("/assets/site/home/img/icon-arrow.svg?v=57f62fc4") center / 18px 18px no-repeat; mask: url("/assets/site/home/img/icon-arrow.svg?v=57f62fc4") center / 18px 18px no-repeat; transition: opacity .3s ease; }
-.aos-setas i:first-child { transform: rotate(180deg); } .aos-setas i.fim { opacity: .2; pointer-events: none; }
 .aos-chamada { display: none; }   /* comeco do texto, no item fechado; so no computador */
 /* computador: lista a esquerda, quadro a direita. A secao prende e a rolagem passa pelos seis itens: 55vh cada um, e o traco escuro enche junto */
 @media (min-width: 1025px) {
@@ -823,16 +820,16 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
 .toca .c-acessos small { animation: c-surge .35s ease calc(.8s + var(--n) * 1ms) backwards; }
 
 @media (max-width: 1024.98px) {
-  .aos { --ch: min(calc(100svh - 302px), calc((100vw - 2 * var(--gutter)) * 1.08)); --cw: min(calc(100vw - 2 * var(--gutter)), calc(var(--ch) * 1.12)); --u: min(calc(var(--cw) / 840), calc(var(--ch) / 800)); }
+  .aos { --alt: min(calc(100svh - 302px), calc((100vw - 2 * var(--gutter)) * 1.08)); --ch: calc(var(--alt) + clamp(8px, calc((100vw - 320px) * .8), 32px)); --cw: min(calc(100vw - 2 * var(--gutter)), calc(var(--alt) * 1.12)); --u: min(calc(var(--cw) / 840), calc(var(--alt) / 800)); }   /* --alt da o tamanho da ilustracao; o fundo (--ch) e um pouco mais alto */
   .aos-track { margin-top: 0; }
   .c-camada { top: auto; height: 427vh; }
   .c-quadro { top: 140px; right: auto; left: calc(50% - var(--cw) / 2); }
 }
 @media (max-width: 746.98px) {
-  .aos { --cw: calc(100vw - 2 * var(--gutter)); --ch: min(calc(100svh - 276px), calc(var(--cw) * 1.32)); --u: min(.7px, calc(var(--ch) / 660), calc(var(--cw) / 511)); }
-  .c-q { --u: min(1px, calc((var(--cw) - 20px) / 563), calc((var(--ch) - 28px) / 656)); --borda: 0 0 0 calc(var(--u) * 4.5) rgba(255, 255, 255, .45); }   /* o mesmo desenho do computador, reduzido ate caber no quadro */
-  .c-q.c-ia { --u: min(1px, calc((var(--cw) - 20px) / 769), calc((var(--ch) - 28px) / 560)); }
-  .c-q.c-fala { --u: min(1px, calc(var(--cw) / 716), calc(var(--ch) / 815)); }
+  .aos { --cw: calc(100vw - 2 * var(--gutter)); --alt: min(calc(100svh - 276px), calc(var(--cw) * 1.32)); --u: min(.7px, calc(var(--ch) / 660), calc(var(--cw) / 511)); }
+  .c-q { --u: min(1px, calc((var(--cw) - 20px) / 563), calc((var(--alt) - 28px) / 656)); --borda: 0 0 0 calc(var(--u) * 4.5) rgba(255, 255, 255, .45); }   /* o mesmo desenho do computador, reduzido ate caber no quadro */
+  .c-q.c-ia { --u: min(1px, calc((var(--cw) - 20px) / 769), calc((var(--alt) - 28px) / 560)); }
+  .c-q.c-fala { --u: min(1px, calc(var(--cw) / 716), calc(var(--alt) / 815)); }
 }
 /* celular e tablet: texto solto logo abaixo do quadro, um por vez; os vizinhos esperam fora da tela */
 @media (max-width: 1024.98px) {
@@ -842,11 +839,10 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
   .aos-card { width: 100% !important; border-radius: 0; color: var(--ink); }
   .aos-glass, .aos-card:not(.is-open):hover .aos-glass { overflow: visible; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .3s ease; }
   .aos-card.is-side .aos-glass { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
-  .aos-label { display: block; height: 1.4em; padding: 0 88px 0 0; font-size: var(--t1); line-height: 1.4em; }
+  .aos-label { display: block; height: 1.4em; padding: 0; font-size: var(--t1); line-height: 1.4em; }
   .aos-label > span, .aos-card.is-open .aos-label > span { top: 0; left: 0; color: inherit; transition: none; }
   .aos-text { left: 0; top: calc(1.4 * var(--t1) + 6px); width: 100%; max-width: 32em; font-size: var(--t2); line-height: 1.4em; text-wrap: pretty; visibility: inherit; }
   .aos-card.is-open .aos-text { visibility: inherit; }
-  .aos-setas { display: flex; position: absolute; z-index: 1; right: -13px; top: calc(.7 * var(--t1) - 22px); color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) { .c-onda svg, .c-pisca { animation: none; } }
 /* cenas: fim */
@@ -1073,7 +1069,6 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
     <div class="aos-trigger" id="aos6" style="top:321vh"><i></i></div>
     <div class="aos-nav">
       <div class="aos-stage">
-        <div class="aos-setas" aria-hidden="true"><i></i><i></i></div>
         <div class="aos-card pre" role="link" tabindex="0" data-step="1" style="--i:0"><div class="aos-glass">
           <div class="aos-label"><span>Clinical AI</span></div>
           <p class="aos-chamada" aria-hidden="true"><i style="--n:0">Ask</i> <i style="--n:1">if</i> <i style="--n:2">Susan</i> <i style="--n:3">can</i> <i style="--n:4">take</i> <i style="--n:5">ibuprofen</i></p>
@@ -1614,7 +1609,7 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
   }));
 
   /* --------------------------------------------- Legora aOS: cartões */
-  const cards = $$('.aos-card'), stage = $('.aos-stage'), triggers = $$('.aos-trigger'), aos = $('.aos'), setas = $$('.aos-setas i');
+  const cards = $$('.aos-card'), stage = $('.aos-stage'), triggers = $$('.aos-trigger'), aos = $('.aos');
   const root = parseFloat;
   let step = 0;
   // um cartão que entra em cena aparece com um "pop" assim que fica visível
@@ -1644,7 +1639,6 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
       return;
     }
     const at = step || 1;
-    setas.forEach((e, k) => e.classList.toggle('fim', at === (k ? cards.length : 1)));
     cards.forEach((card, i) => {
       const d = i + 1 - at, on = i + 1 === step;
       card.classList.toggle('is-open', on);
@@ -1754,7 +1748,6 @@ p, li, h1, h2, h3, h4 { line-height: 1.3em; } /* em, e não número: evita sobra
       $('i', triggers[i]).scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
-  setas.forEach((e, k) => e.addEventListener('click', () => cards[(step || 1) - 1 + (k ? 1 : -1)]?.click()));
   relayout();
   addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', () => { relayout(); sync(); });
